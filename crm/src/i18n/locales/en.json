@@ -326,6 +326,29 @@
       "reasonRequired": "Please provide a reason when cancelling an order!",
       "successMessage": "Order status updated successfully!",
       "errorMessage": "Unable to update order status"
+    },
+    "extendHold": {
+      "title": "Extend Booking Hold Deadline",
+      "bookingCode": "Booking Code",
+      "customer": "Customer",
+      "currentDeadline": "Current Deadline",
+      "extensionCount": "Extensions Used",
+      "maxExtensionsReached": "This booking has reached the maximum limit of 3 extensions. Cannot extend further.",
+      "durationLabel": "Additional Duration (minutes)",
+      "preset30": "+30 mins",
+      "preset60": "+60 mins (1 hr)",
+      "preset120": "+120 mins (2 hrs)",
+      "reasonLabel": "Reason for Extension",
+      "reasonPlaceholder": "e.g. Customer called requesting extension until after work hours...",
+      "reasonRequired": "Please enter a reason for extension (min 5 characters)",
+      "durationInvalid": "Extension duration must be between 1 and 120 minutes",
+      "submitBtn": "Confirm Extension",
+      "successToast": "Successfully extended booking hold by {{minutes}} minutes",
+      "actionBtn": "Extend Hold",
+      "maxExtensionsTooltip": "Maximum 3 extensions reached",
+      "badgeRemaining": "Expires in {{minutes}}m",
+      "badgeUrgent": "Expiring soon {{minutes}}m",
+      "badgeExpired": "Hold Expired"
     }
   },
   "staff": {
@@ -453,4 +476,3 @@
     }
   }
 }
-

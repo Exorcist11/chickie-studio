@@ -43,8 +43,6 @@
     "navigating": "Đang chuyển trang...",
     "progressBarLabel": "Tiến trình chuyển trang"
   },
-
-
   "home": {
     "badge": "Chickie Studio • More than just a dress",
     "heroTitle": "Tỏa Sáng Trong Mọi",
@@ -186,7 +184,6 @@
     "copyright": "© 2026 Chickie Studio. All rights reserved.",
     "designedFor": "Designed for Chickie Studio"
   },
-
   "productDetail": {
     "sizeGuide": "Bảng quy đổi kích cỡ",
     "sizeGuideDesc": "Đối chiếu số đo 3 vòng để chọn size vừa vặn nhất",
@@ -258,7 +255,10 @@
       "needHelp": "Bạn cần hỗ trợ thêm?",
       "helpDesc": "Liên hệ ngay với chuyên viên tư vấn qua Zalo hoặc Hotline để đổi ngày, đổi size hoặc cập nhật địa chỉ",
       "chatZalo": "Nhắn tin Zalo",
-      "callHotline": "Gọi hotline"
+      "callHotline": "Gọi hotline",
+      "depositCancelled": "Đơn hàng đã hết hạn giữ chỗ",
+      "depositCancelledDesc": "Đơn hàng đã bị hủy tự động do chưa hoàn tất tiền cọc trong thời gian giữ chỗ. Đồ đã được mở lại cho khách khác.",
+      "rebookButton": "Đặt lại mẫu này"
     },
     "timeline": {
       "PENDING": {
@@ -429,7 +429,7 @@
     "hoursValue": "08:30 - 21:30 (Thứ Hai - Chủ Nhật)",
     "hotlineLabel": "Hotline / Zalo tư vấn",
     "hotlineValue": "0987.654.321",
-    "emailLabel": "Email liên hệ",
+    "emailLabel": "Địa chỉ Email",
     "emailValue": "contact@chickiestudio.vn",
     "mapTitle": "Bản Đồ Chỉ Đường",
     "mapDesc": "Nằm ngay ngõ 80 Chùa Láng, ô tô đỗ đầu ngõ, bãi gửi xe máy tiện lợi ngay cửa tiệm.",
@@ -440,7 +440,6 @@
     "namePlaceholder": "Ví dụ: Nguyễn Linh Chi",
     "phoneLabel": "Số điện thoại",
     "phonePlaceholder": "Ví dụ: 0912345678",
-    "emailLabel": "Địa chỉ Email",
     "emailPlaceholder": "linhchi@gmail.com",
     "serviceLabel": "Dịch vụ bạn quan tâm",
     "serviceDefault": "Chọn dịch vụ...",
@@ -455,6 +454,22 @@
     "successAlertTitle": "Gửi lời nhắn thành công!",
     "successAlertDesc": "Cảm ơn bạn! Đội ngũ tư vấn viên của Chickie Studio sẽ liên hệ lại với bạn qua số điện thoại/Zalo trong ít phút.",
     "sendAnother": "Gửi lời nhắn khác"
+  },
+  "hold": {
+    "countdownLabel": "Thời gian giữ chỗ còn lại",
+    "warningTitle": "Sắp hết hạn giữ chỗ!",
+    "expiredTitle": "Đơn hàng đã hết hạn giữ chỗ",
+    "expiredDescription": "Rất tiếc, thời hạn giữ chỗ của đơn hàng đã kết thúc do chưa nhận được chuyển khoản cọc. Món đồ đã được mở lại cho khách hàng khác.",
+    "rebookButton": "Đặt lại mẫu này",
+    "extendModalTitle": "Gia hạn thời gian cọc",
+    "extendDuration": "Thời gian gia hạn thêm",
+    "extendSuccess": "Gia hạn thời gian giữ chỗ thành công thêm {minutes} phút",
+    "autoCancelledReason": "Hệ thống tự động hủy do quá hạn đặt cọc",
+    "qrDisabledTitle": "Mã QR thanh toán đã bị vô hiệu hóa",
+    "hoursUnit": "giờ",
+    "minutesUnit": "phút",
+    "secondsUnit": "giây",
+    "expiredStatus": "Đã hết hạn",
+    "statusPendingHold": "Đang giữ chỗ cọc"
   }
 }
-

@@ -34,6 +34,9 @@ vi.mock("next-intl", () => ({
       helpDesc: "Liên hệ ngay với tiệm",
       chatZalo: "Nhắn tin Zalo",
       callHotline: "Gọi hotline",
+      depositCancelled: "Đơn hàng đã hết hạn giữ chỗ",
+      depositCancelledDesc: "Đơn hàng đã bị hủy tự động do quá hạn cọc",
+      rebookButton: "Đặt lại mẫu này",
     };
     return translations[key] || key;
   },
@@ -119,6 +122,70 @@ describe("TrackingOrderCard", () => {
         "BK20261025-9999"
       );
       expect(screen.getByText("Đã chép!")).toBeInTheDocument();
+    });
+  });
+
+  it("renders countdown timer when holdExpiresAt is provided for pending booking", () => {
+    const bookingWithHold: BookingResponse = {
+      ...mockBooking,
+      holdExpiresAt: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
+    };
+
+    render(<TrackingOrderCard booking={bookingWithHold} />);
+
+    const timers = screen.getAllByRole("timer");
+    expect(timers.length).toBeGreaterThan(0);
+  });
+
+  it("renders cancelled hold notice and rebook button when booking status is CANCELLED", () => {
+    const cancelledBooking: BookingResponse = {
+      ...mockBooking,
+      status: "CANCELLED",
+      holdExpiresAt: new Date(Date.now() - 60000).toISOString(),
+    };
+
+    render(<TrackingOrderCard booking={cancelledBooking} />);
+
+    expect(screen.getByText("Đơn hàng đã hết hạn giữ chỗ")).toBeInTheDocument();
+    expect(screen.getByText("Đơn hàng đã bị hủy tự động do quá hạn cọc")).toBeInTheDocument();
+    const rebookLink = screen.getByRole("link", { name: "Đặt lại mẫu này" });
+    expect(rebookLink).toBeInTheDocument();
+    expect(rebookLink).toHaveAttribute("href", "/products");
+  });
+
+  it("renders with delivery address, item color, item code, note, and copies content", async () => {
+    const richBooking: BookingResponse = {
+      ...mockBooking,
+      deliveryMethod: "SHIP_TO_ADDRESS",
+      deliveryAddress: "789 Phố Huế, Hai Bà Trưng, Hà Nội",
+      note: "Giao trước 10h sáng",
+      items: [
+        {
+          id: 11,
+          variantId: 101,
+          productName: "Áo Dài Cách Tân Gấm",
+          variantSize: "M",
+          variantColor: "Hồng Phấn",
+          productItemCode: "AD-002",
+          rentalStartDate: "2026-11-01",
+          rentalEndDate: "2026-11-03",
+          rentalPrice: 500000,
+          depositPrice: 800000,
+        },
+      ],
+    };
+
+    render(<TrackingOrderCard booking={richBooking} />);
+
+    expect(screen.getByText("789 Phố Huế, Hai Bà Trưng, Hà Nội")).toBeInTheDocument();
+    expect(screen.getByText("Màu: Hồng Phấn")).toBeInTheDocument();
+    expect(screen.getByText("(AD-002)")).toBeInTheDocument();
+    expect(screen.getByText(/Giao trước 10h sáng/i)).toBeInTheDocument();
+
+    const copyContentBtn = screen.getByTitle("Sao chép nội dung");
+    fireEvent.click(copyContentBtn);
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(richBooking.bookingCode);
     });
   });
 });

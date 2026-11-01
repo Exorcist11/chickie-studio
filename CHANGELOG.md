@@ -14,6 +14,29 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
   - Nâng cấp cột trạng thái trong trang Quản lý nhân viên (`/staffs`) với công tắc Switch sắc sảo và Status Pill Badge mềm mại bo tròn có chấm tròn trạng thái sinh động.
 
 ### Added
+- **Cơ chế giữ chỗ tạm thời & Tự động nhả slot khi quá hạn cọc (BOK-007 - ✅ DONE)**:
+  - **Database Migration & Schema Alignment (Giai đoạn 1)**:
+    - Flyway Migration `V14__add_booking_hold_expiry_and_auto_release.sql`: bổ sung `hold_expires_at` (DATETIME) và `extension_count` (INT DEFAULT 0), composite index `idx_bookings_hold_cleanup(status, hold_expires_at)`.
+    - Cập nhật entity JPA `Booking`, `BookingResponse` DTO, và method repository `findByStatusAndHoldExpiresAtLessThanEqual`.
+  - **Backend Core Logic, Scheduler & Email Integration (Giai đoạn 2)**:
+    - Tự động gán `holdExpiresAt = now + 120 phút` khi tạo đơn đặt thuê mới (`PENDING`).
+    - `BookingHoldCleanupTask`: Scheduler chạy định kỳ mỗi 5 phút (`cron = 0 */5 * * * *`), tự động quét và chuyển đơn quá hạn sang `CANCELLED`, ghi audit trail `SYSTEM - Tự động hủy do quá hạn thanh toán cọc`.
+    - API Quản trị: `POST /api/admin/bookings/{id}/extend-hold` cho phép nhân viên gia hạn giữ chỗ (tối đa 3 lần, mỗi lần tối đa 120 phút, yêu cầu lý do ghi chép rõ ràng) và `POST /api/admin/bookings/release-expired-holds` hỗ trợ kích hoạt thủ công.
+    - Tích hợp email thông báo đơn quá hạn giữ chỗ `booking-expired.html` (Thymeleaf template song ngữ).
+  - **Next.js Client Hold Countdown Timer (Giai đoạn 3)**:
+    - Component `CountdownTimer`: hiển thị đếm ngược thời gian thực (phút:giây), tự động chuyển sang màu cảnh báo hổ phách/đỏ khi thời gian $le 15$ phút, phát sóng sự kiện khi hết hạn.
+    - Tích hợp `HoldCountdown` vào trang tra cứu đơn hàng `/tra-cuu-don`, tự động reload dữ liệu khi hết hạn cọc.
+    - Đa ngôn ngữ song ngữ Việt - Anh `vi.json` & `en.json` 100% parity cho Client.
+  - **Giao Diện Quản Trị CRM (Giai đoạn 4)**:
+    - Modal gia hạn cọc `ExtendHoldModal`: SCSS Modules 0% inline CSS, các preset nhanh (+30m, +60m, +120m), trường nhập phút tùy chỉnh (1-120) và lý do bắt buộc ($ge 5$ ký tự), tự động khóa khi đã gia hạn 3/3 lần.
+    - Bảng danh sách đơn hàng `OrdersPage`: hiển thị Hold Remaining Badge theo thời gian thực (xanh/vàng/đỏ/xám), thẻ đếm số lần gia hạn `(+X/3)`, nút thao tác nhanh "Gia hạn cọc" với biểu tượng đồng hồ.
+    - Modal chi tiết đơn `BookingDetailModal`: bổ sung thông tin hạn giữ chỗ hiện tại và nút gia hạn cọc ở footer.
+    - Đa ngôn ngữ song ngữ Việt - Anh `vi.json` & `en.json` 100% parity cho CRM.
+  - **Kiểm Thử Toàn Diện & Đạt Chuẩn CI/CD (Giai đoạn 5)**:
+    - Server: 327/327 tests PASS, JaCoCo line và branch coverage $ge 80%$.
+    - Client: 476/476 tests PASS, Playwright E2E test PASS, typecheck PASS.
+    - CRM: 379/379 tests PASS, Playwright E2E test PASS, ESLint 0 warning/error, typecheck PASS.
+
 - **Lịch Thuê Calendar & Điều Phối Lịch Kho Đồ Trên CRM (BOK-006 - ✅ DONE)**:
   - **Frontend CRM (React Vite + TanStack Query + SCSS Modules)**:
     - **Kiến trúc Dual-View UI/UX Pro Max**:

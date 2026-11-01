@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
+  AlertCircle,
   Copy,
   Check,
   Calendar,
@@ -16,6 +17,7 @@ import {
   QrCode,
   Sparkles,
 } from "lucide-react";
+import { CountdownTimer } from "@/components/common/CountdownTimer";
 import { BookingResponse } from "@/types/booking";
 
 export interface TrackingOrderCardProps {
@@ -96,6 +98,13 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
               <span className="text-xs text-stone-400">
                 • {t("createdAt")}: {new Date(booking.createdAt).toLocaleDateString("vi-VN")}
               </span>
+              {booking.status === "PENDING" && booking.holdExpiresAt && (
+                <CountdownTimer
+                  expiresAt={booking.holdExpiresAt}
+                  variant="badge"
+                  size="sm"
+                />
+              )}
             </div>
 
             <div className="flex items-center gap-3 mt-2">
@@ -284,6 +293,26 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                   {t("depositPaidDesc")}
                 </p>
               </div>
+            ) : booking.status === "CANCELLED" ? (
+              <div className="text-center py-6 px-4 space-y-3">
+                <div className="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200 shadow-2xs">
+                  <AlertCircle className="w-8 h-8" />
+                </div>
+                <h4 className="text-base font-bold text-rose-800">
+                  {t("depositCancelled")}
+                </h4>
+                <p className="text-xs text-stone-500 max-w-sm mx-auto">
+                  {t("depositCancelledDesc")}
+                </p>
+                <div className="pt-2">
+                  <a
+                    href="/products"
+                    className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#6B1D2F]/90 text-white text-xs font-semibold shadow-xs transition-colors"
+                  >
+                    {t("rebookButton")}
+                  </a>
+                </div>
+              </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
@@ -295,6 +324,14 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                 <p className="text-xs text-stone-500">
                   {t("depositPendingDesc")}
                 </p>
+
+                {booking.holdExpiresAt && booking.status === "PENDING" && (
+                  <CountdownTimer
+                    expiresAt={booking.holdExpiresAt}
+                    variant="card"
+                    className="w-full"
+                  />
+                )}
 
                 {/* VietQR Box */}
                 <div className="flex flex-col sm:flex-row items-center gap-4 bg-amber-50/50 p-4 rounded-xl border border-amber-200/60">

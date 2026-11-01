@@ -5,6 +5,7 @@ import com.chickiestudio.auth.security.JwtTokenProvider;
 import com.chickiestudio.auth.security.SecurityConfig;
 import com.chickiestudio.booking.dto.BookingItemResponse;
 import com.chickiestudio.booking.dto.BookingResponse;
+import com.chickiestudio.booking.dto.ExtendHoldRequest;
 import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
 import com.chickiestudio.booking.entity.BookingStatus;
 import com.chickiestudio.booking.service.BookingService;
@@ -208,5 +209,70 @@ class AdminBookingControllerTest {
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2))
                 .andExpect(jsonPath("$.message").value("Kiểm tra và cập nhật đơn quá hạn thành công"));
+    }
+    @Test
+    @WithMockUser(roles = "STAFF")
+    @DisplayName("BOK-007: POST /api/admin/bookings/{id}/extend-hold thành công trả về 200 OK")
+    void extendHold_Success_Returns200() throws Exception {
+        ExtendHoldRequest req = ExtendHoldRequest.builder()
+                .additionalMinutes(60)
+                .reason("Khách gọi điện xin gia hạn")
+                .build();
+
+        BookingResponse extendedResponse = BookingResponse.builder()
+                .id(1L)
+                .bookingCode("BK20261025-ABCD")
+                .status(BookingStatus.PENDING)
+                .extensionCount(1)
+                .holdExpiresAt(LocalDateTime.now().plusHours(3))
+                .build();
+
+        when(bookingService.extendHold(eq(1L), any(ExtendHoldRequest.class), any()))
+                .thenReturn(extendedResponse);
+
+        mockMvc.perform(post("/api/admin/bookings/1/extend-hold")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.message").value("Gia hạn thời gian giữ chỗ thành công"))
+                .andExpect(jsonPath("$.data.extensionCount").value(1));
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    @DisplayName("BOK-007: POST /api/admin/bookings/{id}/extend-hold trả về 400 khi validation thất bại (thời gian > 120)")
+    void extendHold_InvalidMinutes_Returns400() throws Exception {
+        ExtendHoldRequest req = ExtendHoldRequest.builder()
+                .additionalMinutes(180)
+                .reason("Xin thêm 3 tiếng")
+                .build();
+
+        mockMvc.perform(post("/api/admin/bookings/1/extend-hold")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("BOK-007: POST /api/admin/bookings/release-expired-holds trả về 200 OK với số đơn giải phóng")
+    void releaseExpiredHolds_AdminRole_Returns200() throws Exception {
+        when(bookingService.releaseExpiredHoldBookings(any())).thenReturn(3);
+
+        mockMvc.perform(post("/api/admin/bookings/release-expired-holds"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data").value(3))
+                .andExpect(jsonPath("$.message").value("Quét và giải phóng đơn quá hạn cọc thành công"));
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    @DisplayName("BOK-007: POST /api/admin/bookings/release-expired-holds bị 403 Forbidden nếu là STAFF")
+    void releaseExpiredHolds_StaffRole_Returns403() throws Exception {
+        mockMvc.perform(post("/api/admin/bookings/release-expired-holds"))
+                .andExpect(status().isForbidden());
     }
 }

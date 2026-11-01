@@ -8,6 +8,7 @@ vi.mock("./apiClient", () => ({
   apiClient: {
     get: vi.fn(),
     patch: vi.fn(),
+    post: vi.fn(),
   },
 }));
 
@@ -126,5 +127,50 @@ describe("bookingService", () => {
       input
     );
     expect(result.status).toBe("CONFIRMED");
+  });
+
+  it("extendHold calls POST /api/admin/bookings/{id}/extend-hold", async () => {
+    const extendedBooking = {
+      ...sampleBooking,
+      holdExpiresAt: "2026-10-25T12:00:00",
+      extensionCount: 1,
+    };
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      code: 200,
+      data: extendedBooking,
+      message: "Success",
+      timestamp: "2026-10-25T10:00:00Z",
+    });
+
+    const result = await bookingService.extendHold(1, {
+      additionalMinutes: 60,
+      reason: "Khách hẹn chuyển cọc sau giờ làm",
+    });
+
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/api/admin/bookings/1/extend-hold",
+      {
+        additionalMinutes: 60,
+        reason: "Khách hẹn chuyển cọc sau giờ làm",
+      }
+    );
+    expect(result.extensionCount).toBe(1);
+    expect(result.holdExpiresAt).toBe("2026-10-25T12:00:00");
+  });
+
+  it("releaseExpiredHolds calls POST /api/admin/bookings/release-expired-holds", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      code: 200,
+      data: { count: 3 },
+      message: "Success",
+      timestamp: "2026-10-25T10:00:00Z",
+    });
+
+    const result = await bookingService.releaseExpiredHolds();
+
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/api/admin/bookings/release-expired-holds"
+    );
+    expect(result.count).toBe(3);
   });
 });

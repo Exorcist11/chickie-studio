@@ -189,4 +189,40 @@ describe("BookingSuccessPage", () => {
     const results = await axe(mainEl!);
     expect(results).toHaveNoViolations();
   });
+
+  it("renders countdown timer when holdExpiresAt is provided", async () => {
+    const bookingWithHold: BookingResponse = {
+      ...mockBookingData,
+      holdExpiresAt: new Date(Date.now() + 90 * 60 * 1000).toISOString(),
+    };
+    vi.spyOn(bookingApi, "getBookingByCode").mockResolvedValue(bookingWithHold);
+
+    render(<BookingSuccessPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Biên Nhận Giữ Đồ Chickie Studio")).toBeInTheDocument();
+    });
+
+    const timers = screen.getAllByRole("timer");
+    expect(timers.length).toBeGreaterThan(0);
+  });
+
+  it("renders expired notice and disables QR when booking is cancelled", async () => {
+    const cancelledBooking: BookingResponse = {
+      ...mockBookingData,
+      status: "CANCELLED",
+      holdExpiresAt: new Date(Date.now() - 5000).toISOString(),
+    };
+    vi.spyOn(bookingApi, "getBookingByCode").mockResolvedValue(cancelledBooking);
+
+    render(<BookingSuccessPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Biên Nhận Giữ Đồ Chickie Studio")).toBeInTheDocument();
+    });
+
+    expect(screen.getByText("Đơn hàng đã hết hạn giữ chỗ")).toBeInTheDocument();
+    expect(screen.getByText("Mã QR thanh toán đã bị vô hiệu hóa")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Đặt lại mẫu này" })).toBeInTheDocument();
+  });
 });

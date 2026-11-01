@@ -188,6 +188,8 @@ function createMockBookingResponse(
     totalDepositPrice: totalDeposit,
     totalAmount: totalRental + totalDeposit,
     note: request.note,
+    holdExpiresAt: new Date(Date.now() + 120 * 60 * 1000).toISOString(),
+    extensionCount: 0,
     createdAt: new Date().toISOString(),
     items: [
       {

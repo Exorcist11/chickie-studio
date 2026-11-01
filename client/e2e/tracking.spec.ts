@@ -172,4 +172,60 @@ test.describe("Client Order Tracking E2E Tests (BOK-005)", () => {
       page.getByText("Không tìm thấy đơn đặt thuê phù hợp")
     ).toBeVisible();
   });
+
+  test("hiển thị đồng hồ đếm ngược giữ chỗ (HoldCountdown) khi đơn hàng ở trạng thái PENDING có holdExpiresAt", async ({
+    page,
+  }) => {
+    // 45 minutes in the future
+    const holdExpiresAt = new Date(Date.now() + 45 * 60 * 1000).toISOString();
+
+    await page.route(/\/api\/public\/bookings\/tracking/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: 200,
+          message: "Tra cứu đơn thuê thành công",
+          data: {
+            id: 1003,
+            bookingCode: "BK20261025-HOLD",
+            customerName: "Lê Hoàng Yến",
+            customerPhone: "0933221100",
+            deliveryMethod: "PICKUP_STORE",
+            rentalStartDate: "2026-11-10",
+            rentalEndDate: "2026-11-12",
+            durationDays: 3,
+            status: "PENDING",
+            holdExpiresAt: holdExpiresAt,
+            extensionCount: 1,
+            totalRentalPrice: 500000,
+            totalDepositPrice: 800000,
+            totalAmount: 1300000,
+            createdAt: new Date().toISOString(),
+            items: [
+              {
+                id: 12,
+                productName: "Đầm Dạ Hội Ánh Sao",
+                variantSize: "M",
+                rentalPrice: 500000,
+                depositPrice: 800000,
+              },
+            ],
+          },
+        }),
+      });
+    });
+
+    await page.goto("/tra-cuu-don?code=BK20261025-HOLD&phone=0933221100");
+
+    await expect(page.getByTestId("tracking-result-section")).toBeVisible({
+      timeout: 10000,
+    });
+
+    // Check countdown timer is displayed
+    const countdown = page.getByTestId("hold-countdown-timer");
+    await expect(countdown).toBeVisible();
+    await expect(page.getByText(/Thời gian giữ chỗ tạm thời còn lại/i)).toBeVisible();
+    await expect(page.getByText(/44:|45:/)).toBeVisible();
+  });
 });

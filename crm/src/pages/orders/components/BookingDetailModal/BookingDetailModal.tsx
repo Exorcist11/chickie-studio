@@ -27,6 +27,7 @@ export interface BookingDetailModalProps {
   booking: BookingResponse | null;
   onClose: () => void;
   onRequestStatusChange: (targetStatus: BookingStatus) => void;
+  onRequestExtendHold?: (booking: BookingResponse) => void;
 }
 
 export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
@@ -34,6 +35,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   booking,
   onClose,
   onRequestStatusChange,
+  onRequestExtendHold,
 }) => {
   const { t } = useTranslation();
   const [copiedCode, setCopiedCode] = useState(false);
@@ -181,6 +183,17 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 <span>{t("orders.actionsBtn.cancelBooking")}</span>
               </Button>
             )}
+            {booking.status === "PENDING" && onRequestExtendHold && (
+              <Button
+                variant="outline"
+                className={styles.extendHoldBtn}
+                disabled={(booking.extensionCount || 0) >= 3}
+                onClick={() => onRequestExtendHold(booking)}
+              >
+                <Clock className="w-4 h-4 text-amber-600" />
+                <span>{t("orders.extendHold.title")}</span>
+              </Button>
+            )}
           </div>
           <div className={styles.rightActions}>
             <Button variant="outline" onClick={onClose}>
@@ -223,6 +236,20 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               <div className={styles.infoRowFull}>
                 <span className={styles.infoLabel}>{t("orders.detail.address")}:</span>
                 <span className={styles.infoValue}>{booking.deliveryAddress}</span>
+              </div>
+            )}
+            {booking.status === "PENDING" && booking.holdExpiresAt && (
+              <div className={styles.infoRowFull}>
+                <span className={styles.infoLabel}>
+                  <Clock className="w-3.5 h-3.5 text-amber-600 inline mr-1" />
+                  {t("orders.extendHold.currentDeadline")}:
+                </span>
+                <span className={styles.infoValue}>
+                  {new Date(booking.holdExpiresAt).toLocaleString("vi-VN")}
+                  <span className={styles.extensionPill}>
+                    ({t("orders.extendHold.extensionCount")}: {booking.extensionCount || 0}/3)
+                  </span>
+                </span>
               </div>
             )}
             <div className={styles.infoRowFull}>

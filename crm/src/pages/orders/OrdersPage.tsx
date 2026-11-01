@@ -24,6 +24,7 @@ import {
   BookingResponse,
   BookingStatus,
   UpdateBookingStatusInput,
+  ExtendHoldInput,
 } from "../../types/booking";
 import { PageHeader } from "../../components/common/PageHeader";
 import { StatCard } from "../../components/common/StatCard";
@@ -31,7 +32,7 @@ import { DataTable, ColumnType, TablePagination } from "../../components/common/
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
-import { BookingDetailModal, UpdateStatusModal } from "./components";
+import { BookingDetailModal, UpdateStatusModal, ExtendHoldModal } from "./components";
 import styles from "./OrdersPage.module.scss";
 
 type TabFilterKey =
@@ -62,6 +63,8 @@ export const OrdersPage: React.FC = () => {
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [targetStatus, setTargetStatus] = useState<BookingStatus | null>(null);
   const [bookingForStatusUpdate, setBookingForStatusUpdate] = useState<BookingResponse | null>(null);
+  const [isExtendHoldModalOpen, setIsExtendHoldModalOpen] = useState(false);
+  const [bookingForExtendHold, setBookingForExtendHold] = useState<BookingResponse | null>(null);
 
   // Debounce search input
   useEffect(() => {
@@ -159,6 +162,33 @@ export const OrdersPage: React.FC = () => {
     },
   });
 
+  // Mutation for Hold Extension
+  const extendHoldMutation = useMutation({
+    mutationFn: ({ id, input }: { id: number; input: ExtendHoldInput }) =>
+      bookingService.extendHold(id, input),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+      setIsExtendHoldModalOpen(false);
+      setBookingForExtendHold(null);
+      if (selectedBooking && selectedBooking.id === updated.id) {
+        setSelectedBooking(updated);
+      }
+    },
+  });
+
+  const handleOpenExtendHold = (booking: BookingResponse) => {
+    setBookingForExtendHold(booking);
+    setIsExtendHoldModalOpen(true);
+  };
+
+  const handleConfirmExtendHold = async (data: ExtendHoldInput) => {
+    if (!bookingForExtendHold) return;
+    await extendHoldMutation.mutateAsync({
+      id: bookingForExtendHold.id,
+      input: data,
+    });
+  };
+
   const handleOpenDetail = (booking: BookingResponse) => {
     setSelectedBooking(booking);
     setIsDetailModalOpen(true);
@@ -200,18 +230,33 @@ export const OrdersPage: React.FC = () => {
   const getQuickAction = useCallback(
     (record: BookingResponse) => {
       switch (record.status) {
-        case "PENDING":
+        case "PENDING": {
+          const canExtend = (record.extensionCount || 0) < 3;
           return (
-            <Button
-              size="sm"
-              variant="outline"
-              className={styles.quickActionBtn}
-              onClick={() => handleOpenStatusModal(record, "CONFIRMED")}
-            >
-              <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
-              {t("orders.actionsBtn.approve")}
-            </Button>
+            <div className={styles.actionCell}>
+              <Button
+                size="sm"
+                variant="outline"
+                className={styles.quickActionBtn}
+                onClick={() => handleOpenStatusModal(record, "CONFIRMED")}
+              >
+                <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
+                {t("orders.actionsBtn.approve")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className={styles.extendHoldBtn}
+                onClick={() => handleOpenExtendHold(record)}
+                disabled={!canExtend}
+                title={canExtend ? t("orders.extendHold.actionBtn") : t("orders.extendHold.maxExtensionsTooltip")}
+              >
+                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                {t("orders.extendHold.actionBtn")}
+              </Button>
+            </div>
           );
+        }
         case "CONFIRMED":
           return (
             <Button
@@ -337,8 +382,52 @@ export const OrdersPage: React.FC = () => {
         title: t("orders.status"),
         dataIndex: "status",
         key: "status",
-        width: 170,
-        render: (_val, record) => <StatusBadge type="order" status={record.status} />,
+        width: 190,
+        render: (_val, record) => {
+          let holdElement = null;
+          if (record.status === "PENDING" && record.holdExpiresAt) {
+            const now = Date.now();
+            const target = new Date(record.holdExpiresAt).getTime();
+            const diffMs = target - now;
+            const diffMins = Math.ceil(diffMs / 60000);
+
+            if (diffMs <= 0) {
+              holdElement = (
+                <span className={styles.holdBadgeExpired}>
+                  {t("orders.extendHold.badgeExpired")}
+                </span>
+              );
+            } else if (diffMins <= 15) {
+              holdElement = (
+                <span className={styles.holdBadgeUrgent}>
+                  <Clock className="w-3 h-3 shrink-0 animate-pulse" />
+                  {t("orders.extendHold.badgeUrgent", { minutes: diffMins })}
+                </span>
+              );
+            } else {
+              holdElement = (
+                <span className={styles.holdBadgeWarning}>
+                  <Clock className="w-3 h-3 shrink-0" />
+                  {t("orders.extendHold.badgeRemaining", { minutes: diffMins })}
+                </span>
+              );
+            }
+          }
+
+          return (
+            <div className={styles.statusWrapper}>
+              <div className="flex items-center gap-1.5">
+                <StatusBadge type="order" status={record.status} />
+                {record.extensionCount && record.extensionCount > 0 ? (
+                  <span className={styles.extensionTag}>
+                    (+{record.extensionCount}/3)
+                  </span>
+                ) : null}
+              </div>
+              {holdElement}
+            </div>
+          );
+        },
       },
       {
         title: t("orders.totalAmount"),
@@ -607,6 +696,7 @@ export const OrdersPage: React.FC = () => {
             handleOpenStatusModal(selectedBooking, next);
           }
         }}
+        onRequestExtendHold={handleOpenExtendHold}
       />
 
       <UpdateStatusModal
@@ -620,6 +710,17 @@ export const OrdersPage: React.FC = () => {
           setTargetStatus(null);
         }}
         onConfirm={handleConfirmStatusChange}
+      />
+
+      <ExtendHoldModal
+        open={isExtendHoldModalOpen}
+        booking={bookingForExtendHold}
+        loading={extendHoldMutation.isPending}
+        onClose={() => {
+          setIsExtendHoldModalOpen(false);
+          setBookingForExtendHold(null);
+        }}
+        onConfirm={handleConfirmExtendHold}
       />
     </div>
   );

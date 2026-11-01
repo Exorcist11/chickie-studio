@@ -167,5 +167,118 @@ test.describe("CRM Orders & Bookings Management (BOK-004)", () => {
     await page.getByRole("button", { name: "Duyệt đơn" }).first().click();
     await expect(page.getByRole("heading", { name: /Cập Nhật Trạng Thái Đơn/i })).toBeVisible();
   });
-});
 
+  test("hiển thị hạn giữ chỗ và gia hạn cọc thành công qua ExtendHoldModal", async ({ page }) => {
+    const holdExpiresAt = new Date(Date.now() + 45 * 60 * 1000).toISOString();
+
+    await page.route("**/api/public/auth/refresh", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { accessToken: "fake-jwt-token", expiresIn: 3600 },
+        }),
+      });
+    });
+
+    await page.route("**/api/admin/profile", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            username: "admin",
+            user: { id: 1, username: "admin", fullName: "Admin Chic", role: "ROLE_ADMIN", status: "ACTIVE" },
+          },
+        }),
+      });
+    });
+
+    await page.route("**/api/admin/bookings*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            content: [
+              {
+                id: 99,
+                bookingCode: "ORD-HOLD-001",
+                customerName: "Lê Thị Thu",
+                customerPhone: "0988776655",
+                deliveryMethod: "PICKUP_STORE",
+                rentalStartDate: "2026-11-15",
+                rentalEndDate: "2026-11-17",
+                durationDays: 2,
+                status: "PENDING",
+                holdExpiresAt: holdExpiresAt,
+                extensionCount: 1,
+                totalRentalPrice: 400000,
+                totalDepositPrice: 500000,
+                totalAmount: 900000,
+                createdAt: new Date().toISOString(),
+                items: [],
+                statusHistories: [],
+              },
+            ],
+            page: 0,
+            size: 10,
+            totalElements: 1,
+            totalPages: 1,
+            last: true,
+          },
+        }),
+      });
+    });
+
+    // Mock API extend-hold
+    await page.route("**/api/admin/bookings/99/extend-hold", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            id: 99,
+            bookingCode: "ORD-HOLD-001",
+            customerName: "Lê Thị Thu",
+            status: "PENDING",
+            extensionCount: 2,
+            holdExpiresAt: new Date(Date.now() + 105 * 60 * 1000).toISOString(),
+          },
+        }),
+      });
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem("chickie_crm_token", "fake-test-jwt-token");
+      localStorage.setItem("chickie_crm_user", JSON.stringify({ id: 1, username: "admin", role: "ROLE_ADMIN" }));
+    });
+
+    await page.goto("/orders");
+
+    // Check hold badge displayed in table
+    await expect(page.getByText("ORD-HOLD-001")).toBeVisible();
+    await expect(page.getByText("(+1/3)")).toBeVisible();
+
+    // Click quick action "Gia hạn cọc"
+    const extendBtn = page.getByRole("button", { name: "Gia hạn cọc" }).first();
+    await expect(extendBtn).toBeVisible();
+    await extendBtn.click();
+
+    // Check modal opens
+    await expect(page.getByRole("heading", { name: /Gia hạn thời gian giữ chỗ cọc/i })).toBeVisible();
+
+    // Fill in reason
+    await page.getByLabel(/Lý do gia hạn/i).fill("Khách gọi xác nhận đang tới showroom");
+
+    // Click confirm in modal
+    await page.getByRole("button", { name: "Xác nhận gia hạn" }).click();
+
+    // Modal closes
+    await expect(page.getByRole("heading", { name: /Gia hạn thời gian giữ chỗ cọc/i })).not.toBeVisible();
+  });
+});

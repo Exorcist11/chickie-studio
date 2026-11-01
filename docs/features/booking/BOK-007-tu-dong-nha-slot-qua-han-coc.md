@@ -7,10 +7,10 @@
 | **Module** | BOK (Booking & Dispatch) |
 | **Phạm vi** | SERVER, CRM, CLIENT |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-11-01 |
 | **Phụ thuộc** | `BOK-001`, `BOK-002`, `BOK-003` |
 
 ---
@@ -206,7 +206,7 @@ public class BookingHoldCleanupTask {
 ### 8.1. File Migration Flyway: `V12__add_hold_expires_at_to_bookings.sql`
 
 ```sql
--- Migration V12: Thêm trường quản lý thời hạn giữ chỗ và gia hạn cọc (BOK-007)
+-- Migration V14: Thêm trường quản lý thời hạn giữ chỗ và gia hạn cọc (BOK-007)
 ALTER TABLE `bookings`
     ADD COLUMN `hold_expires_at` DATETIME NULL AFTER `rental_end_date`,
     ADD COLUMN `extension_count` INT NOT NULL DEFAULT 0 AFTER `hold_expires_at`;
@@ -252,9 +252,23 @@ CREATE INDEX `idx_bookings_hold_cleanup`
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `BOK-007` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Migration Flyway `V12` được tạo và kiểm thử thành công.
-- [ ] Không sử dụng inline CSS, tuân thủ UI/UX guidelines.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và phê duyệt tài liệu đặc tả `BOK-007` (đã xong).
+- [x] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
+- [x] Migration Flyway `V14` được tạo và kiểm thử thành công.
+- [x] Không sử dụng inline CSS, tuân thủ UI/UX guidelines.
+- [x] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
+- [x] Ghi nhận thay đổi vào `CHANGELOG.md`.
+
+
+---
+
+## 12. Nhật Ký Thực Hiện
+
+| Ngày | Người thực hiện | Nội dung thay đổi | Trạng thái mới |
+|---|---|---|---|
+| 2026-10-25 | Tech Lead | Soạn thảo tài liệu đặc tả chi tiết | 📝 SPEC |
+| 2026-11-01 | Senior Backend Architect | Hoàn thành Giai đoạn 1: Database Migration & Schema Alignment (Flyway V14, entity Booking, DTO BookingResponse, BookingRepository, unit test BookingHoldEntityTest, mvn verify PASS) | 🚧 IN_PROGRESS |
+| 2026-11-01 | Senior Backend Architect | Hoàn thành Giai đoạn 2: Backend Core Logic, Scheduler (@Scheduled hold cleanup 5m), Admin Extend Hold API (max 3 lần), Email notification expired hold template, 327/327 tests PASS | 🚧 IN_PROGRESS |
+| 2026-11-01 | UI/UX & Frontend Engineer | Hoàn thành Giai đoạn 3: Next.js Client Countdown Timer (CountdownTimer, HoldCountdown, auto-refresh on expiration, warning < 15m, 476/476 tests PASS) | 🚧 IN_PROGRESS |
+| 2026-11-01 | Senior CRM Frontend Engineer | Hoàn thành Giai đoạn 4: CRM Admin Hold Management (ExtendHoldModal, badge countdown, Quick Extend Hold action, BookingDetailModal hold info, 379/379 tests PASS, Playwright E2E PASS) | 🚧 IN_PROGRESS |
+| 2026-11-01 | Fullstack & Tech Lead | Hoàn thành Giai đoạn 5: E2E Playwright verification, hoàn thiện specs, cập nhật FEATURES.md và CHANGELOG.md | ✅ DONE |

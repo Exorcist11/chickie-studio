@@ -326,6 +326,29 @@
       "reasonRequired": "Vui lòng nhập lý do khi hủy đơn thuê!",
       "successMessage": "Cập nhật trạng thái đơn hàng thành công!",
       "errorMessage": "Không thể cập nhật trạng thái đơn hàng"
+    },
+    "extendHold": {
+      "title": "Gia hạn thời gian giữ chỗ cọc",
+      "bookingCode": "Mã đơn",
+      "customer": "Khách hàng",
+      "currentDeadline": "Hạn cọc hiện tại",
+      "extensionCount": "Số lần đã gia hạn",
+      "maxExtensionsReached": "Đơn hàng đã đạt giới hạn gia hạn tối đa (3 lần). Không thể gia hạn thêm.",
+      "durationLabel": "Thời gian gia hạn thêm (phút)",
+      "preset30": "+30 phút",
+      "preset60": "+60 phút (1 giờ)",
+      "preset120": "+120 phút (2 giờ)",
+      "reasonLabel": "Lý do gia hạn",
+      "reasonPlaceholder": "Ví dụ: Khách gọi điện hẹn 1 tiếng nữa đi làm về sẽ chuyển khoản cọc...",
+      "reasonRequired": "Vui lòng nhập lý do gia hạn (tối thiểu 5 ký tự)",
+      "durationInvalid": "Thời gian gia hạn phải từ 1 đến 120 phút",
+      "submitBtn": "Xác nhận gia hạn",
+      "successToast": "Gia hạn giữ chỗ thành công thêm {{minutes}} phút",
+      "actionBtn": "Gia hạn cọc",
+      "maxExtensionsTooltip": "Đã gia hạn tối đa 3 lần",
+      "badgeRemaining": "Hết hạn sau {{minutes}}p",
+      "badgeUrgent": "Sắp hết hạn {{minutes}}p",
+      "badgeExpired": "Đã quá hạn cọc"
     }
   },
   "staff": {
@@ -453,4 +476,3 @@
     }
   }
 }
-

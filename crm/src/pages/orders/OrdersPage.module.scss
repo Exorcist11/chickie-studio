@@ -359,3 +359,78 @@
     background-color: #f0fdf4;
   }
 }
+
+
+.statusWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.holdBadgeWarning {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  width: fit-content;
+}
+
+.holdBadgeUrgent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  width: fit-content;
+}
+
+.holdBadgeExpired {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background-color: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  width: fit-content;
+}
+
+.extensionTag {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  margin-left: 2px;
+}
+
+.extendHoldBtn {
+  font-size: 0.75rem;
+  height: 28px;
+  padding: 0 8px;
+  gap: 4px;
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #b45309;
+
+  &:hover {
+    background-color: #fffbeb;
+    border-color: #d97706;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

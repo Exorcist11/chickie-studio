@@ -43,8 +43,6 @@
     "navigating": "Navigating...",
     "progressBarLabel": "Page navigation progress"
   },
-
-
   "home": {
     "badge": "Chickie Studio • More than just a dress",
     "heroTitle": "Shine in Every",
@@ -186,7 +184,6 @@
     "copyright": "© 2026 Chickie Studio. All rights reserved.",
     "designedFor": "Designed for Chickie Studio"
   },
-
   "productDetail": {
     "sizeGuide": "Size Guide & Measurements",
     "sizeGuideDesc": "Compare your bust, waist, and hip measurements to pick the best fit",
@@ -258,7 +255,10 @@
       "needHelp": "Need Assistance?",
       "helpDesc": "Reach out to our stylists via Zalo or Hotline to adjust dates, switch sizes, or update delivery details",
       "chatZalo": "Message via Zalo",
-      "callHotline": "Call Hotline"
+      "callHotline": "Call Hotline",
+      "depositCancelled": "Booking hold has expired",
+      "depositCancelledDesc": "The order was automatically cancelled because the deposit was not completed within the hold duration. The items are released for others.",
+      "rebookButton": "Book this item again"
     },
     "timeline": {
       "PENDING": {
@@ -429,7 +429,7 @@
     "hoursValue": "08:30 - 21:30 (Monday - Sunday)",
     "hotlineLabel": "Hotline / Zalo Support",
     "hotlineValue": "0987.654.321",
-    "emailLabel": "Email Inquiry",
+    "emailLabel": "Email Address",
     "emailValue": "contact@chickiestudio.vn",
     "mapTitle": "Location & Directions",
     "mapDesc": "Located in Alley 80 Chua Lang with convenient car drop-off and dedicated motorbike parking in front.",
@@ -440,7 +440,6 @@
     "namePlaceholder": "e.g. Linh Chi Nguyen",
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "e.g. 0912345678",
-    "emailLabel": "Email Address",
     "emailPlaceholder": "linhchi@gmail.com",
     "serviceLabel": "Interested Service",
     "serviceDefault": "Select a service...",
@@ -455,6 +454,22 @@
     "successAlertTitle": "Message Sent Successfully!",
     "successAlertDesc": "Thank you! A Chickie Studio stylist will reach out to you via phone/Zalo in a moment.",
     "sendAnother": "Send Another Message"
+  },
+  "hold": {
+    "countdownLabel": "Remaining hold time",
+    "warningTitle": "Hold time is almost expired!",
+    "expiredTitle": "Booking hold has expired",
+    "expiredDescription": "Unfortunately, the hold period for this booking has ended as the deposit payment was not received. The items have been released for other customers.",
+    "rebookButton": "Book this item again",
+    "extendModalTitle": "Extend Deposit Deadline",
+    "extendDuration": "Extension duration",
+    "extendSuccess": "Successfully extended hold duration by {minutes} minutes",
+    "autoCancelledReason": "System auto-cancelled due to expired deposit hold",
+    "qrDisabledTitle": "Payment QR code has been disabled",
+    "hoursUnit": "hrs",
+    "minutesUnit": "mins",
+    "secondsUnit": "secs",
+    "expiredStatus": "Expired",
+    "statusPendingHold": "Hold pending deposit"
   }
 }
-

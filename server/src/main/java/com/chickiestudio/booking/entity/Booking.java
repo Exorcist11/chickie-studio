@@ -19,6 +19,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,6 +60,13 @@ public class Booking extends BaseEntity {
 
     @Column(name = "rental_end_date", nullable = false)
     private LocalDate rentalEndDate;
+
+    @Column(name = "hold_expires_at")
+    private LocalDateTime holdExpiresAt;
+
+    @Column(name = "extension_count", nullable = false)
+    @Builder.Default
+    private Integer extensionCount = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

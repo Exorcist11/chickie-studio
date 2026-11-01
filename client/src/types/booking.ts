@@ -67,6 +67,8 @@ export interface BookingResponse {
   totalDepositPrice: number;
   totalAmount: number;
   note?: string;
+  holdExpiresAt?: string;
+  extensionCount?: number;
   createdAt: string;
   items: BookingItemResponse[];
   statusHistories?: BookingStatusHistoryResponse[];

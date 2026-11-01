@@ -4,6 +4,7 @@ import {
   BookingQueryParams,
   BookingResponse,
   UpdateBookingStatusInput,
+  ExtendHoldInput,
 } from "../types/booking";
 
 export const bookingService = {
@@ -37,6 +38,19 @@ export const bookingService = {
     data: UpdateBookingStatusInput
   ): Promise<BookingResponse> {
     const res = await apiClient.patch<BookingResponse>(`/api/admin/bookings/${id}/status`, data);
+    return res.data;
+  },
+
+  async extendHold(
+    id: number,
+    data: ExtendHoldInput
+  ): Promise<BookingResponse> {
+    const res = await apiClient.post<BookingResponse>(`/api/admin/bookings/${id}/extend-hold`, data);
+    return res.data;
+  },
+
+  async releaseExpiredHolds(): Promise<{ count: number }> {
+    const res = await apiClient.post<{ count: number }>(`/api/admin/bookings/release-expired-holds`);
     return res.data;
   },
 };

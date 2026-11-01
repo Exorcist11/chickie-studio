@@ -25,9 +25,14 @@ describe("CalendarPage Integration", () => {
     });
     vi.clearAllMocks();
 
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+    const ym = `${currentYear}-${currentMonth}`;
+
     vi.mocked(dispatchService.getCalendarData).mockResolvedValue({
-      startDate: "2026-10-01",
-      endDate: "2026-10-31",
+      startDate: `${ym}-01`,
+      endDate: `${ym}-28`,
       totalBookings: 1,
       bookings: [
         {
@@ -36,8 +41,8 @@ describe("CalendarPage Integration", () => {
           customerName: "Nguyễn Văn A",
           customerPhone: "0901234567",
           status: "CONFIRMED",
-          rentalStartDate: "2026-10-15",
-          rentalEndDate: "2026-10-17",
+          rentalStartDate: `${ym}-15`,
+          rentalEndDate: `${ym}-17`,
           totalRentalPrice: 500000,
           totalDepositPrice: 1000000,
           totalAmount: 1500000,
@@ -56,8 +61,8 @@ describe("CalendarPage Integration", () => {
     });
 
     vi.mocked(dispatchService.getTimelineData).mockResolvedValue({
-      startDate: "2026-10-01",
-      endDate: "2026-10-31",
+      startDate: `${ym}-01`,
+      endDate: `${ym}-28`,
       resources: [
         {
           itemId: 101,
@@ -73,9 +78,9 @@ describe("CalendarPage Integration", () => {
               bookingCode: "BOK-001",
               customerName: "Nguyễn Văn A",
               customerPhone: "0901234567",
-              startDate: "2026-10-15",
-              endDate: "2026-10-17",
-              bufferEndDate: "2026-10-18",
+              startDate: `${ym}-15`,
+              endDate: `${ym}-17`,
+              bufferEndDate: `${ym}-18`,
               bufferDays: 1,
               status: "CONFIRMED",
               rentalPrice: 500000,

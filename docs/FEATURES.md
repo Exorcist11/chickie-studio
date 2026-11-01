@@ -101,7 +101,7 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 | `BOK-004` | Quản lý đơn thuê tập trung trên CRM | CRM, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-25 | 2026-10-25 | [BOK-004](features/booking/BOK-004-quan-ly-don-thue-crm.md) |
 | `BOK-005` | Tra cứu đơn bằng mã đơn và SĐT trên Client | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-25 | 2026-10-25 | [BOK-005](features/booking/BOK-005-tra-cuu-don-ma-sdt-client.md) |
 | `BOK-006` | Lịch thuê dạng Calendar trực quan trên CRM | CRM, SERVER | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-10-27 | 2026-10-27 | [BOK-006](features/booking/BOK-006-lich-thue-dieu-phoi-calendar-crm.md) |
-| `BOK-007` | Giữ chỗ tạm thời tự nhả khi quá hạn cọc | SERVER, CRM, CLIENT | P1 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [BOK-007](features/booking/BOK-007-tu-dong-nha-slot-qua-han-coc.md) |
+| `BOK-007` | Giữ chỗ tạm thời tự nhả khi quá hạn cọc | SERVER, CRM, CLIENT | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-11-01 | 2026-11-01 | [BOK-007](features/booking/BOK-007-tu-dong-nha-slot-qua-han-coc.md) |
 | `BOK-008` | Hỗ trợ đơn thuê nhóm kỷ yếu số lượng lớn | CRM, SERVER | P2 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [BOK-008](features/booking/BOK-008-don-thue-nhom-ky-yeu-so-luong-lon.md) |
 | `BOK-009` | Biên bản bàn giao đồ có chụp ảnh hiện trạng | CRM | P2 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [BOK-009](features/booking/BOK-009-bien-ban-ban-giao-do-chup-anh.md) |
 | `BOK-010` | Đặt lịch thử đồ trực tiếp tại showroom | CLIENT, CRM | P2 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [BOK-010](features/booking/BOK-010-dat-lich-thu-do-showroom.md) |

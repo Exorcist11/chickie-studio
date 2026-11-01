@@ -29,6 +29,8 @@ public class BookingResponse {
     private LocalDate rentalStartDate;
     private LocalDate rentalEndDate;
     private Integer durationDays;
+    private LocalDateTime holdExpiresAt;
+    private Integer extensionCount;
     private BookingStatus status;
     private BigDecimal totalRentalPrice;
     private BigDecimal totalDepositPrice;

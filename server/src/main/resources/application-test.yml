@@ -27,3 +27,7 @@ chickie:
     from-email: test@chickiestudio.com
     from-name: Chickie Studio Test
     enabled: false
+
+  booking:
+    hold-duration-minutes: 120
+    hold-cleanup-interval-ms: 180000

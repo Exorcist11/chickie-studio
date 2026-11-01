@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +29,16 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
     List<Booking> findByStatusAndRentalEndDateBefore(
             @Param("status") BookingStatus status,
             @Param("currentDate") LocalDate currentDate
+    );
+
+    /**
+     * Tìm các đơn hàng có trạng thái cụ thể và đã quá thời hạn giữ chỗ hold_expires_at (BOK-007).
+     * Tận dụng composite index (status, hold_expires_at) từ Migration V14.
+     */
+    @Query("SELECT b FROM Booking b WHERE b.status = :status AND b.holdExpiresAt <= :now")
+    List<Booking> findByStatusAndHoldExpiresAtLessThanEqual(
+            @Param("status") BookingStatus status,
+            @Param("now") LocalDateTime now
     );
 
     /**

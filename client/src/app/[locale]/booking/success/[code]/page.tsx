@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import {
+  AlertCircle,
   ArrowLeft,
   Building2,
   Calendar,
@@ -25,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { Header, Footer, Button } from "@/components/ui";
+import { CountdownTimer } from "@/components/common/CountdownTimer";
 import { getBookingByCode } from "@/lib/api/booking";
 import { BookingResponse } from "@/types/booking";
 
@@ -39,6 +41,13 @@ export default function BookingSuccessPage() {
   const [copiedBank, setCopiedBank] = React.useState<boolean>(false);
   const [copiedContent, setCopiedContent] = React.useState<boolean>(false);
   const [isQrModalOpen, setIsQrModalOpen] = React.useState<boolean>(false);
+  const [isHoldExpired, setIsHoldExpired] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (booking) {
+      setIsHoldExpired(booking.status === "CANCELLED");
+    }
+  }, [booking]);
 
   React.useEffect(() => {
     if (!code) return;
@@ -179,10 +188,29 @@ export default function BookingSuccessPage() {
                   </button>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
-                  <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Trạng thái: <strong>Chờ đặt cọc (60 phút)</strong></span>
-                </div>
+                {booking.status === "CANCELLED" || isHoldExpired ? (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>Trạng thái: <strong>Đã hết hạn giữ chỗ (Hủy)</strong></span>
+                  </div>
+                ) : booking.status === "CONFIRMED" || booking.status === "DEPOSITED" ? (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Trạng thái: <strong>Đã nhận cọc thành công</strong></span>
+                  </div>
+                ) : booking.holdExpiresAt ? (
+                  <CountdownTimer
+                    expiresAt={booking.holdExpiresAt}
+                    variant="badge"
+                    size="sm"
+                    onExpire={() => setIsHoldExpired(true)}
+                  />
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
+                    <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>Trạng thái: <strong>Chờ đặt cọc</strong></span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -364,7 +392,20 @@ export default function BookingSuccessPage() {
                   </p>
 
                   {/* Balanced Bento Box: QR Code Side-by-Side with Account Details */}
-                  <div className="rounded-xl bg-ivory/70 border border-burgundy/20 p-3 sm:p-3.5">
+                  <div className="relative rounded-xl bg-ivory/70 border border-burgundy/20 p-3 sm:p-3.5 overflow-hidden">
+                    {(booking.status === "CANCELLED" || isHoldExpired) && (
+                      <div className="absolute inset-0 z-10 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center space-y-2">
+                        <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                          <AlertCircle className="w-6 h-6" />
+                        </div>
+                        <p className="font-bold text-rose-900 text-xs">
+                          Mã QR thanh toán đã bị vô hiệu hóa
+                        </p>
+                        <p className="text-[11px] text-ink-muted max-w-xs">
+                          Đơn hàng đã hết hạn giữ chỗ. Quý khách vui lòng đặt lại mẫu mới.
+                        </p>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
                       {/* Left: Dynamic VietQR Card */}
                       <div className="sm:col-span-5 flex flex-col items-center justify-center text-center">
@@ -495,16 +536,42 @@ export default function BookingSuccessPage() {
                     </div>
                   </div>
 
-                  {/* 60 minutes notice */}
-                  <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 space-y-0.5 leading-relaxed">
-                    <div className="flex items-center gap-1.5 font-semibold text-amber-800">
-                      <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>Thời gian giữ đơn: 60 phút</span>
+                  {/* Countdown Timer or Expired notice */}
+                  {booking.status === "CANCELLED" || isHoldExpired ? (
+                    <div className="p-3.5 rounded-xl bg-rose-50/90 border border-rose-200 text-xs text-rose-900 space-y-2">
+                      <div className="flex items-center gap-1.5 font-bold text-rose-800">
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>Đơn hàng đã hết hạn giữ chỗ</span>
+                      </div>
+                      <p className="text-[11px] text-rose-700 leading-relaxed">
+                        Rất tiếc, thời hạn giữ chỗ của đơn hàng đã kết thúc do chưa nhận được chuyển khoản cọc. Món đồ đã được mở lại cho khách hàng khác.
+                      </p>
+                      <div className="pt-1">
+                        <Link href="/products">
+                          <Button variant="primary" size="sm" className="font-medium text-xs">
+                            Đặt lại mẫu này
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
-                    <p className="text-[11px] text-amber-800/90 pl-5">
-                      Sau khi nhận được tiền cọc, nhân viên Chickie Studio sẽ gọi điện hoặc nhắn tin Zalo xác nhận ngay cho bạn!
-                    </p>
-                  </div>
+                  ) : booking.holdExpiresAt ? (
+                    <CountdownTimer
+                      expiresAt={booking.holdExpiresAt}
+                      onExpire={() => setIsHoldExpired(true)}
+                      variant="card"
+                      className="w-full"
+                    />
+                  ) : (
+                    <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 space-y-0.5 leading-relaxed">
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-800">
+                        <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>Thời gian giữ đơn: Đang chờ cọc</span>
+                      </div>
+                      <p className="text-[11px] text-amber-800/90 pl-5">
+                        Sau khi nhận được tiền cọc, nhân viên Chickie Studio sẽ gọi điện hoặc nhắn tin Zalo xác nhận ngay cho bạn!
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Support hotline & Action buttons pinned at bottom */}

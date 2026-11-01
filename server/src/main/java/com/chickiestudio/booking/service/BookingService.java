@@ -5,6 +5,9 @@ import com.chickiestudio.booking.dto.BookingResponse;
 import com.chickiestudio.booking.dto.BookingStatusHistoryResponse;
 import com.chickiestudio.booking.dto.BookingTrackingRequest;
 import com.chickiestudio.booking.dto.CreateBookingRequest;
+import com.chickiestudio.booking.dto.ExtendHoldRequest;
+import org.springframework.beans.factory.annotation.Value;
+import java.time.LocalDateTime;
 import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
@@ -55,6 +58,9 @@ public class BookingService {
     private final ProductItemRepository productItemRepository;
     private final BookingStatusHistoryRepository bookingStatusHistoryRepository;
     private final EmailNotificationService emailNotificationService;
+
+    @Value("${chickie.booking.hold-duration-minutes:120}")
+    private int holdDurationMinutes = 120;
 
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request) {
@@ -173,6 +179,8 @@ public class BookingService {
                 .deliveryAddress(request.getDeliveryAddress() != null ? request.getDeliveryAddress().trim() : null)
                 .rentalStartDate(request.getRentalStartDate())
                 .rentalEndDate(request.getRentalEndDate())
+                .holdExpiresAt(LocalDateTime.now().plusMinutes(holdDurationMinutes))
+                .extensionCount(0)
                 .status(BookingStatus.PENDING)
                 .totalRentalPrice(totalRentalPrice)
                 .totalDepositPrice(depositPrice)
@@ -262,6 +270,11 @@ public class BookingService {
         }
 
         booking.setStatus(targetStatus);
+
+        // BR-02 (BOK-007): Xóa mốc thời gian giữ chỗ khi đơn đã nhận cọc hoặc xác nhận
+        if (targetStatus == BookingStatus.CONFIRMED || targetStatus == BookingStatus.DEPOSITED) {
+            booking.setHoldExpiresAt(null);
+        }
 
         // Đồng bộ trạng thái món đồ thực tế (ProductItem)
         if (booking.getItems() != null) {
@@ -483,6 +496,8 @@ public class BookingService {
                 .rentalStartDate(booking.getRentalStartDate())
                 .rentalEndDate(booking.getRentalEndDate())
                 .durationDays(durationDays)
+                .holdExpiresAt(booking.getHoldExpiresAt())
+                .extensionCount(booking.getExtensionCount())
                 .status(booking.getStatus())
                 .totalRentalPrice(booking.getTotalRentalPrice())
                 .totalDepositPrice(booking.getTotalDepositPrice())
@@ -495,7 +510,95 @@ public class BookingService {
                 .build();
     }
 
+        /**
+     * Gia hạn thêm thời gian giữ chỗ cọc cho đơn thuê PENDING (BOK-007, BR-04).
+     */
+    @Transactional
+    public BookingResponse extendHold(Long id, ExtendHoldRequest request, String username) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt thuê với ID: " + id));
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BadRequestException("Chỉ có thể gia hạn thời gian giữ chỗ cho đơn thuê ở trạng thái PENDING");
+        }
+
+        int currentCount = booking.getExtensionCount() != null ? booking.getExtensionCount() : 0;
+        if (currentCount >= 3) {
+            throw new BadRequestException("Đơn hàng này đã vượt quá số lần cho phép gia hạn cọc (tối đa 3 lần)");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime currentExpiry = booking.getHoldExpiresAt() != null ? booking.getHoldExpiresAt() : now;
+        LocalDateTime baseTime = currentExpiry.isAfter(now) ? currentExpiry : now;
+        LocalDateTime newExpiry = baseTime.plusMinutes(request.getAdditionalMinutes());
+
+        booking.setHoldExpiresAt(newExpiry);
+        booking.setExtensionCount(currentCount + 1);
+
+        BookingStatusHistory history = BookingStatusHistory.builder()
+                .booking(booking)
+                .fromStatus(BookingStatus.PENDING)
+                .toStatus(BookingStatus.PENDING)
+                .action("EXTEND_HOLD")
+                .changedBy(username != null ? username : "STAFF")
+                .note(String.format("Gia hạn thêm %d phút: %s", request.getAdditionalMinutes(), request.getReason().trim()))
+                .build();
+        bookingStatusHistoryRepository.save(history);
+        Booking savedBooking = bookingRepository.save(booking);
+
+        log.info("Nhân viên {} đã gia hạn đơn {} thêm {} phút (Lần {}/3, Hạn mới: {})",
+                username, booking.getBookingCode(), request.getAdditionalMinutes(), booking.getExtensionCount(), newExpiry);
+
+        int durationDays = (int) ChronoUnit.DAYS.between(savedBooking.getRentalStartDate(), savedBooking.getRentalEndDate()) + 1;
+        if (durationDays < 1) durationDays = 1;
+        return mapToResponse(savedBooking, durationDays);
+    }
+
     /**
+     * Quét và tự động giải phóng các đơn thuê PENDING đã quá thời hạn giữ chỗ hold_expires_at (BOK-007, BR-03, BR-05, BR-07).
+     */
+    @Transactional
+    public int releaseExpiredHoldBookings(LocalDateTime now) {
+        LocalDateTime threshold = now != null ? now : LocalDateTime.now();
+        List<Booking> expiredBookings = bookingRepository.findByStatusAndHoldExpiresAtLessThanEqual(BookingStatus.PENDING, threshold);
+        if (expiredBookings.isEmpty()) {
+            return 0;
+        }
+
+        int releasedCount = 0;
+        for (Booking booking : expiredBookings) {
+            booking.setStatus(BookingStatus.CANCELLED);
+            String cancelNote = "Hệ thống tự động hủy do quá hạn đặt cọc";
+            booking.setNote(booking.getNote() != null && !booking.getNote().isBlank()
+                    ? booking.getNote() + " | [" + cancelNote + "]"
+                    : cancelNote);
+
+            BookingStatusHistory history = BookingStatusHistory.builder()
+                    .booking(booking)
+                    .fromStatus(BookingStatus.PENDING)
+                    .toStatus(BookingStatus.CANCELLED)
+                    .action("AUTO_CANCEL_EXPIRED_HOLD")
+                    .changedBy("SYSTEM")
+                    .note(cancelNote)
+                    .build();
+            bookingStatusHistoryRepository.save(history);
+            bookingRepository.save(booking);
+
+            // Bắn email thông báo hủy giữ chỗ bất đồng bộ
+            try {
+                emailNotificationService.sendBookingExpired(booking);
+            } catch (Exception e) {
+                log.error("Không thể gửi email thông báo hết hạn giữ chỗ cho đơn {}: {}", booking.getBookingCode(), e.getMessage());
+            }
+
+            releasedCount++;
+            log.info("Background Scheduler: Đã tự động giải phóng đơn quá hạn cọc {} (Mã: {})",
+                    booking.getId(), booking.getBookingCode());
+        }
+        return releasedCount;
+    }
+
+/**
      * Tính toán số ngày đệm giặt ủi an toàn (BR-01, BOK-002):
      * - Trang phục (Váy, Áo dài): 1 ngày đệm sau ngày trả để giặt hấp sấy.
      * - Máy ảnh, thiết bị hoặc dịch vụ chụp ảnh: 0 ngày đệm (chỉ kiểm tra pin/thẻ nhớ).

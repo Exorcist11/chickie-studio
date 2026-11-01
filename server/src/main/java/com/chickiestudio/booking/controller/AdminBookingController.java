@@ -1,6 +1,7 @@
 package com.chickiestudio.booking.controller;
 
 import com.chickiestudio.booking.dto.BookingResponse;
+import com.chickiestudio.booking.dto.ExtendHoldRequest;
 import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
 import com.chickiestudio.booking.entity.BookingStatus;
 import com.chickiestudio.booking.service.BookingService;
@@ -75,5 +76,26 @@ public class AdminBookingController {
     public ResponseEntity<ApiResponse<Integer>> checkOverdueBookings() {
         int markedCount = bookingService.markOverdueBookings(LocalDate.now());
         return ResponseEntity.ok(ApiResponse.success("Kiểm tra và cập nhật đơn quá hạn thành công", markedCount));
+    }
+
+    @PostMapping("/{id}/extend-hold")
+    public ResponseEntity<ApiResponse<BookingResponse>> extendHold(
+            @PathVariable Long id,
+            @Valid @RequestBody ExtendHoldRequest request,
+            Authentication authentication
+    ) {
+        String username = (authentication != null && authentication.getName() != null)
+                ? authentication.getName()
+                : "STAFF";
+
+        BookingResponse response = bookingService.extendHold(id, request, username);
+        return ResponseEntity.ok(ApiResponse.success("Gia hạn thời gian giữ chỗ thành công", response));
+    }
+
+    @PostMapping("/release-expired-holds")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Integer>> releaseExpiredHolds() {
+        int releasedCount = bookingService.releaseExpiredHoldBookings(java.time.LocalDateTime.now());
+        return ResponseEntity.ok(ApiResponse.success("Quét và giải phóng đơn quá hạn cọc thành công", releasedCount));
     }
 }

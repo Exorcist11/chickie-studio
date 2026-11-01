@@ -42,6 +42,8 @@ export interface BookingResponse extends Record<string, unknown> {
   totalDepositPrice: number;
   totalAmount: number;
   note?: string | null;
+  holdExpiresAt?: string | null;
+  extensionCount?: number;
   createdAt: string;
   items: BookingItemResponse[];
   statusHistories?: BookingStatusHistoryResponse[];
@@ -50,6 +52,11 @@ export interface BookingResponse extends Record<string, unknown> {
 export interface UpdateBookingStatusInput {
   status: BookingStatus;
   note?: string;
+}
+
+export interface ExtendHoldInput {
+  additionalMinutes: number;
+  reason: string;
 }
 
 export interface BookingQueryParams {

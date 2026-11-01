@@ -3,8 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Check, CheckCircle2, Copy, ExternalLink, Mail, QrCode, X } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, ExternalLink, Mail, QrCode, X } from "lucide-react";
 import { Button } from "@/components/ui";
+import { CountdownTimer } from "@/components/common/CountdownTimer";
 import { BookingResponse } from "@/types/booking";
 import { BusinessPillar, PILLAR_CONFIGS } from "../product-pillar.config";
 
@@ -27,6 +28,11 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
   const [copiedCode, setCopiedCode] = React.useState<boolean>(false);
   const [copiedNote, setCopiedNote] = React.useState<boolean>(false);
   const [copiedBank, setCopiedBank] = React.useState<boolean>(false);
+  const [isHoldExpired, setIsHoldExpired] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    setIsHoldExpired(booking?.status === "CANCELLED");
+  }, [booking?.status]);
 
   const activePillar = pillar || "COSTUME";
   const pillarConfig = PILLAR_CONFIGS[activePillar].booking;
@@ -191,8 +197,44 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
           </div>
         </div>
 
+        {/* Countdown Timer or Expired Notice */}
+        {booking.holdExpiresAt && booking.status === "PENDING" && !isHoldExpired && (
+          <CountdownTimer
+            expiresAt={booking.holdExpiresAt}
+            onExpire={() => setIsHoldExpired(true)}
+            variant="default"
+            size="sm"
+            className="w-full"
+          />
+        )}
+
+        {isHoldExpired && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50/90 p-3 text-xs text-rose-800 space-y-1">
+            <div className="flex items-center gap-1.5 font-bold text-rose-900">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>Đơn hàng đã hết hạn giữ chỗ</span>
+            </div>
+            <p className="text-[11px] text-rose-700">
+              Rất tiếc, thời hạn giữ chỗ của đơn hàng đã kết thúc do chưa nhận được chuyển khoản cọc. Món đồ đã được mở lại cho khách hàng khác.
+            </p>
+          </div>
+        )}
+
         {/* Bank Transfer Box with VietQR Image */}
-        <div className="rounded-xl border border-burgundy/25 bg-burgundy/5 p-3 sm:p-3.5 space-y-2 text-xs">
+        <div className="relative rounded-xl border border-burgundy/25 bg-burgundy/5 p-3 sm:p-3.5 space-y-2 text-xs overflow-hidden">
+          {isHoldExpired && (
+            <div className="absolute inset-0 z-10 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center space-y-2">
+              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <p className="font-bold text-rose-900 text-xs">
+                Mã QR thanh toán đã bị vô hiệu hóa
+              </p>
+              <p className="text-[11px] text-ink-muted max-w-xs">
+                Đơn hàng đã quá thời hạn giữ chỗ. Vui lòng bấm &ldquo;Đặt lại mẫu này&rdquo; để khởi tạo lịch mới.
+              </p>
+            </div>
+          )}
           <div className="flex items-center justify-between text-xs font-semibold text-burgundy border-b border-burgundy/15 pb-1.5">
             <div className="flex items-center gap-1.5">
               <QrCode className="w-4 h-4 shrink-0" />
@@ -316,16 +358,31 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
           >
             Đóng
           </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            onClick={handleViewReceipt}
-            rightIcon={<ExternalLink className="w-4 h-4 shrink-0" />}
-            className="w-full justify-center whitespace-nowrap"
-          >
-            Xem hóa đơn chi tiết
-          </Button>
+          {isHoldExpired ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={() => {
+                onClose();
+                router.push("/products");
+              }}
+              className="w-full justify-center whitespace-nowrap"
+            >
+              Đặt lại mẫu này
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={handleViewReceipt}
+              rightIcon={<ExternalLink className="w-4 h-4 shrink-0" />}
+              className="w-full justify-center whitespace-nowrap"
+            >
+              Xem hóa đơn chi tiết
+            </Button>
+          )}
         </div>
       </div>
     </div>

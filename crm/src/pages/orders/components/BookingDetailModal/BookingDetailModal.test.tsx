@@ -120,4 +120,55 @@ describe("BookingDetailModal", () => {
     fireEvent.click(copyBtn);
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("BK20261025-ABCD");
   });
+
+  it("renders hold deadline and calls onRequestExtendHold when extend button is clicked", () => {
+    const onRequestExtendHold = vi.fn();
+    const bookingWithHold: BookingResponse = {
+      ...sampleBooking,
+      holdExpiresAt: "2026-10-25T11:00:00",
+      extensionCount: 1,
+    };
+
+    render(
+      <BookingDetailModal
+        open={true}
+        booking={bookingWithHold}
+        onClose={vi.fn()}
+        onRequestStatusChange={vi.fn()}
+        onRequestExtendHold={onRequestExtendHold}
+      />
+    );
+
+    expect(screen.getByText(/1\/3/)).toBeInTheDocument();
+
+    const extendBtn = screen.getByRole("button", { name: /Gia hạn|Extend/i });
+    expect(extendBtn).toBeInTheDocument();
+    expect(extendBtn).not.toBeDisabled();
+
+    fireEvent.click(extendBtn);
+    expect(onRequestExtendHold).toHaveBeenCalledWith(bookingWithHold);
+  });
+
+  it("disables extend hold button when extensionCount is 3", () => {
+    const onRequestExtendHold = vi.fn();
+    const maxHoldBooking: BookingResponse = {
+      ...sampleBooking,
+      holdExpiresAt: "2026-10-25T11:00:00",
+      extensionCount: 3,
+    };
+
+    render(
+      <BookingDetailModal
+        open={true}
+        booking={maxHoldBooking}
+        onClose={vi.fn()}
+        onRequestStatusChange={vi.fn()}
+        onRequestExtendHold={onRequestExtendHold}
+      />
+    );
+
+    expect(screen.getByText(/3\/3/)).toBeInTheDocument();
+    const extendBtn = screen.getByRole("button", { name: /Gia hạn|Extend/i });
+    expect(extendBtn).toBeDisabled();
+  });
 });

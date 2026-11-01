@@ -169,4 +169,94 @@ describe("BookingSuccessModal Component", () => {
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it("renders countdown timer when holdExpiresAt is provided", () => {
+    const bookingWithHold: BookingResponse = {
+      ...mockBooking,
+      holdExpiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    };
+
+    render(
+      <BookingSuccessModal
+        isOpen={true}
+        onClose={vi.fn()}
+        booking={bookingWithHold}
+      />
+    );
+
+    expect(screen.getByRole("timer")).toBeInTheDocument();
+  });
+
+  it("disables QR and shows rebook button when booking is expired/cancelled", async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    const cancelledBooking: BookingResponse = {
+      ...mockBooking,
+      status: "CANCELLED",
+      holdExpiresAt: new Date(Date.now() - 1000).toISOString(),
+    };
+
+    render(
+      <BookingSuccessModal
+        isOpen={true}
+        onClose={handleClose}
+        booking={cancelledBooking}
+      />
+    );
+
+    expect(screen.getByText("Đơn hàng đã hết hạn giữ chỗ")).toBeInTheDocument();
+    expect(screen.getByText("Mã QR thanh toán đã bị vô hiệu hóa")).toBeInTheDocument();
+
+    const rebookBtn = screen.getByRole("button", { name: "Đặt lại mẫu này" });
+    expect(rebookBtn).toBeInTheDocument();
+    await user.click(rebookBtn);
+
+    expect(handleClose).toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith("/products");
+  });
+
+  it("renders with customer email and ship-to-address delivery method", () => {
+    const bookingWithEmailAndShip: BookingResponse = {
+      ...mockBooking,
+      customerEmail: "khachhang@example.com",
+      deliveryMethod: "SHIP_TO_ADDRESS",
+      deliveryAddress: "456 Kim Mã, Ba Đình, Hà Nội",
+    };
+
+    render(
+      <BookingSuccessModal
+        isOpen={true}
+        onClose={vi.fn()}
+        booking={bookingWithEmailAndShip}
+      />
+    );
+
+    expect(screen.getAllByText("khachhang@example.com").length).toBe(2);
+    expect(screen.getByText(/Giao hàng tận nơi: 456 Kim Mã/i)).toBeInTheDocument();
+    expect(screen.getByText(/Hóa đơn điện tử & mã VietQR đã được gửi tự động/i)).toBeInTheDocument();
+  });
+
+  it("handles ship to address without specific address and handles clipboard failure", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("Clipboard denied"));
+
+    const shipNoAddress: BookingResponse = {
+      ...mockBooking,
+      deliveryMethod: "SHIP_TO_ADDRESS",
+      deliveryAddress: "",
+    };
+
+    render(
+      <BookingSuccessModal
+        isOpen={true}
+        onClose={vi.fn()}
+        booking={shipNoAddress}
+      />
+    );
+
+    expect(screen.getByText("Giao hàng tận nơi")).toBeInTheDocument();
+
+    const copyCodeBtn = screen.getByTitle("Sao chép mã");
+    await user.click(copyCodeBtn); // Should catch error silently
+  });
 });

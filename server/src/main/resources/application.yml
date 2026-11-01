@@ -63,3 +63,6 @@ chickie:
     enabled: ${MAIL_ENABLED:true}
   upload:
     dir: ${CHICKIE_UPLOAD_DIR:uploads}
+  booking:
+    hold-duration-minutes: ${BOOKING_HOLD_DURATION_MINUTES:120}
+    hold-cleanup-interval-ms: ${BOOKING_HOLD_CLEANUP_INTERVAL_MS:180000}

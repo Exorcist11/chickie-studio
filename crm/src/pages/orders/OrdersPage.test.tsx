@@ -14,6 +14,8 @@ vi.mock("../../services/booking.service", () => ({
     getBookings: vi.fn(),
     getBookingById: vi.fn(),
     updateBookingStatus: vi.fn(),
+    extendHold: vi.fn(),
+    releaseExpiredHolds: vi.fn(),
   },
 }));
 
@@ -167,5 +169,88 @@ describe("OrdersPage", () => {
       },
       { timeout: 1000 }
     );
+  });
+
+  it("renders hold remaining time badge for PENDING booking with holdExpiresAt", async () => {
+    // 30 mins in future
+    const futureDate = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const holdBooking: BookingResponse = {
+      ...sampleBooking,
+      holdExpiresAt: futureDate,
+      extensionCount: 1,
+    };
+
+    vi.mocked(bookingService.getBookings).mockResolvedValueOnce({
+      ...samplePageResult,
+      content: [holdBooking],
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText("BK20261025-ABCD")).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/\(\+1\/3\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Hết hạn sau/)).toBeInTheDocument();
+  });
+
+  it("opens ExtendHoldModal on quick action and calls extendHold API", async () => {
+    vi.mocked(bookingService.extendHold).mockResolvedValueOnce({
+      ...sampleBooking,
+      holdExpiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      extensionCount: 1,
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText("BK20261025-ABCD")).toBeInTheDocument();
+    });
+
+    const extendHoldBtn = screen.getByRole("button", { name: "Gia hạn cọc" });
+    expect(extendHoldBtn).toBeInTheDocument();
+    expect(extendHoldBtn).not.toBeDisabled();
+    fireEvent.click(extendHoldBtn);
+
+    // Modal opens
+    expect(screen.getByText(/Gia hạn thời gian giữ chỗ cọc/i)).toBeInTheDocument();
+
+    // Fill in reason (>= 5 chars)
+    const reasonInput = screen.getByLabelText(/Lý do gia hạn/i);
+    fireEvent.change(reasonInput, { target: { value: "Khách đang chuyển khoản ngân hàng" } });
+
+    // Click confirm in modal
+    const confirmBtn = screen.getByRole("button", { name: /Xác nhận gia hạn/i });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(bookingService.extendHold).toHaveBeenCalledWith(1, {
+        additionalMinutes: 60, // default preset
+        reason: "Khách đang chuyển khoản ngân hàng",
+      });
+    });
+  });
+
+  it("disables extend hold quick action button when extensionCount is 3", async () => {
+    const maxHoldBooking: BookingResponse = {
+      ...sampleBooking,
+      holdExpiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      extensionCount: 3,
+    };
+
+    vi.mocked(bookingService.getBookings).mockResolvedValueOnce({
+      ...samplePageResult,
+      content: [maxHoldBooking],
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText("BK20261025-ABCD")).toBeInTheDocument();
+    });
+
+    const extendHoldBtn = screen.getByRole("button", { name: "Gia hạn cọc" });
+    expect(extendHoldBtn).toBeDisabled();
   });
 });
