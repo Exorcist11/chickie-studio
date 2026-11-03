@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownLeft, Landmark, Banknote } from "lucide-react";
+import { ArrowDownLeft, Landmark, Banknote, AlertTriangle } from "lucide-react";
 import { Modal } from "../../../../components/common/Modal";
 import { Button } from "../../../../components/ui/Button";
 import { CurrencyField } from "../../../../components/ui/CurrencyField";
@@ -55,9 +55,21 @@ export const RefundDepositModal: React.FC<RefundDepositModalProps> = ({
   useEffect(() => {
     if (open) {
       const avail = depositBalance?.netAvailableRefund ?? 0;
-      setDeductionAmount(0);
-      setDeductionReason("");
-      setRefundAmount(avail > 0 ? avail : 0);
+      const initialDamages = depositBalance?.totalDamages ?? 0;
+      const initialDeduction = initialDamages > 0 ? Math.min(avail, initialDamages) : 0;
+      setDeductionAmount(initialDeduction);
+      if (initialDamages > 0) {
+        setDeductionReason(t("refund.damageDeductionDefaultReason"));
+      } else {
+        setDeductionReason("");
+      }
+
+      const initialRefund =
+        depositBalance?.suggestedRefundAmount !== undefined
+          ? Math.max(0, depositBalance.suggestedRefundAmount)
+          : Math.max(0, avail - initialDeduction);
+
+      setRefundAmount(initialRefund);
       setPaymentMethod("CASH");
       setBankName("");
       setBankAccountNumber("");
@@ -67,7 +79,7 @@ export const RefundDepositModal: React.FC<RefundDepositModalProps> = ({
       setRefundError(null);
       setBankError(null);
     }
-  }, [open, depositBalance]);
+  }, [open, depositBalance, t]);
 
   const handleDeductionChange = (val: number) => {
     const safeDeduction = Math.max(0, val);
@@ -192,6 +204,22 @@ export const RefundDepositModal: React.FC<RefundDepositModalProps> = ({
             <span>{formatCurrency(refundAmount)}</span>
           </div>
         </div>
+
+        {/* Cảnh báo phụ phí hư hại vượt cọc */}
+        {depositBalance?.totalDamages && depositBalance.totalDamages > maxAvailable && (
+          <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-900">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold mb-0.5">
+                {t("refund.damageExcessWarning", {
+                  damageTotal: formatCurrency(depositBalance.totalDamages),
+                  depositMax: formatCurrency(maxAvailable),
+                  excessAmount: formatCurrency(depositBalance.totalDamages - maxAvailable),
+                })}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Khấu trừ hư hại / phụ phí */}
         <div className={styles.fieldGroup}>

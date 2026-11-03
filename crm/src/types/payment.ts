@@ -56,6 +56,8 @@ export interface DepositBalanceResponse {
   totalDepositCollected: number;
   totalPreviousRefunded: number;
   netAvailableRefund: number;
+  totalDamages?: number;
+  suggestedRefundAmount?: number;
   customerName: string;
   customerPhone?: string | null;
   customerEmail?: string | null;

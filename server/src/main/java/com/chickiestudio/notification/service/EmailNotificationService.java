@@ -27,6 +27,8 @@ public interface EmailNotificationService {
 
     void sendDepositRefunded(Booking booking, BigDecimal refundAmount, BigDecimal deductionAmount, String deductionReason, String paymentMethod, String bankTransactionId);
 
+    void sendDamageAssessed(Booking booking, String damageCode, String damageType, BigDecimal feeAmount, String description, String evidenceImageUrl, String itemName);
+
     NotificationLogResponse resendEmail(Long bookingId, NotificationTemplateType templateType);
 
     List<NotificationLogResponse> getLogsByBookingId(Long bookingId);

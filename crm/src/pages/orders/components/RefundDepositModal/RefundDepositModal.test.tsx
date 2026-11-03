@@ -157,4 +157,37 @@ describe("RefundDepositModal", () => {
 
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("auto-populates deductionAmount and suggestedRefundAmount when totalDamages exists", () => {
+    const depositWithDamages: DepositBalanceResponse = {
+      ...mockDepositBalance,
+      totalDepositCollected: 1000000,
+      netAvailableRefund: 1000000,
+      totalDamages: 250000,
+      suggestedRefundAmount: 750000,
+    };
+
+    render(<RefundDepositModal {...defaultProps} depositBalance={depositWithDamages} />);
+
+    // Khấu trừ tự điền 250.000 đ
+    expect(screen.getByDisplayValue("250.000")).toBeInTheDocument();
+    // Lý do mặc định
+    expect(screen.getByDisplayValue("Khấu trừ hư hại / phụ phí trễ hạn")).toBeInTheDocument();
+    // Số tiền thực hoàn tự điền 750.000 đ
+    expect(screen.getByDisplayValue("750.000")).toBeInTheDocument();
+  });
+
+  it("shows excess warning when totalDamages exceeds netAvailableRefund", () => {
+    const depositWithExcessDamages: DepositBalanceResponse = {
+      ...mockDepositBalance,
+      totalDepositCollected: 500000,
+      netAvailableRefund: 500000,
+      totalDamages: 800000,
+      suggestedRefundAmount: 0,
+    };
+
+    render(<RefundDepositModal {...defaultProps} depositBalance={depositWithExcessDamages} />);
+
+    expect(screen.getByText(/vượt quá số tiền cọc khả dụng/i)).toBeInTheDocument();
+  });
 });

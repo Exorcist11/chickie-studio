@@ -269,6 +269,40 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
     }
 
     @Override
+    @Async("mailTaskExecutor")
+    public void sendDamageAssessed(
+            Booking booking,
+            String damageCode,
+            String damageType,
+            BigDecimal feeAmount,
+            String description,
+            String evidenceImageUrl,
+            String itemName
+    ) {
+        if (!hasValidEmail(booking)) {
+            return;
+        }
+        Context context = buildBookingContext(booking);
+        context.setVariable("damageCode", damageCode);
+        context.setVariable("damageType", damageType);
+        context.setVariable("feeAmount", feeAmount != null ? feeAmount : BigDecimal.ZERO);
+        context.setVariable("description", description != null ? description : "");
+        context.setVariable("evidenceImageUrl", evidenceImageUrl != null ? evidenceImageUrl : "");
+        context.setVariable("itemName", itemName != null ? itemName : "Trang phục / Thiết bị trong đơn");
+
+        String subject = String.format("[Chickie Studio] Thông báo biên bản phụ phí đơn thuê #%s", booking.getBookingCode());
+        sendHtmlEmailInternal(
+                booking.getId(),
+                booking.getCustomerEmail().trim(),
+                booking.getCustomerName(),
+                NotificationTemplateType.DAMAGE_ASSESSMENT,
+                subject,
+                "email/damage-assessment",
+                context
+        );
+    }
+
+    @Override
     @Transactional
     public NotificationLogResponse resendEmail(Long bookingId, NotificationTemplateType templateType) {
         Booking booking = bookingRepository.findById(bookingId)

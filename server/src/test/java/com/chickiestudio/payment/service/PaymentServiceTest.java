@@ -20,6 +20,7 @@ import com.chickiestudio.payment.entity.PaymentMethod;
 import com.chickiestudio.payment.entity.PaymentStatus;
 import com.chickiestudio.payment.entity.TransactionType;
 import com.chickiestudio.payment.mapper.PaymentMapper;
+import com.chickiestudio.payment.repository.BookingDamageRepository;
 import com.chickiestudio.payment.repository.PaymentRepository;
 import com.chickiestudio.payment.service.impl.PaymentServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,9 @@ class PaymentServiceTest {
 
     @Mock
     private BookingStatusHistoryRepository bookingStatusHistoryRepository;
+
+    @Mock
+    private BookingDamageRepository bookingDamageRepository;
 
     @Mock
     private EmailNotificationService emailNotificationService;

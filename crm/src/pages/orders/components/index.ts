@@ -3,4 +3,8 @@ export * from "./UpdateStatusModal/UpdateStatusModal";
 export * from "./ExtendHoldModal/ExtendHoldModal";
 export * from "./CollectPaymentModal/CollectPaymentModal";
 export * from "./VoidPaymentModal/VoidPaymentModal";
+export * from "./RefundDepositModal/RefundDepositModal";
 export * from "./PaymentSummarySection/PaymentSummarySection";
+export * from "./AddDamageModal/AddDamageModal";
+export * from "./VoidDamageModal/VoidDamageModal";
+export * from "./DamageSection/DamageSection";

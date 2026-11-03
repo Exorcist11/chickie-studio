@@ -559,11 +559,70 @@
     "confirmRefundBtn": "Xác nhận hoàn cọc & Đóng đơn",
     "refundSuccess": "Đã hoàn trả thành công {{amount}} cho khách hàng",
     "customerInfo": "Khách hàng thụ hưởng",
+    "damageDeductionDefaultReason": "Khấu trừ hư hại / phụ phí trễ hạn",
+    "damageExcessWarning": "Tổng phụ phí hư hại ({{damageTotal}}) vượt quá số tiền cọc khả dụng ({{depositMax}}). Khách hàng cần nộp thêm: {{excessAmount}}.",
+    "collectSurchargeBtn": "Thu phụ phí bổ sung",
     "errors": {
       "notReturned": "Chỉ có thể hoàn cọc cho đơn hàng đã tiếp nhận đồ trả về",
       "amountPositive": "Số tiền hoàn phải lớn hơn 0",
       "amountExceeds": "Số tiền hoàn không được vượt quá số cọc khả dụng ({{max}})",
       "bankRequired": "Vui lòng nhập đầy đủ thông tin tài khoản ngân hàng nhận tiền"
+    }
+  },
+  "damage": {
+    "title": "Biên Bản Phụ Phí & Hư Hỏng",
+    "subtitle": "Ghi nhận phụ phí trả muộn và bồi thường hư hại sản phẩm",
+    "addBtn": "Ghi nhận phụ phí / Hư hại",
+    "totalDamages": "Tổng phụ phí / bồi thường",
+    "activeDamages": "Khoản phạt đang hiệu lực",
+    "emptyDamages": "Chưa có biên bản hư hại hoặc phụ phí nào cho đơn hàng này",
+    "damageCode": "Mã biên bản",
+    "itemAffected": "Món đồ bị ảnh hưởng",
+    "entireBooking": "Chung cho toàn đơn hàng",
+    "damageType": "Loại vi phạm / hư hại",
+    "feeAmount": "Số tiền phụ phí / Bồi thường",
+    "evidencePhoto": "Ảnh bằng chứng đối chứng",
+    "status": "Trạng thái",
+    "recordedBy": "Người lập",
+    "actions": "Thao tác",
+    "voidBtn": "Hủy biên bản",
+    "voidConfirmTitle": "Hủy biên bản phụ phí / hư hại",
+    "voidConfirmMessage": "Bạn có chắc chắn muốn hủy biên bản này? Sau khi hủy, khoản phí sẽ không còn bị khấu trừ vào tiền cọc của khách hàng.",
+    "voidReasonLabel": "Lý do hủy biên bản",
+    "voidReasonPlaceholder": "Nhập tối thiểu 5 ký tự lý do hủy (VD: Nhân viên lập nhầm mã sản phẩm)...",
+    "voidSuccess": "Đã hủy biên bản hư hại thành công",
+    "assessSuccess": "Ghi nhận biên bản phụ phí / hư hại thành công",
+    "lateFeeSuggestion": "Đề xuất phạt trả trễ",
+    "lateDays": "Trễ {{days}} ngày",
+    "gracePeriodNote": "Được áp dụng chính sách miễn phạt (ân hạn trong ngày)",
+    "applyLateFeeBtn": "Áp dụng mức phạt gợi ý ({{amount}})",
+    "description": "Mô tả chi tiết lỗi / hiện trạng",
+    "descriptionPlaceholder": "Mô tả chi tiết tình trạng rách, ố bẩn hoặc phụ kiện thất lạc...",
+    "uploadEvidencePrompt": "Tải ảnh chụp hiện trạng đối chứng",
+    "uploadSuccess": "Tải ảnh lên thành công",
+    "uploadError": "Tải ảnh thất bại, vui lòng thử lại",
+    "previewEvidence": "Xem ảnh bằng chứng",
+    "previewTitle": "Ảnh chụp bằng chứng hiện trạng",
+    "removeImage": "Gỡ ảnh",
+    "types": {
+      "LATE_RETURN": "Trả đồ trễ hạn",
+      "STAIN_HEAVY": "Ố bẩn nặng cần giặt khô tẩy điểm",
+      "TORN_SEAM": "Đứt chỉ, sút gấu, bung cúc",
+      "LOST_ACCESSORY": "Mất phụ kiện đi kèm",
+      "MAJOR_DAMAGE": "Hư hỏng nặng không thể phục hồi",
+      "HARDWARE_DAMAGE": "Hư hỏng thiết bị điện tử / máy ảnh"
+    },
+    "statuses": {
+      "ACTIVE": "Đang hiệu lực",
+      "VOID": "Đã hủy",
+      "DISPUTED": "Đang khiếu nại"
+    },
+    "errors": {
+      "itemRequired": "Vui lòng chọn món đồ bị ảnh hưởng hoặc chọn toàn đơn",
+      "typeRequired": "Vui lòng chọn loại phụ phí",
+      "feePositive": "Số tiền phụ phí phải lớn hơn 0",
+      "evidenceRequired": "Bồi thường hư hỏng vật lý từ 100.000 đ trở lên bắt buộc phải đính kèm ảnh bằng chứng",
+      "voidReasonMin": "Lý do hủy phải có tối thiểu 5 ký tự"
     }
   }
 }

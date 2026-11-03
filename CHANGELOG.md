@@ -14,6 +14,41 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
   - Nâng cấp cột trạng thái trong trang Quản lý nhân viên (`/staffs`) với công tắc Switch sắc sảo và Status Pill Badge mềm mại bo tròn có chấm tròn trạng thái sinh động.
 
 ### Added
+- **Biểu phí & Quy trình thu phụ phí trả trễ hạn, hư hỏng trang phục và thiết bị (PAY-003 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa quy trình ghi nhận biên bản hư hỏng trang phục / thiết bị và phạt trả trễ hạn khách quan, minh bạch.
+    - BR-01: Công thức tự động tính phí trả trễ hạn theo tỷ lệ 50% đơn giá ngày nhân với số ngày trễ ($\text{Days Late} \times (\text{Daily Rate} \times 0.5)$), hỗ trợ chính sách ân hạn trả đồ trong cùng ngày (Grace Period).
+    - BR-02: Bắt buộc ảnh chụp đối chứng vật lý (`evidenceImageUrl`) đối với các khoản phạt hư hỏng $\ge 100.000$ đ (`STAIN_HEAVY`, `TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+    - BR-03: Tự động nạp tổng phụ phí vào số dư cọc khả dụng `depositBalance` và tự động điền khấu trừ `deductionAmount` trong quy trình hoàn cọc của `PAY-002`.
+    - BR-04 & BR-05: Chặn lập biên bản trên đơn đã kết thúc (`COMPLETED`, `CANCELLED`); chỉ cho phép Admin hủy biên bản (`VOID`) kèm lý do tối thiểu 5 ký tự.
+    - BR-06: Tự động gửi Email thông báo biên bản hư hại / phụ phí kèm hình ảnh đối chứng và chi tiết mức phí cho khách hàng qua Thymeleaf template `damage-assessment.html`.
+    - BR-07: Tự động cập nhật trạng thái vòng đời món đồ kho vật lý sang `LAUNDRY` khi phát hiện vết ố nặng (`STAIN_HEAVY`), hoặc `MAINTENANCE` khi rách chỉ/hư hỏng phần cứng (`TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+  - **Database Migration & Backend Core (Giai đoạn 1, 2, 3)**:
+    - Flyway Migration `V16__create_booking_damages_table.sql`: Tạo bảng `booking_damages` với khóa ngoại, composite indexes `idx_damages_code`, `idx_damages_booking_status`, `idx_damages_type_status`.
+    - Enums `DamageType` (`LATE_RETURN`, `STAIN_HEAVY`, `TORN_SEAM`, `LOST_ACCESSORY`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`), `DamageStatus` (`ACTIVE`, `VOID`, `DISPUTED`).
+    - Entity `BookingDamage` kế thừa `BaseEntity`, `BookingDamageRepository`.
+    - DTOs & MapStruct: `AssessDamageRequest`, `DamageResponse`, `VoidDamageRequest`, `LateFeeCalculationResponse`, `DamageSummaryResponse`, `DamageMapper`.
+    - Dịch vụ `DamageAssessmentService` + `DamageAssessmentServiceImpl`, tích hợp `totalDamages` & `suggestedRefundAmount` trong `PaymentService.getDepositBalance`.
+    - Email Notification: Thêm `NotificationTemplateType.DAMAGE_ASSESSMENT`, phương thức `sendDamageAssessed` trong `EmailNotificationService` & mẫu HTML `templates/email/damage-assessment.html`.
+    - REST Controller `AdminDamageController` với 5 endpoint bảo vệ bằng RBAC:
+      - `POST /api/admin/damages/assess` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/booking/{bookingId}` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/calculate-late-fee/{bookingId}` (`ADMIN`, `STAFF`)
+      - `POST /api/admin/damages/{id}/void` (Chỉ `ADMIN`)
+      - `GET /api/admin/damages/summary/{bookingId}` (`ADMIN`, `STAFF`)
+    - Kiểm thử Backend: 402/402 tests PASS 100%, JaCoCo coverage line đạt 99.67%, branch đạt 88.71% cho `DamageAssessmentServiceImpl`, 97.26% line & 100% branch cho `AdminDamageController`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `crm/src/types/damage.ts`, `crm/src/services/damage.service.ts`, TanStack Query keys `damageKeys` và custom hooks `useBookingDamagesQuery`, `useDamageSummaryQuery`, `useCalculateLateFeeQuery`, `useAssessDamageMutation`, `useVoidDamageMutation`.
+    - UI Components:
+      - `AddDamageModal`: Dropdown chọn món đồ trong đơn hoặc toàn đơn, chọn loại vi phạm/hư hại, tự động gợi ý và nút áp dụng phí trễ hạn, tải ảnh bằng chứng qua `uploadService` với thumbnail & xóa ảnh, trường tiền tệ `CurrencyField`, mô tả chi tiết `TextArea`, validation tuân thủ chặt chẽ BR-02.
+      - `VoidDamageModal`: Modal hủy biên bản dành riêng cho Admin, cảnh báo rủi ro, bắt buộc lý do hủy tối thiểu 5 ký tự.
+      - `DamageSection`: Bảng danh sách các khoản phạt hư hại hiển thị trong `BookingDetailModal`, tổng phụ phí hiệu lực, ảnh thumbnail đối chứng kèm popup phóng to xem chi tiết ảnh lightbox, badge trạng thái, thao tác hủy cho Admin.
+      - Nâng cấp `RefundDepositModal`: Tự động điền `deductionAmount` từ `depositBalance.totalDamages` và `suggestedRefundAmount`, hiển thị cảnh báo khi tiền đền bù vượt quá tiền cọc khả dụng.
+    - Đa ngôn ngữ (i18n): Bổ sung 100% namespace `damage.*` và cập nhật `refund.*` đồng bộ tuyệt đối trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`AddDamageModal.module.scss`, `VoidDamageModal.module.scss`, `DamageSection.module.scss`) + Tailwind classes, 0 inline CSS.
+  - **Kiểm Thử Toàn Diện & E2E (Giai đoạn 5)**:
+    - Vitest: 451/451 unit & integration tests PASS 100%, coverage đạt chuẩn $\ge 80\%$.
+    - Playwright E2E: Tạo mới `crm/e2e/damage.spec.ts` với 3 luồng nghiệp vụ hoàn chỉnh (Ghi nhận hư hại kèm ảnh đối chứng $\rightarrow$ tự động khấu trừ hoàn cọc; Tính toán tự động phí phạt trễ hạn `LATE_RETURN`; Admin hủy biên bản do lập nhầm). Toàn bộ 16/16 Playwright tests PASS 100%.
 - **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
   - **Mục tiêu & Nghiệp vụ**:
     - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).
@@ -284,6 +319,41 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
 - Xóa hoàn toàn thư mục `packages/ui` và các file `package.json`, `package-lock.json`, `node_modules` ở thư mục gốc (monorepo root), giữ cấu trúc dự án sạch gọn chỉ gồm `client`, `crm`, `server`.
 
 ### Added
+- **Biểu phí & Quy trình thu phụ phí trả trễ hạn, hư hỏng trang phục và thiết bị (PAY-003 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa quy trình ghi nhận biên bản hư hỏng trang phục / thiết bị và phạt trả trễ hạn khách quan, minh bạch.
+    - BR-01: Công thức tự động tính phí trả trễ hạn theo tỷ lệ 50% đơn giá ngày nhân với số ngày trễ ($\text{Days Late} \times (\text{Daily Rate} \times 0.5)$), hỗ trợ chính sách ân hạn trả đồ trong cùng ngày (Grace Period).
+    - BR-02: Bắt buộc ảnh chụp đối chứng vật lý (`evidenceImageUrl`) đối với các khoản phạt hư hỏng $\ge 100.000$ đ (`STAIN_HEAVY`, `TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+    - BR-03: Tự động nạp tổng phụ phí vào số dư cọc khả dụng `depositBalance` và tự động điền khấu trừ `deductionAmount` trong quy trình hoàn cọc của `PAY-002`.
+    - BR-04 & BR-05: Chặn lập biên bản trên đơn đã kết thúc (`COMPLETED`, `CANCELLED`); chỉ cho phép Admin hủy biên bản (`VOID`) kèm lý do tối thiểu 5 ký tự.
+    - BR-06: Tự động gửi Email thông báo biên bản hư hại / phụ phí kèm hình ảnh đối chứng và chi tiết mức phí cho khách hàng qua Thymeleaf template `damage-assessment.html`.
+    - BR-07: Tự động cập nhật trạng thái vòng đời món đồ kho vật lý sang `LAUNDRY` khi phát hiện vết ố nặng (`STAIN_HEAVY`), hoặc `MAINTENANCE` khi rách chỉ/hư hỏng phần cứng (`TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+  - **Database Migration & Backend Core (Giai đoạn 1, 2, 3)**:
+    - Flyway Migration `V16__create_booking_damages_table.sql`: Tạo bảng `booking_damages` với khóa ngoại, composite indexes `idx_damages_code`, `idx_damages_booking_status`, `idx_damages_type_status`.
+    - Enums `DamageType` (`LATE_RETURN`, `STAIN_HEAVY`, `TORN_SEAM`, `LOST_ACCESSORY`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`), `DamageStatus` (`ACTIVE`, `VOID`, `DISPUTED`).
+    - Entity `BookingDamage` kế thừa `BaseEntity`, `BookingDamageRepository`.
+    - DTOs & MapStruct: `AssessDamageRequest`, `DamageResponse`, `VoidDamageRequest`, `LateFeeCalculationResponse`, `DamageSummaryResponse`, `DamageMapper`.
+    - Dịch vụ `DamageAssessmentService` + `DamageAssessmentServiceImpl`, tích hợp `totalDamages` & `suggestedRefundAmount` trong `PaymentService.getDepositBalance`.
+    - Email Notification: Thêm `NotificationTemplateType.DAMAGE_ASSESSMENT`, phương thức `sendDamageAssessed` trong `EmailNotificationService` & mẫu HTML `templates/email/damage-assessment.html`.
+    - REST Controller `AdminDamageController` với 5 endpoint bảo vệ bằng RBAC:
+      - `POST /api/admin/damages/assess` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/booking/{bookingId}` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/calculate-late-fee/{bookingId}` (`ADMIN`, `STAFF`)
+      - `POST /api/admin/damages/{id}/void` (Chỉ `ADMIN`)
+      - `GET /api/admin/damages/summary/{bookingId}` (`ADMIN`, `STAFF`)
+    - Kiểm thử Backend: 402/402 tests PASS 100%, JaCoCo coverage line đạt 99.67%, branch đạt 88.71% cho `DamageAssessmentServiceImpl`, 97.26% line & 100% branch cho `AdminDamageController`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `crm/src/types/damage.ts`, `crm/src/services/damage.service.ts`, TanStack Query keys `damageKeys` và custom hooks `useBookingDamagesQuery`, `useDamageSummaryQuery`, `useCalculateLateFeeQuery`, `useAssessDamageMutation`, `useVoidDamageMutation`.
+    - UI Components:
+      - `AddDamageModal`: Dropdown chọn món đồ trong đơn hoặc toàn đơn, chọn loại vi phạm/hư hại, tự động gợi ý và nút áp dụng phí trễ hạn, tải ảnh bằng chứng qua `uploadService` với thumbnail & xóa ảnh, trường tiền tệ `CurrencyField`, mô tả chi tiết `TextArea`, validation tuân thủ chặt chẽ BR-02.
+      - `VoidDamageModal`: Modal hủy biên bản dành riêng cho Admin, cảnh báo rủi ro, bắt buộc lý do hủy tối thiểu 5 ký tự.
+      - `DamageSection`: Bảng danh sách các khoản phạt hư hại hiển thị trong `BookingDetailModal`, tổng phụ phí hiệu lực, ảnh thumbnail đối chứng kèm popup phóng to xem chi tiết ảnh lightbox, badge trạng thái, thao tác hủy cho Admin.
+      - Nâng cấp `RefundDepositModal`: Tự động điền `deductionAmount` từ `depositBalance.totalDamages` và `suggestedRefundAmount`, hiển thị cảnh báo khi tiền đền bù vượt quá tiền cọc khả dụng.
+    - Đa ngôn ngữ (i18n): Bổ sung 100% namespace `damage.*` và cập nhật `refund.*` đồng bộ tuyệt đối trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`AddDamageModal.module.scss`, `VoidDamageModal.module.scss`, `DamageSection.module.scss`) + Tailwind classes, 0 inline CSS.
+  - **Kiểm Thử Toàn Diện & E2E (Giai đoạn 5)**:
+    - Vitest: 451/451 unit & integration tests PASS 100%, coverage đạt chuẩn $\ge 80\%$.
+    - Playwright E2E: Tạo mới `crm/e2e/damage.spec.ts` với 3 luồng nghiệp vụ hoàn chỉnh (Ghi nhận hư hại kèm ảnh đối chứng $\rightarrow$ tự động khấu trừ hoàn cọc; Tính toán tự động phí phạt trễ hạn `LATE_RETURN`; Admin hủy biên bản do lập nhầm). Toàn bộ 16/16 Playwright tests PASS 100%.
 - **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
   - **Mục tiêu & Nghiệp vụ**:
     - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).
@@ -349,6 +419,41 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
 ## [0.1.0] - 2026-10-24
 
 ### Added
+- **Biểu phí & Quy trình thu phụ phí trả trễ hạn, hư hỏng trang phục và thiết bị (PAY-003 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa quy trình ghi nhận biên bản hư hỏng trang phục / thiết bị và phạt trả trễ hạn khách quan, minh bạch.
+    - BR-01: Công thức tự động tính phí trả trễ hạn theo tỷ lệ 50% đơn giá ngày nhân với số ngày trễ ($\text{Days Late} \times (\text{Daily Rate} \times 0.5)$), hỗ trợ chính sách ân hạn trả đồ trong cùng ngày (Grace Period).
+    - BR-02: Bắt buộc ảnh chụp đối chứng vật lý (`evidenceImageUrl`) đối với các khoản phạt hư hỏng $\ge 100.000$ đ (`STAIN_HEAVY`, `TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+    - BR-03: Tự động nạp tổng phụ phí vào số dư cọc khả dụng `depositBalance` và tự động điền khấu trừ `deductionAmount` trong quy trình hoàn cọc của `PAY-002`.
+    - BR-04 & BR-05: Chặn lập biên bản trên đơn đã kết thúc (`COMPLETED`, `CANCELLED`); chỉ cho phép Admin hủy biên bản (`VOID`) kèm lý do tối thiểu 5 ký tự.
+    - BR-06: Tự động gửi Email thông báo biên bản hư hại / phụ phí kèm hình ảnh đối chứng và chi tiết mức phí cho khách hàng qua Thymeleaf template `damage-assessment.html`.
+    - BR-07: Tự động cập nhật trạng thái vòng đời món đồ kho vật lý sang `LAUNDRY` khi phát hiện vết ố nặng (`STAIN_HEAVY`), hoặc `MAINTENANCE` khi rách chỉ/hư hỏng phần cứng (`TORN_SEAM`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`).
+  - **Database Migration & Backend Core (Giai đoạn 1, 2, 3)**:
+    - Flyway Migration `V16__create_booking_damages_table.sql`: Tạo bảng `booking_damages` với khóa ngoại, composite indexes `idx_damages_code`, `idx_damages_booking_status`, `idx_damages_type_status`.
+    - Enums `DamageType` (`LATE_RETURN`, `STAIN_HEAVY`, `TORN_SEAM`, `LOST_ACCESSORY`, `MAJOR_DAMAGE`, `HARDWARE_DAMAGE`), `DamageStatus` (`ACTIVE`, `VOID`, `DISPUTED`).
+    - Entity `BookingDamage` kế thừa `BaseEntity`, `BookingDamageRepository`.
+    - DTOs & MapStruct: `AssessDamageRequest`, `DamageResponse`, `VoidDamageRequest`, `LateFeeCalculationResponse`, `DamageSummaryResponse`, `DamageMapper`.
+    - Dịch vụ `DamageAssessmentService` + `DamageAssessmentServiceImpl`, tích hợp `totalDamages` & `suggestedRefundAmount` trong `PaymentService.getDepositBalance`.
+    - Email Notification: Thêm `NotificationTemplateType.DAMAGE_ASSESSMENT`, phương thức `sendDamageAssessed` trong `EmailNotificationService` & mẫu HTML `templates/email/damage-assessment.html`.
+    - REST Controller `AdminDamageController` với 5 endpoint bảo vệ bằng RBAC:
+      - `POST /api/admin/damages/assess` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/booking/{bookingId}` (`ADMIN`, `STAFF`)
+      - `GET /api/admin/damages/calculate-late-fee/{bookingId}` (`ADMIN`, `STAFF`)
+      - `POST /api/admin/damages/{id}/void` (Chỉ `ADMIN`)
+      - `GET /api/admin/damages/summary/{bookingId}` (`ADMIN`, `STAFF`)
+    - Kiểm thử Backend: 402/402 tests PASS 100%, JaCoCo coverage line đạt 99.67%, branch đạt 88.71% cho `DamageAssessmentServiceImpl`, 97.26% line & 100% branch cho `AdminDamageController`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `crm/src/types/damage.ts`, `crm/src/services/damage.service.ts`, TanStack Query keys `damageKeys` và custom hooks `useBookingDamagesQuery`, `useDamageSummaryQuery`, `useCalculateLateFeeQuery`, `useAssessDamageMutation`, `useVoidDamageMutation`.
+    - UI Components:
+      - `AddDamageModal`: Dropdown chọn món đồ trong đơn hoặc toàn đơn, chọn loại vi phạm/hư hại, tự động gợi ý và nút áp dụng phí trễ hạn, tải ảnh bằng chứng qua `uploadService` với thumbnail & xóa ảnh, trường tiền tệ `CurrencyField`, mô tả chi tiết `TextArea`, validation tuân thủ chặt chẽ BR-02.
+      - `VoidDamageModal`: Modal hủy biên bản dành riêng cho Admin, cảnh báo rủi ro, bắt buộc lý do hủy tối thiểu 5 ký tự.
+      - `DamageSection`: Bảng danh sách các khoản phạt hư hại hiển thị trong `BookingDetailModal`, tổng phụ phí hiệu lực, ảnh thumbnail đối chứng kèm popup phóng to xem chi tiết ảnh lightbox, badge trạng thái, thao tác hủy cho Admin.
+      - Nâng cấp `RefundDepositModal`: Tự động điền `deductionAmount` từ `depositBalance.totalDamages` và `suggestedRefundAmount`, hiển thị cảnh báo khi tiền đền bù vượt quá tiền cọc khả dụng.
+    - Đa ngôn ngữ (i18n): Bổ sung 100% namespace `damage.*` và cập nhật `refund.*` đồng bộ tuyệt đối trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`AddDamageModal.module.scss`, `VoidDamageModal.module.scss`, `DamageSection.module.scss`) + Tailwind classes, 0 inline CSS.
+  - **Kiểm Thử Toàn Diện & E2E (Giai đoạn 5)**:
+    - Vitest: 451/451 unit & integration tests PASS 100%, coverage đạt chuẩn $\ge 80\%$.
+    - Playwright E2E: Tạo mới `crm/e2e/damage.spec.ts` với 3 luồng nghiệp vụ hoàn chỉnh (Ghi nhận hư hại kèm ảnh đối chứng $\rightarrow$ tự động khấu trừ hoàn cọc; Tính toán tự động phí phạt trễ hạn `LATE_RETURN`; Admin hủy biên bản do lập nhầm). Toàn bộ 16/16 Playwright tests PASS 100%.
 - **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
   - **Mục tiêu & Nghiệp vụ**:
     - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).

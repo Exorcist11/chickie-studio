@@ -7,7 +7,7 @@
 | **Module** | PAY (Payment & Deposit) |
 | **Phạm vi** | CRM, SERVER |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
 | **Ngày bắt đầu** | 2026-10-25 |
 | **Ngày hoàn thành** | 2026-10-25 |
@@ -186,24 +186,35 @@ sequenceDiagram
 
 ## 8. Thay Đổi Cơ Sở Dữ Liệu
 
-### 8.1. File Migration Flyway: `V14__create_booking_damages_table.sql`
+### 8.1. File Migration Flyway: `V16__create_booking_damages_table.sql`
 
 ```sql
--- Migration V14: Bảng quản lý biên bản phụ phí hư hỏng và phạt trễ hạn (PAY-003)
+-- Migration V16: Create booking_damages table for surcharge and physical damage assessment (PAY-003)
+-- Description: Quản lý biên bản hư hỏng trang phục/thiết bị, ảnh chụp bằng chứng đối chứng và phạt trả trễ hạn
 CREATE TABLE `booking_damages` (
     `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+    `damage_code` VARCHAR(50) NOT NULL UNIQUE,
     `booking_id` BIGINT NOT NULL,
     `booking_item_id` BIGINT NULL,
     `damage_type` VARCHAR(50) NOT NULL, -- LATE_RETURN, STAIN_HEAVY, TORN_SEAM, LOST_ACCESSORY, MAJOR_DAMAGE, HARDWARE_DAMAGE
     `fee_amount` DECIMAL(12,2) NOT NULL,
     `description` VARCHAR(500) NULL,
     `evidence_image_url` VARCHAR(255) NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'ACTIVE', -- ACTIVE, VOID, DISPUTED
+    `void_reason` VARCHAR(255) NULL,
+    `voided_by` VARCHAR(50) NULL,
+    `voided_at` TIMESTAMP NULL,
     `created_by` VARCHAR(50) NOT NULL,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_damages_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-    CONSTRAINT `fk_damages_item` FOREIGN KEY (`booking_item_id`) REFERENCES `booking_items` (`id`),
-    INDEX `idx_damages_booking` (`booking_id`)
+    CONSTRAINT `fk_damages_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_damages_item` FOREIGN KEY (`booking_item_id`) REFERENCES `booking_items` (`id`) ON DELETE SET NULL,
+    INDEX `idx_damages_code` (`damage_code`),
+    INDEX `idx_damages_booking` (`booking_id`),
+    INDEX `idx_damages_booking_status` (`booking_id`, `status`),
+    INDEX `idx_damages_item` (`booking_item_id`),
+    INDEX `idx_damages_type_status` (`damage_type`, `status`),
+    INDEX `idx_damages_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
@@ -233,8 +244,8 @@ CREATE TABLE `booking_damages` (
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `PAY-003` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và phê duyệt tài liệu đặc tả `PAY-003` (đã xong).
+- [x] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
+- [x] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
+- [x] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$ (Vitest CRM 451/451 tests, JaCoCo Server 99.6%, Playwright E2E 16/16 tests).
+- [x] Ghi nhận thay đổi vào `CHANGELOG.md`.

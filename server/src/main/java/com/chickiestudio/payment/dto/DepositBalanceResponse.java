@@ -28,6 +28,13 @@ public class DepositBalanceResponse {
     private BigDecimal totalPreviousRefunded;
     private BigDecimal netAvailableRefund;
 
+    // Phân hệ Phụ phí & Khấu trừ (PAY-003)
+    @Builder.Default
+    private BigDecimal totalDamages = BigDecimal.ZERO;
+
+    @Builder.Default
+    private BigDecimal suggestedRefundAmount = BigDecimal.ZERO;
+
     // Thông tin khách hàng nhận cọc
     private String customerName;
     private String customerPhone;

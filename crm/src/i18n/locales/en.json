@@ -559,11 +559,70 @@
     "confirmRefundBtn": "Confirm Refund & Complete Order",
     "refundSuccess": "Successfully refunded {{amount}} to customer",
     "customerInfo": "Beneficiary Customer",
+    "damageDeductionDefaultReason": "Deductions for damages / late fees",
+    "damageExcessWarning": "Total damage surcharge ({{damageTotal}}) exceeds available deposit ({{depositMax}}). Customer must pay an additional surcharge: {{excessAmount}}.",
+    "collectSurchargeBtn": "Collect Additional Surcharge",
     "errors": {
       "notReturned": "Only orders with returned items can be refunded",
       "amountPositive": "Refund amount must be greater than 0",
       "amountExceeds": "Refund amount cannot exceed available deposit ({{max}})",
       "bankRequired": "Please enter complete bank account details"
+    }
+  },
+  "damage": {
+    "title": "Surcharges & Damage Reports",
+    "subtitle": "Record late return fees and equipment/garment damage compensations",
+    "addBtn": "Assess Surcharge / Damage",
+    "totalDamages": "Total Surcharges / Compensations",
+    "activeDamages": "Active Surcharges",
+    "emptyDamages": "No damage reports or surcharges recorded for this booking",
+    "damageCode": "Report Code",
+    "itemAffected": "Affected Item",
+    "entireBooking": "Entire Booking",
+    "damageType": "Violation / Damage Type",
+    "feeAmount": "Surcharge / Compensation Amount",
+    "evidencePhoto": "Evidence Photo",
+    "status": "Status",
+    "recordedBy": "Recorded By",
+    "actions": "Actions",
+    "voidBtn": "Void Report",
+    "voidConfirmTitle": "Void Damage Report",
+    "voidConfirmMessage": "Are you sure you want to void this report? Once voided, this surcharge will no longer be deducted from the customer's deposit.",
+    "voidReasonLabel": "Reason for Voiding",
+    "voidReasonPlaceholder": "Enter at least 5 characters (e.g. Staff accidentally selected the wrong item)...",
+    "voidSuccess": "Successfully voided damage report",
+    "assessSuccess": "Successfully assessed damage / surcharge",
+    "lateFeeSuggestion": "Suggested Late Return Fee",
+    "lateDays": "{{days}} day(s) late",
+    "gracePeriodNote": "Eligible for grace period policy (within same-day threshold)",
+    "applyLateFeeBtn": "Apply suggested fee ({{amount}})",
+    "description": "Detailed Description",
+    "descriptionPlaceholder": "Describe stain, tear, missing accessory or damage condition...",
+    "uploadEvidencePrompt": "Upload physical evidence photo",
+    "uploadSuccess": "Image uploaded successfully",
+    "uploadError": "Failed to upload image, please try again",
+    "previewEvidence": "View Evidence Photo",
+    "previewTitle": "Evidence Photo Preview",
+    "removeImage": "Remove image",
+    "types": {
+      "LATE_RETURN": "Late Return",
+      "STAIN_HEAVY": "Heavy Stain (Dry Cleaning Required)",
+      "TORN_SEAM": "Torn Seam / Missing Button",
+      "LOST_ACCESSORY": "Lost Accessory",
+      "MAJOR_DAMAGE": "Major Unrecoverable Damage",
+      "HARDWARE_DAMAGE": "Hardware / Electronics Damage"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "VOID": "Voided",
+      "DISPUTED": "Disputed"
+    },
+    "errors": {
+      "itemRequired": "Please select an affected item or entire booking",
+      "typeRequired": "Please select a damage type",
+      "feePositive": "Fee amount must be greater than 0",
+      "evidenceRequired": "Physical damage compensation of 100,000 VND or more requires evidence photo",
+      "voidReasonMin": "Void reason must be at least 5 characters"
     }
   }
 }

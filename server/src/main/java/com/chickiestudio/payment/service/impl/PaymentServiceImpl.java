@@ -15,11 +15,13 @@ import com.chickiestudio.payment.dto.PaymentResponse;
 import com.chickiestudio.payment.dto.RefundPaymentRequest;
 import com.chickiestudio.payment.dto.RefundPaymentResponse;
 import com.chickiestudio.payment.dto.VoidPaymentRequest;
+import com.chickiestudio.payment.entity.DamageStatus;
 import com.chickiestudio.payment.entity.Payment;
 import com.chickiestudio.payment.entity.PaymentMethod;
 import com.chickiestudio.payment.entity.PaymentStatus;
 import com.chickiestudio.payment.entity.TransactionType;
 import com.chickiestudio.payment.mapper.PaymentMapper;
+import com.chickiestudio.payment.repository.BookingDamageRepository;
 import com.chickiestudio.payment.repository.PaymentRepository;
 import com.chickiestudio.payment.service.PaymentService;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +43,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final BookingStatusHistoryRepository bookingStatusHistoryRepository;
+    private final BookingDamageRepository bookingDamageRepository;
     private final EmailNotificationService emailNotificationService;
     private final PaymentMapper paymentMapper;
 
@@ -206,6 +209,12 @@ public class PaymentServiceImpl implements PaymentService {
         );
         BigDecimal netAvailableRefund = totalDepositCollected.subtract(totalPreviousRefunded).max(BigDecimal.ZERO);
 
+        BigDecimal totalDamages = bookingDamageRepository.sumFeeByBookingIdAndStatus(bookingId, DamageStatus.ACTIVE);
+        if (totalDamages == null) {
+            totalDamages = BigDecimal.ZERO;
+        }
+        BigDecimal suggestedRefundAmount = netAvailableRefund.subtract(totalDamages).max(BigDecimal.ZERO);
+
         return DepositBalanceResponse.builder()
                 .bookingId(booking.getId())
                 .bookingCode(booking.getBookingCode())
@@ -213,6 +222,8 @@ public class PaymentServiceImpl implements PaymentService {
                 .totalDepositCollected(totalDepositCollected)
                 .totalPreviousRefunded(totalPreviousRefunded)
                 .netAvailableRefund(netAvailableRefund)
+                .totalDamages(totalDamages)
+                .suggestedRefundAmount(suggestedRefundAmount)
                 .customerName(booking.getCustomerName())
                 .customerPhone(booking.getCustomerPhone())
                 .customerEmail(booking.getCustomerEmail())

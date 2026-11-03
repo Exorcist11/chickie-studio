@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biên bản ghi nhận phụ phí - Chickie Studio</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: #FDFBF7; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #2D2D2D; line-height: 1.6; }
+        .container { max-width: 600px; margin: 20px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(100, 29, 43, 0.08); border: 1px solid #F0E8DC; }
+        .header { background: linear-gradient(135deg, #641D2B 0%, #3B1119 100%); padding: 32px 24px; text-align: center; color: #ffffff; }
+        .header h1 { margin: 0 0 8px 0; font-size: 24px; color: #F5EBE1; font-family: 'Playfair Display', Georgia, serif; }
+        .content { padding: 32px 24px; }
+        .badge { background: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 14px; display: inline-block; margin-bottom: 20px; }
+        .card { background: #F8FAFC; border-radius: 8px; padding: 18px; margin: 20px 0; border: 1px solid #E2E8F0; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .highlight-row { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; color: #B91C1C; border-top: 1px dashed #CBD5E1; padding-top: 10px; margin-top: 10px; }
+        .evidence-box { margin-top: 16px; text-align: center; }
+        .evidence-img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid #CBD5E1; }
+        .btn { display: inline-block; background: #641D2B; color: #ffffff !important; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; text-align: center; }
+        .footer { background: #240B10; padding: 24px; text-align: center; color: #BBA7A9; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CHICKIE STUDIO</h1>
+            <p>Biên Bản Ghi Nhận Phụ Phí &bull; Đền Bù Hư Hỏng</p>
+        </div>
+        <div class="content">
+            <div class="badge">&#9888; Biên bản phụ phí phát sinh khi kiểm tra đồ</div>
+            <p>Kính gửi <strong th:text="${customerName}">Quý khách</strong>,</p>
+            <p>Chickie Studio xin thông báo: Trong quá trình kiểm tra tiếp nhận trang phục/thiết bị của đơn thuê <strong th:text="${bookingCode}">#BK...</strong>, bộ phận kiểm đồ đã ghi nhận một khoản phụ phí phát sinh như sau:</p>
+            
+            <div class="card">
+                <div class="row"><span>Mã biên bản:</span><strong th:text="${damageCode}">DMG-20261103-0001</strong></div>
+                <div class="row"><span>Mã đơn hàng:</span><strong th:text="${bookingCode}">#BK...</strong></div>
+                <div class="row"><span>Món đồ liên quan:</span><strong th:text="${itemName}">Đầm dạ hội đỏ</strong></div>
+                <div class="row"><span>Loại phụ phí:</span><span th:text="${damageType}">Ố bẩn nặng cần giặt khô</span></div>
+                <div class="row" th:if="${description != null and !description.isEmpty()}">
+                    <span>Mô tả chi tiết:</span>
+                    <span style="color: #4B5563; font-style: italic;" th:text="${description}">Vết ố vang đỏ lớn ở tà trước</span>
+                </div>
+
+                <div class="highlight-row">
+                    <span>Số tiền phụ phí / đền bù:</span>
+                    <strong th:text="${#numbers.formatDecimal(feeAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">100,000 đ</strong>
+                </div>
+
+                <div class="evidence-box" th:if="${evidenceImageUrl != null and !evidenceImageUrl.isEmpty()}">
+                    <p style="font-size: 13px; color: #64748B; margin-bottom: 8px;"><strong>Ảnh chụp bằng chứng hiện trạng:</strong></p>
+                    <img th:src="${evidenceImageUrl}" alt="Ảnh bằng chứng hiện trạng hư hỏng" class="evidence-img" />
+                </div>
+            </div>
+
+            <p style="font-size: 13px; color: #6B7280;">
+                Khoản phụ phí này sẽ được đối trừ trực tiếp vào số tiền đặt cọc khi thực hiện quyết toán hoàn cọc tại quầy hoặc chuyển khoản. Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ ngay với Hotline cửa hàng để được hỗ trợ.
+            </p>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <a th:href="@{https://chickiestudio.com/tra-cuu-don(code=${bookingCode})}" class="btn">Tra cứu tiến độ đơn hàng</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Chickie Studio. Hotline: 0987.654.321 &bull; Email: support@chickiestudio.com</p>
+            <p>Địa chỉ: Showroom Chickie Studio, TP. Hồ Chí Minh</p>
+        </div>
+    </div>
+</body>
+</html>

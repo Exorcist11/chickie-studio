@@ -32,6 +32,14 @@ import { PaymentSummarySection } from "../PaymentSummarySection";
 import { CollectPaymentModal } from "../CollectPaymentModal";
 import { VoidPaymentModal } from "../VoidPaymentModal";
 import { RefundDepositModal } from "../RefundDepositModal";
+import { DamageResponse, AssessDamageRequest } from "../../../../types/damage";
+import {
+  useAssessDamageMutation,
+  useVoidDamageMutation,
+} from "../../../../hooks/queries/useDamage";
+import { DamageSection } from "../DamageSection";
+import { AddDamageModal } from "../AddDamageModal";
+import { VoidDamageModal } from "../VoidDamageModal";
 import styles from "./BookingDetailModal.module.scss";
 
 export interface BookingDetailModalProps {
@@ -91,6 +99,33 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   const handleConfirmVoid = async (paymentId: number, reason: string) => {
     await voidPaymentMutation.mutateAsync({ paymentId, data: { reason } });
     setVoidModalOpen(false);
+  };
+
+  const [addDamageModalOpen, setAddDamageModalOpen] = useState(false);
+  const [voidDamageModalOpen, setVoidDamageModalOpen] = useState(false);
+  const [damageToVoid, setDamageToVoid] = useState<DamageResponse | null>(null);
+
+  const assessDamageMutation = useAssessDamageMutation(booking?.id || 0);
+  const voidDamageMutation = useVoidDamageMutation(booking?.id || 0);
+
+  const handleOpenAddDamage = () => {
+    setAddDamageModalOpen(true);
+  };
+
+  const handleOpenVoidDamage = (damage: DamageResponse) => {
+    setDamageToVoid(damage);
+    setVoidDamageModalOpen(true);
+  };
+
+  const handleConfirmAssessDamage = async (data: AssessDamageRequest) => {
+    await assessDamageMutation.mutateAsync(data);
+    setAddDamageModalOpen(false);
+  };
+
+  const handleConfirmVoidDamage = async (damageId: number, reason: string) => {
+    await voidDamageMutation.mutateAsync({ damageId, data: { reason } });
+    setVoidDamageModalOpen(false);
+    setDamageToVoid(null);
   };
 
   if (!booking) return null;
@@ -419,6 +454,15 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           onOpenVoidModal={handleOpenVoidModal}
         />
 
+        {/* Damage & Surcharges Section */}
+        <DamageSection
+          bookingId={booking.id}
+          bookingCode={booking.bookingCode}
+          bookingStatus={booking.status}
+          onOpenAddModal={handleOpenAddDamage}
+          onOpenVoidModal={handleOpenVoidDamage}
+        />
+
         {/* Audit Trail / History */}
         <div className={styles.cardSection}>
           <h4 className={styles.sectionTitle}>
@@ -490,6 +534,25 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         loading={refundDepositMutation.isPending}
         onClose={() => setRefundModalOpen(false)}
         onConfirm={handleConfirmRefund}
+      />
+      <AddDamageModal
+        open={addDamageModalOpen}
+        bookingId={booking.id}
+        bookingCode={booking.bookingCode}
+        items={booking.items}
+        loading={assessDamageMutation.isPending}
+        onClose={() => setAddDamageModalOpen(false)}
+        onConfirm={handleConfirmAssessDamage}
+      />
+      <VoidDamageModal
+        open={voidDamageModalOpen}
+        damage={damageToVoid}
+        loading={voidDamageMutation.isPending}
+        onClose={() => {
+          setVoidDamageModalOpen(false);
+          setDamageToVoid(null);
+        }}
+        onConfirm={handleConfirmVoidDamage}
       />
     </>
   );
