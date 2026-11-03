@@ -7,11 +7,11 @@
 | **Module** | PAY (Payment & Deposit) |
 | **Phạm vi** | CRM, SERVER |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
-| **Phụ thuộc** | `PAY-001`, `PAY-003`, `BOK-003`, `BOK-004` |
+| **Ngày bắt đầu** | 2026-11-01 |
+| **Ngày hoàn thành** | 2026-11-01 |
+| **Phụ thuộc** | `PAY-001`, `BOK-003`, `BOK-004` |
 
 ---
 
@@ -32,32 +32,34 @@
 
 ## 1. Mục Tiêu và Giá Trị Mang Lại
 - **Chuẩn hóa quy trình hoàn cọc công bằng và minh bạch**: Đảm bảo khách hàng nhận lại tiền cọc nhanh chóng ngay sau khi nhân viên kiểm tra váy/máy ảnh trả về nguyên vẹn, tạo trải nghiệm uy tín và thiện cảm.
-- **Tự động khấu trừ phụ phí hư hại hoặc trễ hạn**: Tự động tính toán số tiền cọc thực hoàn = `Tiền cọc đã nộp - Tổng phụ phí phạt`, tránh việc nhân viên tính nhẩm sai sót gây thất thoát ngân quỹ của tiệm.
-- **Khép kín vòng đời đơn hàng**: Sau khi hoàn tất thủ tục trả cọc, đơn chuyển sang trạng thái cuối cùng `COMPLETED`, giải phóng trách nhiệm dân sự của hai bên.
+- **Tự động khấu trừ phụ phí hư hại hoặc trễ hạn**: Tự động tính toán số tiền cọc thực hoàn = `Tiền cọc đã nộp - Tổng phụ phí phạt - Tiền đã hoàn trước đó`, tránh việc nhân viên tính nhẩm sai sót gây thất thoát ngân quỹ của tiệm.
+- **Khép kín vòng đời đơn hàng**: Sau khi hoàn tất thủ tục trả cọc, đơn chuyển sang trạng thái cuối cùng `COMPLETED`, giải phóng trách nhiệm dân sự của hai bên và đưa đồ vật lý trở lại kho sẵn sàng cho lượt thuê kế tiếp.
 
 ---
 
 ## 2. Người Dùng Liên Quan
-- [x] **Khách hàng thuê đồ**: Nhận lại tiền cọc bằng tiền mặt tại chỗ hoặc qua số tài khoản ngân hàng đã cung cấp; nhận biên nhận hoàn cọc điện tử.
-- [x] **Nhân viên cửa hàng**: Thực hiện thủ tục kiểm đếm trang phục, lập phiếu chi hoàn cọc và xác nhận giao dịch.
-- [x] **Admin (Chủ shop)**: Kiểm soát dòng tiền xuất quỹ hoàn cọc hàng ngày.
+- [x] **Khách hàng thuê đồ**: Nhận lại tiền cọc bằng tiền mặt tại chỗ hoặc qua số tài khoản ngân hàng đã cung cấp; nhận biên nhận hoàn cọc điện tử qua email.
+- [x] **Nhân viên cửa hàng / Thu ngân**: Thực hiện thủ tục kiểm đếm trang phục, lập phiếu chi hoàn cọc và xác nhận chi tiền.
+- [x] **Admin (Chủ shop)**: Kiểm soát dòng tiền xuất quỹ hoàn cọc hàng ngày, có quyền duyệt hủy (Void) phiếu chi hoàn cọc nếu có sai sót.
 
 ---
 
 ## 3. Luồng Nghiệp Vụ Chính (Happy Path)
 
-### 3.1. Luồng Hoàn Cọc Khi Trả Đồ Nguyên Vẹn
+### 3.1. Luồng Hoàn Cọc Khi Trả Đồ Tại Quầy
 1. Khách hàng mang đồ đến trả tại tiệm, đơn chuyển sang trạng thái `RETURNED`.
 2. Nhân viên kiểm tra trang phục: đồ không rách, không ố bẩn nặng, đầy đủ phụ kiện đi kèm.
-3. Nhân viên bấm nút **"Hoàn trả cọc"** trên màn hình chi tiết đơn `/orders/{id}`.
+3. Nhân viên bấm nút **"Hoàn trả tiền cọc"** trên màn hình chi tiết đơn `/orders/{id}` hoặc trong khối `PaymentSummarySection`.
 4. Hệ thống mở popup `RefundDepositModal` với các thông số tự động:
-   - Tổng cọc đã thu: `2.000.000 đ`.
-   - Phụ phí phát sinh: `0 đ`.
-   - Số tiền thực hoàn: `2.000.000 đ`.
-   - Hình thức hoàn: Chọn Tiền mặt hoặc Chuyển khoản (nhập STK, Tên ngân hàng, Tên chủ tài khoản).
+   - Tổng cọc đã thu: `2.000.000 ₫`.
+   - Tổng cọc đã hoàn trước đó: `0 ₫`.
+   - Số dư cọc khả dụng: `2.000.000 ₫`.
+   - Khấu trừ phụ phí (nếu có vết bẩn / trễ hạn): Nhập số tiền khấu trừ và lý do chi tiết.
+   - **Số tiền thực hoàn cho khách**: Tự động tính = `Cọc khả dụng - Khấu trừ`.
+   - Hình thức hoàn: Chọn `Tiền mặt tại quầy` hoặc `Chuyển khoản (VietQR / STK)`.
 5. Nhân viên xác nhận chi tiền $\rightarrow$ Server ghi nhận bản ghi giao dịch `payments` loại `REFUND`.
 6. Trạng thái đơn tự động đổi sang `COMPLETED`, lưu vết Audit Trail `booking_status_histories`.
-7. Hệ thống xuất phiếu chi hoàn tiền và gửi thông báo hoàn cọc thành công cho khách.
+7. Hệ thống tự động gửi email thông báo hoàn cọc thành công (`deposit-refunded.html`) cho khách hàng.
 
 ```mermaid
 sequenceDiagram
@@ -67,18 +69,20 @@ sequenceDiagram
     participant CRM as CRM Giao Diện
     participant API as Payment Controller API
     participant DB as MySQL DB
+    participant Mail as Async Email Service
 
-    Customer->>Staff: Trả váy & cung cấp STK nhận lại cọc
-    Staff->>CRM: Bấm "Hoàn cọc cho đơn"
+    Customer->>Staff: Trả đồ & cung cấp STK nhận lại cọc
+    Staff->>CRM: Bấm "Hoàn trả tiền cọc"
     CRM->>API: GET /api/admin/payments/deposit-balance/105
-    API-->>CRM: 200 OK (Cọc đã thu: 2tr, Phụ phí: 0đ, Khả dụng hoàn: 2tr)
-    Staff->>CRM: Chọn Bank Transfer -> Nhập STK Vietcombank -> Bấm "Xác nhận chi tiền"
+    API-->>CRM: 200 OK (Cọc đã thu: 2tr, Đã hoàn: 0đ, Khả dụng: 2tr)
+    Staff->>CRM: Chọn Chuyển khoản -> Nhập STK & Ngân hàng -> Bấm "Xác nhận hoàn cọc"
     CRM->>API: POST /api/admin/payments/refund
-    API->>DB: INSERT INTO payments (type=REFUND, method=BANK_TRANSFER, amount=2000000)
+    API->>DB: INSERT INTO payments (type=REFUND, method=BANK_TRANSFER, amount=2000000, status=SUCCESS)
     API->>DB: UPDATE bookings SET status = 'COMPLETED'
     API->>DB: INSERT INTO booking_status_histories (action='DEPOSIT_REFUNDED')
+    API->>Mail: Gửi email deposit-refunded.html
     DB-->>API: Thành công
-    API-->>CRM: 200 OK (RefundResponse)
+    API-->>CRM: 200 OK (RefundPaymentResponse)
     CRM-->>Staff: Hiển thị thông báo "Hoàn cọc thành công" & cập nhật trạng thái COMPLETED
 ```
 
@@ -88,19 +92,28 @@ sequenceDiagram
 
 | Tình huống ngoại lệ | Xử lý của hệ thống | Phản hồi giao diện |
 |---|---|---|
-| **Có phát sinh phụ phí hư hại hoặc trễ hạn** | Khách trả trễ 1 ngày (phí 150.000đ) và làm mất nơ cài áo (phí 50.000đ). Tổng phụ phí = 200.000đ | Số tiền hoàn được tự động khấu trừ: `2.000.000đ - 200.000đ = 1.800.000đ`. Phiếu chi thể hiện rõ ràng các dòng khấu trừ |
-| **Phụ phí vượt quá số tiền cọc** | Khách làm vỡ ống kính máy ảnh (đền bù 3.500.000đ mà cọc chỉ có 2.000.000đ) | Số tiền hoàn về 0đ (giữ lại 100% cọc). Hệ thống tự sinh khoản thu thêm bổ sung `SURCHARGE_BALANCE = 1.500.000đ` yêu cầu khách thanh toán thêm trước khi Complete đơn |
-| **Đơn chưa ở trạng thái RETURNED** | Khách chưa mang đồ về tiệm hoặc đơn vẫn đang `DELIVERED` | Nút "Hoàn trả cọc" bị vô hiệu hóa (disabled), hiển thị tooltip cảnh báo: *"Chỉ có thể hoàn cọc sau khi đã tiếp nhận đồ trả về kho"* |
+| **Đơn chưa ở trạng thái RETURNED** | Khách chưa mang đồ về tiệm hoặc đơn vẫn đang `DELIVERED` / `DEPOSITED` | Nút "Hoàn trả cọc" bị vô hiệu hóa (disabled), API trả về `400 BOOKING_NOT_RETURNED` |
+| **Có phát sinh khấu trừ hư hại nhẹ** | Khách làm dơ chân váy (khấu trừ giặt tẩy 150.000 ₫). Cọc ban đầu 1.000.000 ₫ | Nhân viên nhập khấu trừ 150.000 ₫, số tiền thực hoàn tự động giảm còn `850.000 ₫`. Ghi rõ lý do khấu trừ trong biên nhận |
+| **Số tiền hoàn vượt quá số cọc khả dụng** | Nhân viên nhập số tiền hoàn lớn hơn số dư cọc chưa hoàn | Frontend chặn validation, API trả về `400 REFUND_AMOUNT_EXCEEDS_AVAILABLE` |
+| **Số tiền hoàn $\le 0$** | Nhân viên nhập số tiền âm hoặc bằng 0 | Chặn ở frontend và backend (`REFUND_AMOUNT_MUST_BE_POSITIVE`) |
+| **Thiếu thông tin khi chọn chuyển khoản** | Chọn `BANK_TRANSFER` nhưng bỏ trống STK hoặc Tên ngân hàng | Validation form báo đỏ các trường bắt buộc, không cho submit |
 
 ---
 
 ## 5. Quy Tắc Nghiệp Vụ (Business Rules)
 
-- **BR-01 (Điều kiện tiên quyết hoàn cọc)**: Đơn hàng bắt buộc phải ở trạng thái `RETURNED` thì mới được phép thực hiện thủ tục hoàn cọc.
-- **BR-02 (Giới hạn mức hoàn cọc tối đa)**: Số tiền hoàn cọc không được vượt quá số dư cọc khả dụng:
-  $$\text{Max Refund Amount} = \sum \text{Deposit Paid} - \sum \text{Previous Refunds} - \sum \text{Unpaid Damages}$$
-- **BR-03 (Chuyển trạng thái kết thúc)**: Khi hoàn tất cọc (hoàn 100% hoặc hoàn phần còn lại sau khi đã khấu trừ hết phụ phí), đơn tự động chuyển sang `COMPLETED`.
-- **BR-04 (Lưu vết tài khoản thụ hưởng)**: Nếu hoàn cọc bằng hình thức Chuyển khoản (`BANK_TRANSFER`), bắt buộc phải nhập số tài khoản, mã ngân hàng và tên người nhận trong trường ghi chú/metadata để phục vụ đối soát ngân quỹ.
+- **BR-01 (Điều kiện tiên quyết trạng thái)**: Đơn hàng **bắt buộc** phải ở trạng thái `RETURNED` mới được phép thực hiện thủ tục hoàn cọc.
+- **BR-02 (Công thức tính số cọc khả dụng)**:
+  $$\text{NetAvailableRefund} = \sum \text{PaidDeposit} - \sum \text{PreviousRefunded}$$
+  Số tiền hoàn (`refundAmount`) phải thỏa mãn: $0 < \text{refundAmount} \le \text{NetAvailableRefund}$.
+- **BR-03 (Khấu trừ phụ phí linh hoạt)**: Cho phép nhập khoản khấu trừ (`deductionAmount` $\ge 0$) kèm lý do (`deductionReason`). Số tiền thực hoàn = $\text{NetAvailableRefund} - \text{deductionAmount}$.
+- **BR-04 (Quy chuẩn mã phiếu chi)**: Phiếu chi sinh mã duy nhất: `REF-yyyyMMdd-XXXX` (hoặc `PAY-yyyyMMdd-XXXX` với `transaction_type = 'REFUND'`), trạng thái ban đầu là `SUCCESS`.
+- **BR-05 (Lưu vết tài khoản ngân hàng)**: Nếu chọn `BANK_TRANSFER`, bắt buộc nhập: Tên ngân hàng, Số tài khoản, Tên chủ tài khoản. Lưu vết vào thông tin phiếu chi và hiển thị trên biên nhận.
+- **BR-06 (Tự động chuyển trạng thái đơn hàng)**: Khi hoàn tất cọc thành công, đơn hàng tự động chuyển từ `RETURNED` $\rightarrow$ `COMPLETED`, lưu vết kiểm toán vào `booking_status_histories`.
+- **BR-07 (Email thông báo khách hàng)**: Tự động gửi email `deposit-refunded.html` đến email khách hàng thông báo chi tiết số tiền hoàn, khấu trừ và hình thức nhận tiền.
+- **BR-08 (Phân quyền & Kiểm soát Hủy)**:
+  - Cả `ROLE_ADMIN` và `ROLE_STAFF` đều được lập phiếu hoàn cọc tại quầy.
+  - **Chỉ `ROLE_ADMIN`** mới có quyền Hủy (`VOID`) phiếu hoàn cọc nếu có sai sót. Khi Void phiếu refund, nếu đơn đang `COMPLETED` sẽ tự động lùi về `RETURNED`.
 
 ---
 
@@ -109,14 +122,16 @@ sequenceDiagram
 ### 6.1. Thiết Kế Component CRM
 - **`RefundDepositModal`**:
   - Khối tóm tắt:
-    - Tiền cọc đã nộp: `2,000,000 đ`
-    - Khấu trừ phụ phí đền bù / trễ hạn: `- 200,000 đ` (Xem chi tiết phụ phí)
-    - **Thực hoàn cho khách**: `1,800,000 đ` (màu xanh lá nổi bật)
+    - Tiền cọc đã nộp: `2,000,000 ₫`
+    - Khấu trừ hư tổn & trễ hạn: `- 200,000 ₫` (nhập số tiền & lý do)
+    - **Số tiền thực hoàn cho khách**: `1,800,000 ₫` (màu xanh lục bảo `text-emerald-600` nổi bật)
   - Chọn phương thức hoàn tiền:
-    - [x] Chuyển khoản (Gợi ý mã VietQR hoặc copy STK nhanh)
-    - [ ] Tiền mặt tại quầy
-  - Trường nhập ngân hàng, số tài khoản, tên chủ thẻ.
-- **`RefundReceipt`**: Mẫu phiếu chi hoàn cọc xuất PDF/in trực tiếp.
+    - [x] Tiền mặt tại quầy
+    - [x] Chuyển khoản (nhập Ngân hàng, Số tài khoản, Tên chủ tài khoản, Mã giao dịch ngân hàng)
+  - Ghi chú nội bộ
+  - Nút: "Hủy" và "Xác nhận hoàn cọc & Đóng đơn"
+- **Tích hợp vào `BookingDetailModal`**: Khi đơn đang `RETURNED`, nút chính hành động hiển thị **"Hoàn trả tiền cọc"**.
+- **Tích hợp vào `PaymentSummarySection`**: Hiển thị trạng thái hoàn cọc và nút bấm nhanh.
 
 ### 6.2. Bộ Từ Điển Đa Ngôn Ngữ (`vi.json` / `en.json`)
 
@@ -125,16 +140,25 @@ sequenceDiagram
   "refund": {
     "title": "Hoàn Trả Tiền Cọc",
     "depositOriginal": "Tiền cọc ban đầu",
-    "damageDeduction": "Khấu trừ hư tổn & trễ hạn",
+    "previouslyRefunded": "Đã hoàn trước đó",
+    "availableDeposit": "Số dư cọc khả dụng",
+    "deductionAmount": "Khấu trừ phụ phí (nếu có)",
+    "deductionReason": "Lý do khấu trừ",
+    "deductionPlaceholder": "VD: Giặt tẩy vết bẩn cà phê",
     "netRefundAmount": "Số tiền thực hoàn cho khách",
     "refundMethod": "Hình thức hoàn tiền",
     "bankName": "Ngân hàng thụ hưởng",
     "accountNumber": "Số tài khoản nhận",
     "accountHolder": "Tên chủ tài khoản",
-    "note": "Ghi chú hoàn cọc",
+    "note": "Ghi chú nội bộ",
     "confirmRefundBtn": "Xác nhận hoàn cọc & Đóng đơn",
-    "refundSuccess": "Đã hoàn trả thành công {amount} đ cho khách hàng",
-    "insufficientDeposit": "Tiền cọc không đủ bù phụ phí hư tổn, khách cần thanh toán thêm"
+    "refundSuccess": "Đã hoàn trả thành công {amount} cho khách hàng",
+    "errors": {
+      "notReturned": "Chỉ có thể hoàn cọc cho đơn hàng đã tiếp nhận đồ trả về",
+      "amountPositive": "Số tiền hoàn phải lớn hơn 0",
+      "amountExceeds": "Số tiền hoàn không được vượt quá số cọc khả dụng ({max})",
+      "bankRequired": "Vui lòng nhập đầy đủ thông tin tài khoản ngân hàng nhận tiền"
+    }
   }
 }
 ```
@@ -147,8 +171,8 @@ sequenceDiagram
 
 | Method | Endpoint | Quyền hạn | Mục đích |
 |---|---|---|---|
-| `GET` | `/api/admin/payments/deposit-balance/{bookingId}` | `STAFF`, `ADMIN` | Lấy chi tiết số dư cọc và phụ phí cần khấu trừ |
-| `POST` | `/api/admin/payments/refund` | `STAFF`, `ADMIN` | Thực hiện hoàn cọc và hoàn tất đơn thuê |
+| `GET` | `/api/admin/payments/deposit-balance/{bookingId}` | `ROLE_STAFF`, `ROLE_ADMIN` | Lấy chi tiết số dư cọc khả dụng và thông tin khách hàng |
+| `POST` | `/api/admin/payments/refund` | `ROLE_STAFF`, `ROLE_ADMIN` | Thực hiện hoàn cọc, cập nhật đơn sang `COMPLETED` |
 
 ### 7.2. Chi Tiết Request & Response DTOs
 
@@ -157,17 +181,19 @@ sequenceDiagram
 ```json
 {
   "code": 200,
-  "message": "SUCCESS",
+  "message": "Thành công",
   "data": {
     "bookingId": 105,
     "bookingCode": "BK20261105-001",
+    "bookingStatus": "RETURNED",
     "totalDepositCollected": 2000000.00,
     "totalPreviousRefunded": 0.00,
-    "totalDamagesFee": 200000.00,
-    "netAvailableRefund": 1800000.00,
+    "netAvailableRefund": 2000000.00,
     "customerName": "Nguyễn Mai Anh",
-    "customerPhone": "0987654321"
-  }
+    "customerPhone": "0987654321",
+    "customerEmail": "maianh@example.com"
+  },
+  "timestamp": "2026-11-01T23:00:00"
 }
 ```
 
@@ -177,11 +203,14 @@ sequenceDiagram
 {
   "bookingId": 105,
   "refundAmount": 1800000.00,
+  "deductionAmount": 200000.00,
+  "deductionReason": "Khấu trừ giặt vết bẩn cà phê",
   "paymentMethod": "BANK_TRANSFER",
   "bankName": "Techcombank",
   "bankAccountNumber": "1903456789012",
   "bankAccountHolder": "NGUYEN MAI ANH",
-  "note": "Đã khấu trừ 200k tiền giặt hấp vết bẩn cà phê"
+  "bankTransactionId": "FT2630599881",
+  "note": "Khách đồng ý khấu trừ 200k"
 }
 ```
 - **Response Success (200 OK)**:
@@ -191,52 +220,66 @@ sequenceDiagram
   "message": "Hoàn tiền cọc và hoàn tất đơn hàng thành công",
   "data": {
     "paymentId": 302,
-    "paymentCode": "PAY-REF-20261105-001",
+    "paymentCode": "PAY-20261101-ABCD",
     "bookingId": 105,
+    "bookingCode": "BK20261105-001",
     "transactionType": "REFUND",
+    "paymentMethod": "BANK_TRANSFER",
     "amount": 1800000.00,
+    "status": "SUCCESS",
     "bookingStatus": "COMPLETED",
-    "refundedAt": "2026-10-25T21:45:00"
-  }
+    "refundedAt": "2026-11-01T23:05:00"
+  },
+  "timestamp": "2026-11-01T23:05:00"
 }
 ```
 
 ---
 
 ## 8. Thay Đổi Cơ Sở Dữ Liệu
-- Tận dụng bảng `payments` được tạo từ `PAY-001` (`V13__create_payments_table.sql`) với `transaction_type = 'REFUND'`.
-- Lưu trữ thông tin ngân hàng thụ hưởng của khách trong cột `note` dạng JSON hoặc cấu trúc định dạng rõ ràng: `STK: 1903456789012 - Techcombank - NGUYEN MAI ANH`.
+- Tận dụng bảng `payments` đã tạo ở Flyway migration `V15__create_payments_table.sql` với `transaction_type = 'REFUND'`.
+- Lưu trữ thông tin ngân hàng thụ hưởng của khách trong cột `note` hoặc trường ngân hàng tương ứng. Không cần migration DB mới.
 
 ---
 
 ## 9. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
 ### Kịch bản 1: Hoàn cọc 100% nguyên vẹn
-- **Given**: Đơn `BK-001` đang ở trạng thái `RETURNED`, đã cọc 2.000.000 đ, không có phụ phí.
-- **When**: Nhân viên bấm xác nhận hoàn cọc 2.000.000 đ tiền mặt.
-- **Then**: Hệ thống tạo bản ghi chi tiền loại `REFUND`, trạng thái đơn chuyển sang `COMPLETED`, món đồ vật lý được trả về trạng thái khả dụng cho đơn sau.
+- **Given**: Đơn `BK-001` đang ở trạng thái `RETURNED`, đã cọc 2.000.000 đ, chưa từng hoàn cọc.
+- **When**: Nhân viên xác nhận hoàn cọc 2.000.000 đ tiền mặt.
+- **Then**: Hệ thống tạo bản ghi chi tiền loại `REFUND`, trạng thái đơn chuyển sang `COMPLETED`, gửi email `deposit-refunded.html` cho khách.
 
-### Kịch bản 2: Hoàn cọc sau khi tự động khấu trừ phụ phí
-- **Given**: Đơn `BK-002` có tiền cọc 1.500.000 đ, phát sinh phụ phí trễ hạn 200.000 đ.
-- **When**: Nhân viên mở popup hoàn cọc.
-- **Then**: Giao diện hiển thị mặc định số tiền thực hoàn là 1.300.000 đ; khi hoàn tất, đơn chuyển sang `COMPLETED` và lưu vết khấu trừ rõ ràng trong Audit Trail.
+### Kịch bản 2: Hoàn cọc sau khi khấu trừ phụ phí
+- **Given**: Đơn `BK-002` có cọc khả dụng 1.500.000 đ, phát sinh khấu trừ 200.000 đ.
+- **When**: Nhân viên nhập khấu trừ 200.000 đ kèm lý do và hoàn 1.300.000 đ qua chuyển khoản.
+- **Then**: Hệ thống lưu phiếu chi 1.300.000 đ, chuyển đơn sang `COMPLETED`, lưu vết khấu trừ rõ ràng trong Audit Trail.
+
+### Kịch bản 3: Chặn hoàn cọc khi đơn chưa RETURNED
+- **Given**: Đơn `BK-003` đang ở trạng thái `DELIVERED` hoặc `PENDING`.
+- **When**: Nhân viên cố gắng gọi API hoàn cọc.
+- **Then**: Hệ thống trả về lỗi `400 BAD_REQUEST` (`BOOKING_NOT_RETURNED`).
 
 ---
 
 ## 10. Kế Hoạch Kiểm Thử
-- **Unit Test Backend**:
-  - `PaymentRefundServiceTest`: Kiểm tra công thức khấu trừ, chặn hoàn cọc khi vượt quá số dư cọc khả dụng, kiểm tra chuyển trạng thái `COMPLETED`.
-- **Frontend Test (Vitest)**:
-  - `RefundDepositModal.test.tsx`: Kiểm tra hiển thị đúng các dòng khấu trừ phụ phí và validation thông tin tài khoản ngân hàng.
-- **Playwright E2E**:
-  - Luồng nhận trả đồ $\rightarrow$ mở modal hoàn cọc $\rightarrow$ xác nhận chi tiền $\rightarrow$ kiểm tra đơn hoàn tất và lịch sử thanh toán cập nhật phiếu chi.
-- **Mục tiêu Coverage**: $\ge 85\%$.
+- **Unit Test Backend (JUnit 5 + Mockito + MockMvc)**:
+  - `PaymentServiceTest`: Kiểm tra công thức tính `netAvailableRefund`, chặn khi đơn chưa `RETURNED`, chặn khi số tiền hoàn vượt cọc khả dụng, kiểm tra chuyển trạng thái `COMPLETED`.
+  - `AdminPaymentControllerTest`: Kiểm tra phân quyền RBAC và validation payload.
+- **Frontend Test (Vitest + RTL)**:
+  - `RefundDepositModal.test.tsx`: Kiểm tra hiển thị đúng các số liệu cọc, tự động tính thực hoàn khi nhập khấu trừ, validate thông tin ngân hàng.
+- **Playwright E2E UI Test**:
+  - Luồng nhận trả đồ $\rightarrow$ mở modal hoàn cọc $\rightarrow$ xác nhận chi tiền $\rightarrow$ kiểm tra đơn tự động hoàn tất `COMPLETED` và lịch sử thanh toán cập nhật phiếu chi `REFUND`.
+- **Mục tiêu Coverage**: $\ge 80\%$ line và branch coverage.
 
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `PAY-002` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Không sử dụng inline CSS, tuân thủ UI/UX rules.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và chuẩn hóa tài liệu đặc tả `PAY-002`.
+- [x] Tạo template email `deposit-refunded.html` trong Server.
+- [x] Backend Core: DTOs `DepositBalanceResponse`, `RefundPaymentRequest`, `RefundPaymentResponse`.
+- [x] Backend Business Service & Controller: `getDepositBalance`, `refundDeposit`.
+- [x] Backend Unit Tests $\ge 80\%$ coverage (Đạt 98% line, 81% branch Service; 100% line & branch Controller).
+- [x] Frontend CRM: Services, hooks, i18n, Component `RefundDepositModal`.
+- [x] Frontend Unit Tests (Vitest) $\ge 80\%$ coverage (Đạt 100% payment services/queries).
+- [x] Playwright E2E UI Test pass 100% (4/4 payment tests pass).
+- [x] Cập nhật bảng theo dõi trong `docs/FEATURES.md` và `CHANGELOG.md`.

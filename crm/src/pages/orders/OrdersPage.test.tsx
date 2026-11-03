@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "../../context/AuthContext";
 import { OrdersPage } from "./OrdersPage";
 import { bookingService } from "../../services/booking.service";
 import { BookingResponse } from "../../types/booking";
@@ -29,9 +30,11 @@ const queryClient = new QueryClient({
 const renderComponent = () => {
   return render(
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <OrdersPage />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <OrdersPage />
+        </BrowserRouter>
+      </AuthProvider>
     </QueryClientProvider>
   );
 };

@@ -8,14 +8,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BookingStatusTest {
 
     @Test
-    @DisplayName("canTransitionTo - PENDING chỉ có thể chuyển sang CONFIRMED hoặc CANCELLED")
+    @DisplayName("canTransitionTo - PENDING có thể chuyển sang CONFIRMED, DEPOSITED hoặc CANCELLED")
     void pendingTransitions() {
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.CONFIRMED)).isTrue();
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.CANCELLED)).isTrue();
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.PENDING)).isTrue();
         assertThat(BookingStatus.PENDING.canTransitionTo(null)).isTrue();
 
-        assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.DEPOSITED)).isFalse();
+        assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.DEPOSITED)).isTrue();
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.DELIVERED)).isFalse();
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.RETURNED)).isFalse();
         assertThat(BookingStatus.PENDING.canTransitionTo(BookingStatus.COMPLETED)).isFalse();
@@ -33,10 +33,11 @@ class BookingStatusTest {
     }
 
     @Test
-    @DisplayName("canTransitionTo - DEPOSITED chỉ có thể chuyển sang DELIVERED hoặc CANCELLED")
+    @DisplayName("canTransitionTo - DEPOSITED có thể chuyển sang DELIVERED, CONFIRMED hoặc CANCELLED")
     void depositedTransitions() {
         assertThat(BookingStatus.DEPOSITED.canTransitionTo(BookingStatus.DELIVERED)).isTrue();
         assertThat(BookingStatus.DEPOSITED.canTransitionTo(BookingStatus.CANCELLED)).isTrue();
+        assertThat(BookingStatus.DEPOSITED.canTransitionTo(BookingStatus.CONFIRMED)).isTrue();
         assertThat(BookingStatus.DEPOSITED.canTransitionTo(BookingStatus.RETURNED)).isFalse();
         assertThat(BookingStatus.DEPOSITED.canTransitionTo(BookingStatus.COMPLETED)).isFalse();
     }
@@ -83,13 +84,13 @@ class BookingStatusTest {
     @DisplayName("getValidNextStatuses - Trả về chính xác tập hợp trạng thái kế tiếp được phép")
     void testGetValidNextStatuses() {
         assertThat(BookingStatus.PENDING.getValidNextStatuses())
-                .containsExactlyInAnyOrder(BookingStatus.CONFIRMED, BookingStatus.CANCELLED);
+                .containsExactlyInAnyOrder(BookingStatus.CONFIRMED, BookingStatus.DEPOSITED, BookingStatus.CANCELLED);
 
         assertThat(BookingStatus.CONFIRMED.getValidNextStatuses())
                 .containsExactlyInAnyOrder(BookingStatus.DEPOSITED, BookingStatus.CANCELLED);
 
         assertThat(BookingStatus.DEPOSITED.getValidNextStatuses())
-                .containsExactlyInAnyOrder(BookingStatus.DELIVERED, BookingStatus.CANCELLED);
+                .containsExactlyInAnyOrder(BookingStatus.DELIVERED, BookingStatus.CONFIRMED, BookingStatus.CANCELLED);
 
         assertThat(BookingStatus.DELIVERED.getValidNextStatuses())
                 .containsExactlyInAnyOrder(BookingStatus.RETURNED, BookingStatus.OVERDUE);

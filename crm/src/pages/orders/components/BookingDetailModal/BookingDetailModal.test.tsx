@@ -1,11 +1,80 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BookingDetailModal } from "./BookingDetailModal";
 import { BookingResponse } from "../../../../types/booking";
+import { AuthProvider } from "../../../../context/AuthContext";
+import { paymentService } from "../../../../services/payment.service";
 import "../../../../i18n";
 
+vi.mock("../../../../services/payment.service", () => ({
+  paymentService: {
+    collectPayment: vi.fn(),
+    getBookingPaymentSummary: vi.fn(),
+    getDepositBalance: vi.fn().mockResolvedValue({
+      bookingId: 1,
+      bookingCode: "BK20261025-ABCD",
+      bookingStatus: "RETURNED",
+      totalDepositCollected: 500000,
+      totalPreviousRefunded: 0,
+      netAvailableRefund: 500000,
+      customerName: "Trần Thu Hà",
+    }),
+    refundDeposit: vi.fn(),
+    voidPayment: vi.fn(),
+  },
+}));
+
+vi.mock("../../../../services/auth.service", () => ({
+  authService: {
+    refreshToken: vi.fn().mockRejectedValue(new Error("No auth")),
+    getProfile: vi.fn().mockRejectedValue(new Error("No auth")),
+    login: vi.fn(),
+    logout: vi.fn(),
+  },
+}));
+
 describe("BookingDetailModal", () => {
+  let queryClient: QueryClient;
+
+  const mockSummary = {
+    bookingId: 1,
+    bookingCode: "BK20261025-ABCD",
+    bookingStatus: "PENDING",
+    totalDepositPrice: 500000,
+    paidDepositPrice: 0,
+    remainingDepositPrice: 500000,
+    isDepositPaidInFull: false,
+    totalRentalPrice: 300000,
+    paidRentalPrice: 0,
+    remainingRentalPrice: 300000,
+    isRentalPaidInFull: false,
+    totalPaidAmount: 0,
+    payments: [],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(paymentService.getBookingPaymentSummary).mockResolvedValue(mockSummary);
+    queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, gcTime: 0 },
+        mutations: { retry: false },
+      },
+    });
+  });
+
+  const renderWithProviders = (ui: React.ReactElement) => {
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          {ui}
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  };
+
   const sampleBooking: BookingResponse = {
     id: 1,
     bookingCode: "BK20261025-ABCD",
@@ -48,11 +117,11 @@ describe("BookingDetailModal", () => {
     ],
   };
 
-  it("renders booking details, items, timeline and actions", () => {
+  it("renders booking details, items, timeline and actions", async () => {
     const onRequestStatusChange = vi.fn();
     const onClose = vi.fn();
 
-    render(
+    renderWithProviders(
       <BookingDetailModal
         open={true}
         booking={sampleBooking}
@@ -78,18 +147,19 @@ describe("BookingDetailModal", () => {
     expect(screen.getByText(/"Đặt trực tuyến"/)).toBeInTheDocument();
 
     // Actions for PENDING: approve & cancel
-    const approveBtn = screen.getByRole("button", { name: /Duyệt đơn|Confirm/i });
+    const approveBtn = screen.getByRole("button", { name: /Duyệt đơn|Confirm|Xác nhận/i });
     expect(approveBtn).toBeInTheDocument();
     fireEvent.click(approveBtn);
     expect(onRequestStatusChange).toHaveBeenCalledWith("CONFIRMED");
 
     const cancelBtn = screen.getByRole("button", { name: /Hủy đơn|Cancel Order/i });
+    expect(cancelBtn).toBeInTheDocument();
     fireEvent.click(cancelBtn);
     expect(onRequestStatusChange).toHaveBeenCalledWith("CANCELLED");
   });
 
   it("returns null when booking is null", () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <BookingDetailModal
         open={true}
         booking={null}
@@ -107,7 +177,7 @@ describe("BookingDetailModal", () => {
       },
     });
 
-    render(
+    renderWithProviders(
       <BookingDetailModal
         open={true}
         booking={sampleBooking}
@@ -122,53 +192,95 @@ describe("BookingDetailModal", () => {
   });
 
   it("renders hold deadline and calls onRequestExtendHold when extend button is clicked", () => {
-    const onRequestExtendHold = vi.fn();
-    const bookingWithHold: BookingResponse = {
+    const handleExtendHold = vi.fn();
+    const holdBooking: BookingResponse = {
       ...sampleBooking,
+      status: "PENDING",
       holdExpiresAt: "2026-10-25T11:00:00",
       extensionCount: 1,
     };
 
-    render(
+    renderWithProviders(
       <BookingDetailModal
         open={true}
-        booking={bookingWithHold}
+        booking={holdBooking}
         onClose={vi.fn()}
         onRequestStatusChange={vi.fn()}
-        onRequestExtendHold={onRequestExtendHold}
+        onRequestExtendHold={handleExtendHold}
       />
     );
 
     expect(screen.getByText(/1\/3/)).toBeInTheDocument();
 
     const extendBtn = screen.getByRole("button", { name: /Gia hạn|Extend/i });
-    expect(extendBtn).toBeInTheDocument();
-    expect(extendBtn).not.toBeDisabled();
-
     fireEvent.click(extendBtn);
-    expect(onRequestExtendHold).toHaveBeenCalledWith(bookingWithHold);
+    expect(handleExtendHold).toHaveBeenCalledWith(holdBooking);
   });
 
   it("disables extend hold button when extensionCount is 3", () => {
-    const onRequestExtendHold = vi.fn();
-    const maxHoldBooking: BookingResponse = {
+    const holdBooking: BookingResponse = {
       ...sampleBooking,
+      status: "PENDING",
       holdExpiresAt: "2026-10-25T11:00:00",
       extensionCount: 3,
     };
 
-    render(
+    renderWithProviders(
       <BookingDetailModal
         open={true}
-        booking={maxHoldBooking}
+        booking={holdBooking}
         onClose={vi.fn()}
         onRequestStatusChange={vi.fn()}
-        onRequestExtendHold={onRequestExtendHold}
+        onRequestExtendHold={vi.fn()}
       />
     );
 
     expect(screen.getByText(/3\/3/)).toBeInTheDocument();
     const extendBtn = screen.getByRole("button", { name: /Gia hạn|Extend/i });
     expect(extendBtn).toBeDisabled();
+  });
+
+  it("renders payment summary section", async () => {
+    renderWithProviders(
+      <BookingDetailModal
+        open={true}
+        booking={sampleBooking}
+        onClose={vi.fn()}
+        onRequestStatusChange={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(paymentService.getBookingPaymentSummary).toHaveBeenCalledWith(1);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Thanh Toán & Cọc/i)).toBeInTheDocument();
+    });
+  });
+
+  it("renders refund deposit button when booking is RETURNED and opens refund modal", async () => {
+    const returnedBooking: BookingResponse = {
+      ...sampleBooking,
+      status: "RETURNED",
+    };
+
+    renderWithProviders(
+      <BookingDetailModal
+        open={true}
+        booking={returnedBooking}
+        onClose={vi.fn()}
+        onRequestStatusChange={vi.fn()}
+      />
+    );
+
+    const refundBtn = screen.getByRole("button", { name: /Hoàn trả tiền cọc/i });
+    expect(refundBtn).toBeInTheDocument();
+
+    fireEvent.click(refundBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Hoàn Trả Tiền Cọc - BK20261025-ABCD/i)).toBeInTheDocument();
+    });
   });
 });

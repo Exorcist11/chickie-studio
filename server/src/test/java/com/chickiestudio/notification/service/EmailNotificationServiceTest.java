@@ -475,4 +475,40 @@ class EmailNotificationServiceTest {
 
         verify(notificationLogRepository, times(3)).save(any());
     }
+
+    @Test
+    @DisplayName("sendDepositRefunded - Gửi email hoàn cọc thành công")
+    void sendDepositRefunded_success() {
+        when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        when(templateEngine.process(eq("email/deposit-refunded"), any(Context.class))).thenReturn("<html>Deposit Refunded</html>");
+
+        emailNotificationService.sendDepositRefunded(
+                testBooking,
+                new BigDecimal("800000"),
+                new BigDecimal("200000"),
+                "Khấu trừ vết bẩn",
+                "BANK_TRANSFER",
+                "Techcombank - 1903456789"
+        );
+
+        verify(mailSender).send(mimeMessage);
+        verify(notificationLogRepository).save(any(NotificationLog.class));
+    }
+
+    @Test
+    @DisplayName("resendEmail - Gửi lại thông báo DEPOSIT_REFUNDED thành công")
+    void resendEmail_depositRefunded_success() {
+        when(bookingRepository.findById(1L)).thenReturn(Optional.of(testBooking));
+        when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        when(templateEngine.process(eq("email/deposit-refunded"), any(Context.class))).thenReturn("<html>Deposit Refunded</html>");
+        when(notificationLogRepository.save(any(NotificationLog.class))).thenAnswer(i -> i.getArgument(0));
+        when(notificationLogMapper.toResponse(any())).thenReturn(NotificationLogResponse.builder().id(99L).build());
+
+        NotificationLogResponse response = emailNotificationService.resendEmail(1L, NotificationTemplateType.DEPOSIT_REFUNDED);
+
+        assertThat(response).isNotNull();
+        verify(mailSender).send(mimeMessage);
+    }
 }

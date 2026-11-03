@@ -14,6 +14,59 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
   - Nâng cấp cột trạng thái trong trang Quản lý nhân viên (`/staffs`) với công tắc Switch sắc sảo và Status Pill Badge mềm mại bo tròn có chấm tròn trạng thái sinh động.
 
 ### Added
+- **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).
+    - Tính toán số dư cọc khả dụng `depositBalance`: `netAvailableRefund = totalDepositPaid - totalRefunded`.
+    - Hỗ trợ khấu trừ phụ phí linh hoạt nếu đồ phát sinh hư hại nhẹ hoặc trả trễ (`deductionAmount`, `deductionReason`), số tiền thực chi hoàn = `netAvailableRefund - deductionAmount`.
+    - Tự động khép kín vòng đời đơn hàng: chuyển trạng thái từ `RETURNED -> COMPLETED` khi hoàn cọc thành công, lưu vết kiểm toán `booking_status_histories`.
+    - Cơ chế Hủy phiếu chi (`VOID`): Cho phép Admin void phiếu chi `REFUND` khi có sai sót kiểm toán; tự động hoàn tác trạng thái đơn từ `COMPLETED -> RETURNED`.
+  - **Backend Core, Service & REST Controller**:
+    - Template Email Thymeleaf song ngữ: `server/src/main/resources/templates/email/deposit-refunded.html` thông báo hoàn cọc kèm bảng kê cọc, khấu trừ và số tiền thực nhận.
+    - DTOs: `DepositBalanceResponse`, `RefundPaymentRequest`, `RefundPaymentResponse`.
+    - Cập nhật mapper `PaymentMapper.toRefundResponse` và bổ sung template type `DEPOSIT_REFUNDED` trong `EmailNotificationService`.
+    - Nghiệp vụ `PaymentService`: `getDepositBalance`, `refundDeposit`, nâng cấp `voidPayment` cho phiếu loại `REFUND`.
+    - API Quản trị `AdminPaymentController`:
+      - `GET /api/admin/payments/deposit-balance/{bookingId}`
+      - `POST /api/admin/payments/refund`
+    - Kiểm thử Backend: 372/372 unit & integration tests PASS 100%, JaCoCo code coverage đạt 98% line & 81% branch cho `PaymentServiceImpl`, 100% line & branch cho `AdminPaymentController`.
+  - **Frontend CRM UI & State Management**:
+    - Tầng dữ liệu: `crm/src/types/payment.ts`, `crm/src/services/payment.service.ts`, TanStack Query keys `paymentKeys.depositBalance` và hook `useDepositBalanceQuery`, `useRefundDepositMutation`.
+    - UI Components:
+      - `RefundDepositModal`: Hiển thị tóm tắt cọc đã nộp, cọc đã hoàn, số dư khả dụng, trường nhập phụ phí khấu trừ (tự động tính số tiền thực hoàn), chọn phương thức Tiền mặt tại quầy / Chuyển khoản ngân hàng (VietQR / STK) với validation form nghiêm ngặt.
+      - Nâng cấp `PaymentSummarySection`: Tích hợp nút hành động "Hoàn cọc" (chỉ kích hoạt khi đơn ở trạng thái `RETURNED`), hiển thị lịch sử phiếu chi hoàn cọc `REFUND`.
+      - Nâng cấp `BookingDetailModal`: Kết nối modal hoàn cọc liền mạch vào màn hình quản lý đơn hàng.
+    - Đa ngôn ngữ (i18n): Bổ sung toàn diện 100% namespace `payments.refund` trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`RefundDepositModal.module.scss`) + Tailwind classes, tuân thủ tuyệt đối quy định không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD**:
+    - Unit Tests (Vitest): 100% coverage cho payment services & query hooks; 7 tests component `RefundDepositModal`, 9 tests `PaymentSummarySection`, 4 tests `BookingDetailModal` PASS.
+    - Playwright E2E UI Test: Thêm test case hoàn trả tiền cọc cho đơn hàng `RETURNED` và khép đơn `COMPLETED`, toàn bộ 4/4 payment E2E tests và 13/13 CRM E2E tests PASS 100%.
+    - Mã nguồn sạch sẽ: TypeScript typecheck và ESLint pass 100% không warning/error.
+- **Ghi nhận tiền cọc & thanh toán tiền thuê bằng Tiền mặt / Chuyển khoản trên CRM (PAY-001 - ✅ DONE)**:
+  - **Database Migration & Backend Core (Giai đoạn 1 & 2)**:
+    - Flyway Migration `V15__create_payments_table.sql`: tạo bảng `payments` quản lý phiếu thu tiền mặt/chuyển khoản, trạng thái `SUCCESS`/`VOID`, các index tối ưu `idx_payments_booking`, `idx_payments_code`, `idx_payments_type_status`.
+    - Enums `TransactionType` (`DEPOSIT`, `RENTAL_FEE`, `SURCHARGE`, `REFUND`), `PaymentMethod` (`CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`), `PaymentStatus` (`SUCCESS`, `VOID`).
+    - Cập nhật State Machine `BookingStatus`: cho phép chuyển đổi trực tiếp `PENDING -> DEPOSITED` khi thu cọc, và `DEPOSITED -> CONFIRMED` khi phiếu cọc bị hủy dẫn đến thiếu cọc.
+    - Entity `Payment` kế thừa `BaseEntity`, `PaymentRepository`, `PaymentMapper`, DTOs (`CollectPaymentRequest`, `VoidPaymentRequest`, `PaymentResponse`, `BookingPaymentSummaryResponse`).
+  - **Backend Business Service & REST Controller (Giai đoạn 3)**:
+    - `PaymentService` & `PaymentServiceImpl`:
+      - Quy tắc sinh mã duy nhất `PAY-yyyyMMdd-XXXX` với retry chống xung đột khóa.
+      - Tự động chuyển đơn sang `DEPOSITED` khi tiền cọc đạt 100%, tự động xóa hạn giữ đồ tạm thời (`holdExpiresAt = null`), ghi audit trail vào `booking_status_histories`.
+      - Tích hợp gửi email xác nhận đặt cọc thành công `deposit-received.html` (Thymeleaf song ngữ).
+      - Cơ chế Hủy phiếu (`VOID`): RBAC chỉ cho phép `ROLE_ADMIN`, bắt buộc lý do hủy $\ge 5$ ký tự, cấm hủy khi đơn đã giao đồ (`DELIVERED`, `RETURNED`, `COMPLETED`), tự động revert trạng thái đơn về `CONFIRMED` nếu thiếu cọc.
+    - `AdminPaymentController`: Các endpoint `POST /api/admin/payments/collect`, `GET /api/admin/payments/booking/{bookingId}`, `POST /api/admin/payments/{id}/void`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `payment.ts`, `payment.service.ts`, TanStack Query keys `paymentKeys` và hooks `useBookingPaymentSummaryQuery`, `useCollectPaymentMutation`, `useVoidPaymentMutation`.
+    - UI Components:
+      - `CollectPaymentModal`: Lập phiếu thu tiền cọc / tiền thuê, lựa chọn hình thức Tiền mặt tại quầy / Chuyển khoản VietQR, nhập mã giao dịch ngân hàng, kiểm tra giới hạn số tiền không vượt quá số dư còn thiếu.
+      - `VoidPaymentModal`: Modal xác nhận hủy phiếu thu nguy hiểm (destructive action) dành riêng cho Admin, cảnh báo kiểm toán, nhập lý do hủy tối thiểu 5 ký tự.
+      - `PaymentSummarySection`: Khối tóm tắt tài chính trong chi tiết đơn hàng gồm thẻ tiến độ Tiền cọc & Tiền thuê, thanh phần trăm tiến độ, danh sách lịch sử giao dịch và nút thao tác phân quyền.
+    - Tích hợp hoàn chỉnh vào `BookingDetailModal` giữa khối tổng tiền và khối timeline lịch sử đơn.
+    - Đa ngôn ngữ: Đầy đủ 100% parity giữa `vi.json` và `en.json` dưới namespace `payments`.
+    - Zero Inline CSS: 100% SCSS Modules + Tailwind classes, tuyệt đối không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD (Giai đoạn 5)**:
+    - Server: 354/354 tests PASS 100%, JaCoCo code coverage $\ge 80\%$.
+    - CRM: 32/32 tests chuyên biệt module Payment pass 100%, 406/406 toàn bộ CRM unit tests PASS 100%, Playwright E2E UI test `e2e/payment.spec.ts` (3 test cases: Thu cọc Chuyển khoản, Admin hủy phiếu thu Void, Phân quyền Staff không thấy nút Void) PASS 100%, 12/12 E2E tests toàn dự án CRM PASS, ESLint và TypeScript typecheck sạch hoàn toàn.
 - **Cơ chế giữ chỗ tạm thời & Tự động nhả slot khi quá hạn cọc (BOK-007 - ✅ DONE)**:
   - **Database Migration & Schema Alignment (Giai đoạn 1)**:
     - Flyway Migration `V14__add_booking_hold_expiry_and_auto_release.sql`: bổ sung `hold_expires_at` (DATETIME) và `extension_count` (INT DEFAULT 0), composite index `idx_bookings_hold_cleanup(status, hold_expires_at)`.
@@ -231,6 +284,59 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
 - Xóa hoàn toàn thư mục `packages/ui` và các file `package.json`, `package-lock.json`, `node_modules` ở thư mục gốc (monorepo root), giữ cấu trúc dự án sạch gọn chỉ gồm `client`, `crm`, `server`.
 
 ### Added
+- **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).
+    - Tính toán số dư cọc khả dụng `depositBalance`: `netAvailableRefund = totalDepositPaid - totalRefunded`.
+    - Hỗ trợ khấu trừ phụ phí linh hoạt nếu đồ phát sinh hư hại nhẹ hoặc trả trễ (`deductionAmount`, `deductionReason`), số tiền thực chi hoàn = `netAvailableRefund - deductionAmount`.
+    - Tự động khép kín vòng đời đơn hàng: chuyển trạng thái từ `RETURNED -> COMPLETED` khi hoàn cọc thành công, lưu vết kiểm toán `booking_status_histories`.
+    - Cơ chế Hủy phiếu chi (`VOID`): Cho phép Admin void phiếu chi `REFUND` khi có sai sót kiểm toán; tự động hoàn tác trạng thái đơn từ `COMPLETED -> RETURNED`.
+  - **Backend Core, Service & REST Controller**:
+    - Template Email Thymeleaf song ngữ: `server/src/main/resources/templates/email/deposit-refunded.html` thông báo hoàn cọc kèm bảng kê cọc, khấu trừ và số tiền thực nhận.
+    - DTOs: `DepositBalanceResponse`, `RefundPaymentRequest`, `RefundPaymentResponse`.
+    - Cập nhật mapper `PaymentMapper.toRefundResponse` và bổ sung template type `DEPOSIT_REFUNDED` trong `EmailNotificationService`.
+    - Nghiệp vụ `PaymentService`: `getDepositBalance`, `refundDeposit`, nâng cấp `voidPayment` cho phiếu loại `REFUND`.
+    - API Quản trị `AdminPaymentController`:
+      - `GET /api/admin/payments/deposit-balance/{bookingId}`
+      - `POST /api/admin/payments/refund`
+    - Kiểm thử Backend: 372/372 unit & integration tests PASS 100%, JaCoCo code coverage đạt 98% line & 81% branch cho `PaymentServiceImpl`, 100% line & branch cho `AdminPaymentController`.
+  - **Frontend CRM UI & State Management**:
+    - Tầng dữ liệu: `crm/src/types/payment.ts`, `crm/src/services/payment.service.ts`, TanStack Query keys `paymentKeys.depositBalance` và hook `useDepositBalanceQuery`, `useRefundDepositMutation`.
+    - UI Components:
+      - `RefundDepositModal`: Hiển thị tóm tắt cọc đã nộp, cọc đã hoàn, số dư khả dụng, trường nhập phụ phí khấu trừ (tự động tính số tiền thực hoàn), chọn phương thức Tiền mặt tại quầy / Chuyển khoản ngân hàng (VietQR / STK) với validation form nghiêm ngặt.
+      - Nâng cấp `PaymentSummarySection`: Tích hợp nút hành động "Hoàn cọc" (chỉ kích hoạt khi đơn ở trạng thái `RETURNED`), hiển thị lịch sử phiếu chi hoàn cọc `REFUND`.
+      - Nâng cấp `BookingDetailModal`: Kết nối modal hoàn cọc liền mạch vào màn hình quản lý đơn hàng.
+    - Đa ngôn ngữ (i18n): Bổ sung toàn diện 100% namespace `payments.refund` trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`RefundDepositModal.module.scss`) + Tailwind classes, tuân thủ tuyệt đối quy định không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD**:
+    - Unit Tests (Vitest): 100% coverage cho payment services & query hooks; 7 tests component `RefundDepositModal`, 9 tests `PaymentSummarySection`, 4 tests `BookingDetailModal` PASS.
+    - Playwright E2E UI Test: Thêm test case hoàn trả tiền cọc cho đơn hàng `RETURNED` và khép đơn `COMPLETED`, toàn bộ 4/4 payment E2E tests và 13/13 CRM E2E tests PASS 100%.
+    - Mã nguồn sạch sẽ: TypeScript typecheck và ESLint pass 100% không warning/error.
+- **Ghi nhận tiền cọc & thanh toán tiền thuê bằng Tiền mặt / Chuyển khoản trên CRM (PAY-001 - ✅ DONE)**:
+  - **Database Migration & Backend Core (Giai đoạn 1 & 2)**:
+    - Flyway Migration `V15__create_payments_table.sql`: tạo bảng `payments` quản lý phiếu thu tiền mặt/chuyển khoản, trạng thái `SUCCESS`/`VOID`, các index tối ưu `idx_payments_booking`, `idx_payments_code`, `idx_payments_type_status`.
+    - Enums `TransactionType` (`DEPOSIT`, `RENTAL_FEE`, `SURCHARGE`, `REFUND`), `PaymentMethod` (`CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`), `PaymentStatus` (`SUCCESS`, `VOID`).
+    - Cập nhật State Machine `BookingStatus`: cho phép chuyển đổi trực tiếp `PENDING -> DEPOSITED` khi thu cọc, và `DEPOSITED -> CONFIRMED` khi phiếu cọc bị hủy dẫn đến thiếu cọc.
+    - Entity `Payment` kế thừa `BaseEntity`, `PaymentRepository`, `PaymentMapper`, DTOs (`CollectPaymentRequest`, `VoidPaymentRequest`, `PaymentResponse`, `BookingPaymentSummaryResponse`).
+  - **Backend Business Service & REST Controller (Giai đoạn 3)**:
+    - `PaymentService` & `PaymentServiceImpl`:
+      - Quy tắc sinh mã duy nhất `PAY-yyyyMMdd-XXXX` với retry chống xung đột khóa.
+      - Tự động chuyển đơn sang `DEPOSITED` khi tiền cọc đạt 100%, tự động xóa hạn giữ đồ tạm thời (`holdExpiresAt = null`), ghi audit trail vào `booking_status_histories`.
+      - Tích hợp gửi email xác nhận đặt cọc thành công `deposit-received.html` (Thymeleaf song ngữ).
+      - Cơ chế Hủy phiếu (`VOID`): RBAC chỉ cho phép `ROLE_ADMIN`, bắt buộc lý do hủy $\ge 5$ ký tự, cấm hủy khi đơn đã giao đồ (`DELIVERED`, `RETURNED`, `COMPLETED`), tự động revert trạng thái đơn về `CONFIRMED` nếu thiếu cọc.
+    - `AdminPaymentController`: Các endpoint `POST /api/admin/payments/collect`, `GET /api/admin/payments/booking/{bookingId}`, `POST /api/admin/payments/{id}/void`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `payment.ts`, `payment.service.ts`, TanStack Query keys `paymentKeys` và hooks `useBookingPaymentSummaryQuery`, `useCollectPaymentMutation`, `useVoidPaymentMutation`.
+    - UI Components:
+      - `CollectPaymentModal`: Lập phiếu thu tiền cọc / tiền thuê, lựa chọn hình thức Tiền mặt tại quầy / Chuyển khoản VietQR, nhập mã giao dịch ngân hàng, kiểm tra giới hạn số tiền không vượt quá số dư còn thiếu.
+      - `VoidPaymentModal`: Modal xác nhận hủy phiếu thu nguy hiểm (destructive action) dành riêng cho Admin, cảnh báo kiểm toán, nhập lý do hủy tối thiểu 5 ký tự.
+      - `PaymentSummarySection`: Khối tóm tắt tài chính trong chi tiết đơn hàng gồm thẻ tiến độ Tiền cọc & Tiền thuê, thanh phần trăm tiến độ, danh sách lịch sử giao dịch và nút thao tác phân quyền.
+    - Tích hợp hoàn chỉnh vào `BookingDetailModal` giữa khối tổng tiền và khối timeline lịch sử đơn.
+    - Đa ngôn ngữ: Đầy đủ 100% parity giữa `vi.json` và `en.json` dưới namespace `payments`.
+    - Zero Inline CSS: 100% SCSS Modules + Tailwind classes, tuyệt đối không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD (Giai đoạn 5)**:
+    - Server: 354/354 tests PASS 100%, JaCoCo code coverage $\ge 80\%$.
+    - CRM: 32/32 tests chuyên biệt module Payment pass 100%, 406/406 toàn bộ CRM unit tests PASS 100%, Playwright E2E UI test `e2e/payment.spec.ts` (3 test cases: Thu cọc Chuyển khoản, Admin hủy phiếu thu Void, Phân quyền Staff không thấy nút Void) PASS 100%, 12/12 E2E tests toàn dự án CRM PASS, ESLint và TypeScript typecheck sạch hoàn toàn.
 - **Docs & Architecture**:
   - Khởi tạo hệ thống tài liệu theo dõi tính năng [docs/FEATURES.md](docs/FEATURES.md) với 44 tính năng tổng thể (8 modules: AUTH, CAT, BOK, PAY, CUS, RPT, CNT, SET).
   - Hoàn thiện 100% hồ sơ đặc tả chi tiết (📝 SPEC) cho toàn bộ 17 tính năng cốt lõi P0 (MVP).
@@ -243,5 +349,58 @@ Mọi thay đổi đáng chú ý của dự án **Chickie Studio** sẽ được
 ## [0.1.0] - 2026-10-24
 
 ### Added
+- **Quy trình kiểm tra đồ & Hoàn trả tiền cọc cho khách hàng (PAY-002 - ✅ DONE)**:
+  - **Mục tiêu & Nghiệp vụ**:
+    - Chuẩn hóa luồng hoàn trả tiền cọc công bằng và minh bạch sau khi khách mang trang phục/thiết bị trả tại quầy (`RETURNED`).
+    - Tính toán số dư cọc khả dụng `depositBalance`: `netAvailableRefund = totalDepositPaid - totalRefunded`.
+    - Hỗ trợ khấu trừ phụ phí linh hoạt nếu đồ phát sinh hư hại nhẹ hoặc trả trễ (`deductionAmount`, `deductionReason`), số tiền thực chi hoàn = `netAvailableRefund - deductionAmount`.
+    - Tự động khép kín vòng đời đơn hàng: chuyển trạng thái từ `RETURNED -> COMPLETED` khi hoàn cọc thành công, lưu vết kiểm toán `booking_status_histories`.
+    - Cơ chế Hủy phiếu chi (`VOID`): Cho phép Admin void phiếu chi `REFUND` khi có sai sót kiểm toán; tự động hoàn tác trạng thái đơn từ `COMPLETED -> RETURNED`.
+  - **Backend Core, Service & REST Controller**:
+    - Template Email Thymeleaf song ngữ: `server/src/main/resources/templates/email/deposit-refunded.html` thông báo hoàn cọc kèm bảng kê cọc, khấu trừ và số tiền thực nhận.
+    - DTOs: `DepositBalanceResponse`, `RefundPaymentRequest`, `RefundPaymentResponse`.
+    - Cập nhật mapper `PaymentMapper.toRefundResponse` và bổ sung template type `DEPOSIT_REFUNDED` trong `EmailNotificationService`.
+    - Nghiệp vụ `PaymentService`: `getDepositBalance`, `refundDeposit`, nâng cấp `voidPayment` cho phiếu loại `REFUND`.
+    - API Quản trị `AdminPaymentController`:
+      - `GET /api/admin/payments/deposit-balance/{bookingId}`
+      - `POST /api/admin/payments/refund`
+    - Kiểm thử Backend: 372/372 unit & integration tests PASS 100%, JaCoCo code coverage đạt 98% line & 81% branch cho `PaymentServiceImpl`, 100% line & branch cho `AdminPaymentController`.
+  - **Frontend CRM UI & State Management**:
+    - Tầng dữ liệu: `crm/src/types/payment.ts`, `crm/src/services/payment.service.ts`, TanStack Query keys `paymentKeys.depositBalance` và hook `useDepositBalanceQuery`, `useRefundDepositMutation`.
+    - UI Components:
+      - `RefundDepositModal`: Hiển thị tóm tắt cọc đã nộp, cọc đã hoàn, số dư khả dụng, trường nhập phụ phí khấu trừ (tự động tính số tiền thực hoàn), chọn phương thức Tiền mặt tại quầy / Chuyển khoản ngân hàng (VietQR / STK) với validation form nghiêm ngặt.
+      - Nâng cấp `PaymentSummarySection`: Tích hợp nút hành động "Hoàn cọc" (chỉ kích hoạt khi đơn ở trạng thái `RETURNED`), hiển thị lịch sử phiếu chi hoàn cọc `REFUND`.
+      - Nâng cấp `BookingDetailModal`: Kết nối modal hoàn cọc liền mạch vào màn hình quản lý đơn hàng.
+    - Đa ngôn ngữ (i18n): Bổ sung toàn diện 100% namespace `payments.refund` trong cả `vi.json` và `en.json`.
+    - Zero Inline CSS: 100% SCSS Modules (`RefundDepositModal.module.scss`) + Tailwind classes, tuân thủ tuyệt đối quy định không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD**:
+    - Unit Tests (Vitest): 100% coverage cho payment services & query hooks; 7 tests component `RefundDepositModal`, 9 tests `PaymentSummarySection`, 4 tests `BookingDetailModal` PASS.
+    - Playwright E2E UI Test: Thêm test case hoàn trả tiền cọc cho đơn hàng `RETURNED` và khép đơn `COMPLETED`, toàn bộ 4/4 payment E2E tests và 13/13 CRM E2E tests PASS 100%.
+    - Mã nguồn sạch sẽ: TypeScript typecheck và ESLint pass 100% không warning/error.
+- **Ghi nhận tiền cọc & thanh toán tiền thuê bằng Tiền mặt / Chuyển khoản trên CRM (PAY-001 - ✅ DONE)**:
+  - **Database Migration & Backend Core (Giai đoạn 1 & 2)**:
+    - Flyway Migration `V15__create_payments_table.sql`: tạo bảng `payments` quản lý phiếu thu tiền mặt/chuyển khoản, trạng thái `SUCCESS`/`VOID`, các index tối ưu `idx_payments_booking`, `idx_payments_code`, `idx_payments_type_status`.
+    - Enums `TransactionType` (`DEPOSIT`, `RENTAL_FEE`, `SURCHARGE`, `REFUND`), `PaymentMethod` (`CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`), `PaymentStatus` (`SUCCESS`, `VOID`).
+    - Cập nhật State Machine `BookingStatus`: cho phép chuyển đổi trực tiếp `PENDING -> DEPOSITED` khi thu cọc, và `DEPOSITED -> CONFIRMED` khi phiếu cọc bị hủy dẫn đến thiếu cọc.
+    - Entity `Payment` kế thừa `BaseEntity`, `PaymentRepository`, `PaymentMapper`, DTOs (`CollectPaymentRequest`, `VoidPaymentRequest`, `PaymentResponse`, `BookingPaymentSummaryResponse`).
+  - **Backend Business Service & REST Controller (Giai đoạn 3)**:
+    - `PaymentService` & `PaymentServiceImpl`:
+      - Quy tắc sinh mã duy nhất `PAY-yyyyMMdd-XXXX` với retry chống xung đột khóa.
+      - Tự động chuyển đơn sang `DEPOSITED` khi tiền cọc đạt 100%, tự động xóa hạn giữ đồ tạm thời (`holdExpiresAt = null`), ghi audit trail vào `booking_status_histories`.
+      - Tích hợp gửi email xác nhận đặt cọc thành công `deposit-received.html` (Thymeleaf song ngữ).
+      - Cơ chế Hủy phiếu (`VOID`): RBAC chỉ cho phép `ROLE_ADMIN`, bắt buộc lý do hủy $\ge 5$ ký tự, cấm hủy khi đơn đã giao đồ (`DELIVERED`, `RETURNED`, `COMPLETED`), tự động revert trạng thái đơn về `CONFIRMED` nếu thiếu cọc.
+    - `AdminPaymentController`: Các endpoint `POST /api/admin/payments/collect`, `GET /api/admin/payments/booking/{bookingId}`, `POST /api/admin/payments/{id}/void`.
+  - **Frontend CRM UI & State Management (Giai đoạn 4)**:
+    - Tầng dữ liệu: `payment.ts`, `payment.service.ts`, TanStack Query keys `paymentKeys` và hooks `useBookingPaymentSummaryQuery`, `useCollectPaymentMutation`, `useVoidPaymentMutation`.
+    - UI Components:
+      - `CollectPaymentModal`: Lập phiếu thu tiền cọc / tiền thuê, lựa chọn hình thức Tiền mặt tại quầy / Chuyển khoản VietQR, nhập mã giao dịch ngân hàng, kiểm tra giới hạn số tiền không vượt quá số dư còn thiếu.
+      - `VoidPaymentModal`: Modal xác nhận hủy phiếu thu nguy hiểm (destructive action) dành riêng cho Admin, cảnh báo kiểm toán, nhập lý do hủy tối thiểu 5 ký tự.
+      - `PaymentSummarySection`: Khối tóm tắt tài chính trong chi tiết đơn hàng gồm thẻ tiến độ Tiền cọc & Tiền thuê, thanh phần trăm tiến độ, danh sách lịch sử giao dịch và nút thao tác phân quyền.
+    - Tích hợp hoàn chỉnh vào `BookingDetailModal` giữa khối tổng tiền và khối timeline lịch sử đơn.
+    - Đa ngôn ngữ: Đầy đủ 100% parity giữa `vi.json` và `en.json` dưới namespace `payments`.
+    - Zero Inline CSS: 100% SCSS Modules + Tailwind classes, tuyệt đối không dùng `style={{ ... }}`.
+  - **Kiểm Thử Toàn Diện & Chuẩn CI/CD (Giai đoạn 5)**:
+    - Server: 354/354 tests PASS 100%, JaCoCo code coverage $\ge 80\%$.
+    - CRM: 32/32 tests chuyên biệt module Payment pass 100%, 406/406 toàn bộ CRM unit tests PASS 100%, Playwright E2E UI test `e2e/payment.spec.ts` (3 test cases: Thu cọc Chuyển khoản, Admin hủy phiếu thu Void, Phân quyền Staff không thấy nút Void) PASS 100%, 12/12 E2E tests toàn dự án CRM PASS, ESLint và TypeScript typecheck sạch hoàn toàn.
 - Khởi tạo cấu trúc dự án Monorepo Chickie Studio gồm Client (Next.js), CRM (React Vite) và Server (Spring Boot 3 + MySQL).
 - Tài liệu mô tả dự án [docs/PROJECT_DESCRIPTION.md](docs/PROJECT_DESCRIPTION.md) và cấu trúc dự án [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).

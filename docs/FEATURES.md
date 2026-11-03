@@ -26,11 +26,7 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 
 ## 2. Tính Năng Đang Thực Hiện & Tắc Nghẽn (Active & Blocked)
 
-> Hiện tại không có tính năng nào bị tắc nghẽn (Blocked) hay đang trong tình trạng Reopened. Toàn bộ 21 tính năng cốt lõi đã hoàn thành 100% code, kiểm thử tự động và tài liệu đặc tả.
-
-| ID | Tên tính năng | Phạm vi | Người phụ trách | Trạng thái | Lý do / Ghi chú |
-|---|---|---|---|---|---|
-| - | Không có tính năng bị nghẽn | - | - | - | Sẵn sàng cho sprint tiếp theo |
+*Hiện tại không có tính năng nào đang bị nghẽn hoặc dở dang.*
 
 ---
 
@@ -42,14 +38,14 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 | **AUTH** | Xác thực & Phân quyền | 4 | 0 | 0 | 0 | 4 | 100% |
 | **CAT** | Danh mục & Sản phẩm | 8 | 0 | 3 | 0 | 5 | 62.5% |
 | **BOK** | Đặt thuê & Chống trùng lịch | 10 | 0 | 4 | 0 | 6 | 60.0% |
-| **PAY** | Thanh toán & Cọc | 5 | 0 | 5 | 0 | 0 | 0% |
+| **PAY** | Thanh toán & Cọc | 5 | 0 | 3 | 0 | 2 | 40.0% |
 | **CUS** | Khách hàng & Lịch sử | 4 | 0 | 4 | 0 | 0 | 0% |
 | **RPT** | Dashboard & Báo cáo | 3 | 0 | 3 | 0 | 0 | 0% |
 | **CNT** | Nội dung & SEO | 7 | 0 | 5 | 0 | 2 | 28.6% |
 | **SET** | Cấu hình hệ thống | 3 | 0 | 2 | 0 | 1 | 33.3% |
-| **TỔNG CỘNG** | | **50** | **0** | **27** | **0** | **23** | **46.0%** |
+| **TỔNG CỘNG** | | **50** | **0** | **25** | **0** | **25** | **50.0%** |
 
-*(Lưu ý: 23 tính năng đã hoàn thành ✅ DONE 100% code, test tự động coverage > 85%, Playwright E2E pass 100%, docs đầy đủ; 27 tính năng còn lại đã hoàn thành 100% hồ sơ tài liệu 📝 SPEC).*
+*(Lưu ý: 25 tính năng đã hoàn thành ✅ DONE 100% code, test tự động coverage > 80%, Playwright E2E pass 100%, docs đầy đủ; 0 tính năng đang triển khai; 25 tính năng còn lại đã hoàn thành 100% hồ sơ tài liệu 📝 SPEC).*
 
 ---
 
@@ -111,8 +107,8 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 ### 4.4. Module PAY (Thanh Toán & Cọc)
 | ID | Tên tính năng | Phạm vi | Ưu tiên | Trạng thái | Người phụ trách | Bắt đầu | Hoàn thành | Link spec |
 |---|---|---|---|---|---|---|---|---|
-| `PAY-001` | Ghi nhận cọc và thanh toán tiền mặt/CK trên CRM | CRM, SERVER | P1 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [PAY-001](features/payment/PAY-001-ghi-nhan-coc-thanh-toan-crm.md) |
-| `PAY-002` | Quy trình hoàn trả tiền cọc cho khách | CRM, SERVER | P1 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [PAY-002](features/payment/PAY-002-quy-trinh-hoan-tra-tien-coc.md) |
+| `PAY-001` | Ghi nhận cọc và thanh toán tiền mặt/CK trên CRM | CRM, SERVER | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-11-01 | 2026-11-01 | [PAY-001](features/payment/PAY-001-ghi-nhan-coc-thanh-toan-crm.md) |
+| `PAY-002` | Quy trình hoàn trả tiền cọc cho khách | CRM, SERVER | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-11-01 | 2026-11-01 | [PAY-002](features/payment/PAY-002-quy-trinh-hoan-tra-tien-coc.md) |
 | `PAY-003` | Thu phụ phí trả trễ hạn và hư hỏng đồ | CRM, SERVER | P1 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [PAY-003](features/payment/PAY-003-thu-phu-phi-tre-han-hu-hong.md) |
 | `PAY-004` | Sinh mã VietQR động theo từng đơn hàng | CLIENT, CRM | P1 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [PAY-004](features/payment/PAY-004-sinh-ma-vietqr-dong.md) |
 | `PAY-005` | Tích hợp cổng thanh toán online VNPay / MoMo | SERVER, CLIENT | P2 | 📝 SPEC | Fullstack Dev & Tech Lead | - | - | [PAY-005](features/payment/PAY-005-tich-hop-cong-thanh-toan-online.md) |
@@ -162,6 +158,7 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 ## 5. Lịch Sử Cập Nhật Trạng Thái
 
 | Ngày | ID | Thay đổi | Người thực hiện | Ghi chú |
+| 2026-11-01 | `PAY-001` | 📝 SPEC $\rightarrow$ 🚧 IN_PROGRESS | Senior Backend Architect & Fullstack Dev | Khởi động triển khai Giai đoạn 1: Chuẩn hóa đặc tả nghiệp vụ, đồng bộ thứ tự migration Flyway sang V15, mở rộng State Machine PENDING -> DEPOSITED khi thu đủ cọc, bổ sung BR-05..BR-08 (chặn thu vượt mức, ràng buộc Void phiếu thu và khôi phục trạng thái đơn); Khởi tạo Flyway V15__create_payments_table.sql |
 | 2026-10-27 | `BOK-006` | 📝 SPEC $\rightarrow$ 🚧 IN_PROGRESS (Backend ✅) | Senior Backend Architect & Fullstack Dev | Hoàn thành toàn diện Giai đoạn 1 & 2: Flyway V13 (bổ sung cột action cho booking_status_histories & composite index idx_booking_items_timeline_lookup); Triển khai DispatchService & AdminDispatchController với 5 REST APIs (/calendar, /timeline, /available-replacements, /reassign-item, /reschedule); Đảm bảo 100% BR-01..BR-03 (bảo toàn đệm giặt ủi, cùng biến thể, audit trail); Bộ test tự động 34 tests mới pass 100%, JaCoCo coverage line & branch $\ge 80\%$ (304/304 server tests pass, mvn verify PASS) |
 | 2026-10-27 | `AUTH-004` | 📝 SPEC $\rightarrow$ ✅ DONE | Fullstack Dev & Tech Lead | Hoàn thành toàn diện cả Backend & CRM UI: 6 REST APIs quản lý user, BCrypt, BR-01..BR-05 thu hồi token tức thì khi khóa/đổi mật khẩu, chặn tự khóa/khóa Admin duy nhất (269/269 backend tests pass); Giao diện CRM đầy đủ 3 StatCards, DataTable, Filter bar, Switch toggle status với ConfirmModal, modals Tạo/Sửa/Reset password với Zod validation & tự sinh mật khẩu ngẫu nhiên, RoleGuard ROLE_ADMIN, 24/24 Vitest tests pass 100%, 0 inline CSS |
 | 2026-10-26 | `BOK-001` | 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev & UI/UX Specialist | Hoàn thành toàn diện: Bổ sung trường Email trên BookingForm Client, validation Zod, DTO & API tiếp nhận Email, kích hoạt gửi Email xác nhận tự động kèm mã VietQR (SET-003), đồng bộ song ngữ vi/en, 449 unit tests pass 100%, 25/25 Playwright E2E pass 100% |

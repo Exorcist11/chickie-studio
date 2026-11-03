@@ -1,0 +1,208 @@
+.sectionContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-white, #ffffff);
+  border: 1px solid var(--color-stone-200, #e7e5e4);
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.titleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.titleIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-burgundy, #641d2b);
+}
+
+.titleText {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-stone-900, #1c1917);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-stone-50, #fafaf9);
+  border: 1px solid var(--color-stone-200, #e7e5e4);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-stone-700, #44403c);
+}
+
+.amountRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.amountLabel {
+  font-size: 0.75rem;
+  color: var(--color-stone-500, #78716c);
+}
+
+.amountValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-stone-900, #1c1917);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 0.5rem;
+  background-color: var(--color-stone-200, #e7e5e4);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+
+  &.full {
+    background-color: var(--color-emerald-600, #059669);
+  }
+
+  &.partial {
+    background-color: var(--color-amber-500, #f59e0b);
+  }
+
+  &.empty {
+    background-color: transparent;
+  }
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--color-stone-200, #e7e5e4);
+}
+
+.remainingText {
+  font-size: 0.75rem;
+  color: var(--color-stone-600, #57534e);
+}
+
+.actionBtn {
+  font-size: 0.8125rem;
+}
+
+.historySection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.historyTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-stone-800, #292524);
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-stone-200, #e7e5e4);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.th {
+  padding: 0.625rem 0.75rem;
+  background-color: var(--color-stone-100, #f5f5f4);
+  color: var(--color-stone-700, #44403c);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-stone-200, #e7e5e4);
+  white-space: nowrap;
+}
+
+.td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-stone-100, #f5f5f4);
+  color: var(--color-stone-800, #292524);
+  vertical-align: middle;
+
+  &.voidedRow {
+    color: var(--color-stone-400, #a8a29e);
+    text-decoration: line-through;
+  }
+}
+
+.voidPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background-color: var(--color-red-50, #fef2f2);
+  color: var(--color-red-700, #b91c1c);
+  border: 1px solid var(--color-red-200, #fecaca);
+}
+
+.validPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background-color: var(--color-emerald-50, #ecfdf5);
+  color: var(--color-emerald-700, #047857);
+  border: 1px solid var(--color-emerald-200, #a7f3d0);
+}
+
+.voidBtn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  height: auto;
+}
+
+.emptyText {
+  font-size: 0.8125rem;
+  color: var(--color-stone-400, #a8a29e);
+  text-align: center;
+  padding: 1.5rem 0;
+}

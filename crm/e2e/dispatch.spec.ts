@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+const now = new Date();
+const y = now.getFullYear();
+const m = String(now.getMonth() + 1).padStart(2, "0");
+
 test.describe("CRM Dispatch & Calendar Management (BOK-006)", () => {
   test("chuyển hướng về login khi chưa xác thực", async ({ page }) => {
     await page.route("**/api/public/auth/refresh", async (route) => {
@@ -57,8 +61,8 @@ test.describe("CRM Dispatch & Calendar Management (BOK-006)", () => {
         body: JSON.stringify({
           success: true,
           data: {
-            startDate: "2026-10-01",
-            endDate: "2026-10-31",
+            startDate: `${y}-${m}-01`,
+            endDate: `${y}-${m}-28`,
             totalBookings: 1,
             bookings: [
               {
@@ -68,8 +72,8 @@ test.describe("CRM Dispatch & Calendar Management (BOK-006)", () => {
                 customerPhone: "0987654321",
                 customerEmail: "ha.nguyen@example.com",
                 status: "CONFIRMED",
-                rentalStartDate: "2026-10-15",
-                rentalEndDate: "2026-10-17",
+                rentalStartDate: `${y}-${m}-15`,
+                rentalEndDate: `${y}-${m}-17`,
                 totalRentalPrice: 600000,
                 totalDepositPrice: 1200000,
                 totalAmount: 1800000,
@@ -98,8 +102,8 @@ test.describe("CRM Dispatch & Calendar Management (BOK-006)", () => {
         body: JSON.stringify({
           success: true,
           data: {
-            startDate: "2026-10-01",
-            endDate: "2026-10-31",
+            startDate: `${y}-${m}-01`,
+            endDate: `${y}-${m}-28`,
             resources: [
               {
                 itemId: 901,
@@ -115,9 +119,9 @@ test.describe("CRM Dispatch & Calendar Management (BOK-006)", () => {
                     bookingCode: "BOK-E2E-001",
                     customerName: "Nguyễn Thu Hà",
                     customerPhone: "0987654321",
-                    startDate: "2026-10-15",
-                    endDate: "2026-10-17",
-                    bufferEndDate: "2026-10-18",
+                    startDate: `${y}-${m}-15`,
+                    endDate: `${y}-${m}-17`,
+                    bufferEndDate: `${y}-${m}-18`,
                     bufferDays: 1,
                     status: "CONFIRMED",
                     rentalPrice: 600000,

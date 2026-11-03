@@ -18,7 +18,8 @@
     "empty": "No data",
     "dateRange": "Date Range",
     "status": "Status",
-    "export": "Export Excel"
+    "export": "Export Excel",
+    "processing": "Processing..."
   },
   "orderStatus": {
     "PENDING": "Pending",
@@ -473,6 +474,96 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
+    }
+  },
+  "payments": {
+    "title": "Payment & Deposit",
+    "summary": "Financial Status",
+    "rentalFee": "Rental Fee",
+    "deposit": "Security Deposit",
+    "paid": "Paid",
+    "remaining": "Remaining",
+    "paidInFull": "Paid in full (100%)",
+    "unpaid": "Unpaid",
+    "partial": "Partially paid",
+    "totalPaid": "Total Collected",
+    "collectDeposit": "Collect Deposit",
+    "collectRental": "Collect Rental Fee",
+    "collectPayment": "Record Payment",
+    "history": "Transaction History",
+    "noHistory": "No payment transactions recorded yet",
+    "receiptCode": "Receipt Code",
+    "method": "Payment Method",
+    "amount": "Amount",
+    "creator": "Collected By",
+    "status": "Status",
+    "time": "Time",
+    "actions": "Actions",
+    "voidBtn": "Void Receipt",
+    "voidTitle": "Void Payment Receipt",
+    "voidConfirm": "Are you sure you want to void this payment receipt?",
+    "voidWarning": "Note: Voiding a receipt is irreversible and will be logged in the audit trail. If remaining deposit is insufficient, booking will revert to Confirmed.",
+    "voidReasonLabel": "Void Reason",
+    "voidReasonPlaceholder": "Enter detailed reason (minimum 5 characters)...",
+    "voidSuccess": "Payment receipt voided successfully",
+    "collectSuccess": "Payment recorded successfully",
+    "methods": {
+      "CASH": "Cash at counter",
+      "BANK_TRANSFER": "Bank Transfer (VietQR)",
+      "VNPAY": "VNPay Gateway",
+      "MOMO": "MoMo Wallet"
+    },
+    "types": {
+      "DEPOSIT": "Deposit",
+      "RENTAL_FEE": "Rental Fee",
+      "SURCHARGE": "Surcharge",
+      "REFUND": "Refund"
+    },
+    "statuses": {
+      "SUCCESS": "Valid",
+      "VOID": "Voided"
+    },
+    "amountLabel": "Payment Amount",
+    "amountPlaceholder": "Enter amount...",
+    "bankTxLabel": "Bank Transaction ID / Ref Code",
+    "bankTxPlaceholder": "e.g. FT2630018902 or last 6 digits",
+    "noteLabel": "Internal Note",
+    "notePlaceholder": "Enter internal note if needed...",
+    "errors": {
+      "amountPositive": "Payment amount must be greater than 0",
+      "amountExceeds": "Amount cannot exceed remaining balance (Max: {{max}})",
+      "reasonMin": "Void reason must be at least 5 characters"
+    }
+  },
+  "refund": {
+    "title": "Deposit Refund",
+    "actionBtn": "Refund Deposit",
+    "depositOriginal": "Initial Deposit",
+    "previouslyRefunded": "Previously Refunded",
+    "availableDeposit": "Available Deposit Balance",
+    "deductionAmount": "Deductions / Damage Surcharges",
+    "deductionReason": "Deduction Reason",
+    "deductionPlaceholder": "E.g. Cleaning coffee stains",
+    "netRefundAmount": "Net Refund Amount",
+    "refundMethod": "Refund Method",
+    "bankName": "Beneficiary Bank",
+    "bankNamePlaceholder": "E.g. Vietcombank, Techcombank...",
+    "accountNumber": "Account Number",
+    "accountNumberPlaceholder": "Enter customer account number...",
+    "accountHolder": "Account Holder Name",
+    "accountHolderPlaceholder": "E.g. NGUYEN MAI ANH",
+    "bankTxLabel": "Bank Transaction Reference (optional)",
+    "bankTxPlaceholder": "E.g. FT2630599881",
+    "note": "Internal Notes",
+    "notePlaceholder": "Enter internal notes...",
+    "confirmRefundBtn": "Confirm Refund & Complete Order",
+    "refundSuccess": "Successfully refunded {{amount}} to customer",
+    "customerInfo": "Beneficiary Customer",
+    "errors": {
+      "notReturned": "Only orders with returned items can be refunded",
+      "amountPositive": "Refund amount must be greater than 0",
+      "amountExceeds": "Refund amount cannot exceed available deposit ({{max}})",
+      "bankRequired": "Please enter complete bank account details"
     }
   }
 }

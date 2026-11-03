@@ -20,6 +20,18 @@ import { Modal } from "../../../../components/common/Modal";
 import { StatusBadge } from "../../../../components/common/StatusBadge";
 import { Button } from "../../../../components/ui/Button";
 import { BookingResponse, BookingStatus } from "../../../../types/booking";
+import { PaymentResponse, TransactionType, CollectPaymentInput, RefundPaymentInput } from "../../../../types/payment";
+import {
+  useBookingPaymentSummaryQuery,
+  useDepositBalanceQuery,
+  useCollectPaymentMutation,
+  useRefundDepositMutation,
+  useVoidPaymentMutation,
+} from "../../../../hooks/queries/usePayment";
+import { PaymentSummarySection } from "../PaymentSummarySection";
+import { CollectPaymentModal } from "../CollectPaymentModal";
+import { VoidPaymentModal } from "../VoidPaymentModal";
+import { RefundDepositModal } from "../RefundDepositModal";
 import styles from "./BookingDetailModal.module.scss";
 
 export interface BookingDetailModalProps {
@@ -40,6 +52,46 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   const { t } = useTranslation();
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedBarcode, setCopiedBarcode] = useState<string | null>(null);
+  const [collectModalOpen, setCollectModalOpen] = useState(false);
+  const [collectType, setCollectType] = useState<TransactionType>("DEPOSIT");
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [paymentToVoid, setPaymentToVoid] = useState<PaymentResponse | null>(null);
+  const [refundModalOpen, setRefundModalOpen] = useState(false);
+
+  const { data: paymentSummary } = useBookingPaymentSummaryQuery(booking?.id || 0);
+  const collectPaymentMutation = useCollectPaymentMutation();
+  const voidPaymentMutation = useVoidPaymentMutation(booking?.id || 0);
+  const { data: depositBalance } = useDepositBalanceQuery(booking?.id || 0, open && booking?.status === "RETURNED");
+  const refundDepositMutation = useRefundDepositMutation();
+
+  const handleOpenCollectModal = (type: TransactionType) => {
+    setCollectType(type);
+    setCollectModalOpen(true);
+  };
+
+  const handleOpenVoidModal = (payment: PaymentResponse) => {
+    setPaymentToVoid(payment);
+    setVoidModalOpen(true);
+  };
+
+  const handleConfirmCollect = async (data: CollectPaymentInput) => {
+    await collectPaymentMutation.mutateAsync(data);
+    setCollectModalOpen(false);
+  };
+
+  const handleOpenRefundModal = () => {
+    setRefundModalOpen(true);
+  };
+
+  const handleConfirmRefund = async (data: RefundPaymentInput) => {
+    await refundDepositMutation.mutateAsync(data);
+    setRefundModalOpen(false);
+  };
+
+  const handleConfirmVoid = async (paymentId: number, reason: string) => {
+    await voidPaymentMutation.mutateAsync({ paymentId, data: { reason } });
+    setVoidModalOpen(false);
+  };
 
   if (!booking) return null;
 
@@ -129,9 +181,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           <Button
             variant="primary"
             className={styles.completeBtn}
-            onClick={() => onRequestStatusChange("COMPLETED")}
+            onClick={handleOpenRefundModal}
           >
-            {t("orders.actionsBtn.complete")}
+            {t("refund.actionBtn")}
           </Button>
         );
       default:
@@ -140,7 +192,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       open={open}
       onClose={onClose}
       title={
@@ -357,6 +410,15 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           </div>
         </div>
 
+        {/* Payment Summary & Transaction History */}
+        <PaymentSummarySection
+          bookingId={booking.id}
+          bookingCode={booking.bookingCode}
+          bookingStatus={booking.status}
+          onOpenCollectModal={handleOpenCollectModal}
+          onOpenVoidModal={handleOpenVoidModal}
+        />
+
         {/* Audit Trail / History */}
         <div className={styles.cardSection}>
           <h4 className={styles.sectionTitle}>
@@ -399,5 +461,36 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         </div>
       </div>
     </Modal>
+      <CollectPaymentModal
+        open={collectModalOpen}
+        bookingId={booking.id}
+        bookingCode={booking.bookingCode}
+        initialType={collectType}
+        remainingDeposit={paymentSummary?.remainingDepositPrice ?? (booking.totalDepositPrice || 0)}
+        remainingRental={paymentSummary?.remainingRentalPrice ?? (booking.totalRentalPrice || 0)}
+        loading={collectPaymentMutation.isPending}
+        onClose={() => setCollectModalOpen(false)}
+        onConfirm={handleConfirmCollect}
+      />
+      <VoidPaymentModal
+        open={voidModalOpen}
+        payment={paymentToVoid}
+        loading={voidPaymentMutation.isPending}
+        onClose={() => {
+          setVoidModalOpen(false);
+          setPaymentToVoid(null);
+        }}
+        onConfirm={handleConfirmVoid}
+      />
+          <RefundDepositModal
+        open={refundModalOpen}
+        bookingId={booking.id}
+        bookingCode={booking.bookingCode}
+        depositBalance={depositBalance}
+        loading={refundDepositMutation.isPending}
+        onClose={() => setRefundModalOpen(false)}
+        onConfirm={handleConfirmRefund}
+      />
+    </>
   );
 };

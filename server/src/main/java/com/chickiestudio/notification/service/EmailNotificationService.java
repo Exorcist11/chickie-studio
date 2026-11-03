@@ -4,6 +4,7 @@ import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.notification.dto.NotificationLogResponse;
 import com.chickiestudio.notification.entity.NotificationTemplateType;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface EmailNotificationService {
@@ -23,6 +24,8 @@ public interface EmailNotificationService {
     void sendBookingStatusNotification(Booking booking, com.chickiestudio.booking.entity.BookingStatus newStatus);
 
     void sendFittingConfirmation(String recipientEmail, String customerName, String appointmentTime, String note);
+
+    void sendDepositRefunded(Booking booking, BigDecimal refundAmount, BigDecimal deductionAmount, String deductionReason, String paymentMethod, String bankTransactionId);
 
     NotificationLogResponse resendEmail(Long bookingId, NotificationTemplateType templateType);
 

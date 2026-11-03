@@ -18,7 +18,8 @@
     "empty": "Không có dữ liệu",
     "dateRange": "Khoảng ngày",
     "status": "Trạng thái",
-    "export": "Xuất Excel"
+    "export": "Xuất Excel",
+    "processing": "Đang xử lý..."
   },
   "orderStatus": {
     "PENDING": "Chờ xác nhận",
@@ -473,6 +474,96 @@
       "fri": "T6",
       "sat": "T7",
       "sun": "CN"
+    }
+  },
+  "payments": {
+    "title": "Thanh Toán & Cọc",
+    "summary": "Tình Trạng Tài Chính",
+    "rentalFee": "Tiền thuê",
+    "deposit": "Tiền cọc giữ đồ",
+    "paid": "Đã thanh toán",
+    "remaining": "Còn thiếu",
+    "paidInFull": "Đã thu đủ 100%",
+    "unpaid": "Chưa thanh toán",
+    "partial": "Thu 1 phần",
+    "totalPaid": "Tổng thực thu",
+    "collectDeposit": "Thu tiền cọc",
+    "collectRental": "Thu tiền thuê",
+    "collectPayment": "Ghi nhận thanh toán",
+    "history": "Lịch sử giao dịch",
+    "noHistory": "Chưa có giao dịch thanh toán nào",
+    "receiptCode": "Mã phiếu",
+    "method": "Hình thức",
+    "amount": "Số tiền",
+    "creator": "Người thu",
+    "status": "Trạng thái",
+    "time": "Thời gian",
+    "actions": "Thao tác",
+    "voidBtn": "Hủy phiếu",
+    "voidTitle": "Hủy Phiếu Thu",
+    "voidConfirm": "Bạn có chắc chắn muốn hủy phiếu thu này không?",
+    "voidWarning": "Lưu ý: Thao tác hủy phiếu thu không thể hoàn tác và sẽ được lưu vết kiểm toán. Nếu số cọc hợp lệ bị thiếu, đơn hàng sẽ lùi trạng thái về Đã xác nhận.",
+    "voidReasonLabel": "Lý do hủy phiếu thu",
+    "voidReasonPlaceholder": "Nhập lý do chi tiết (tối thiểu 5 ký tự)...",
+    "voidSuccess": "Hủy phiếu thu thành công",
+    "collectSuccess": "Ghi nhận thanh toán thành công",
+    "methods": {
+      "CASH": "Tiền mặt tại quầy",
+      "BANK_TRANSFER": "Chuyển khoản (VietQR)",
+      "VNPAY": "Cổng VNPay",
+      "MOMO": "Ví MoMo"
+    },
+    "types": {
+      "DEPOSIT": "Tiền cọc",
+      "RENTAL_FEE": "Tiền thuê",
+      "SURCHARGE": "Phụ phí",
+      "REFUND": "Hoàn cọc"
+    },
+    "statuses": {
+      "SUCCESS": "Hợp lệ",
+      "VOID": "Đã hủy"
+    },
+    "amountLabel": "Số tiền thu",
+    "amountPlaceholder": "Nhập số tiền...",
+    "bankTxLabel": "Mã giao dịch ngân hàng / Sao kê",
+    "bankTxPlaceholder": "VD: FT2630018902 hoặc 6 số cuối mã chuẩn chi",
+    "noteLabel": "Ghi chú nội bộ",
+    "notePlaceholder": "Nhập ghi chú thêm nếu có...",
+    "errors": {
+      "amountPositive": "Số tiền thanh toán phải lớn hơn 0",
+      "amountExceeds": "Số tiền không được vượt quá số tiền còn thiếu (Tối đa: {{max}})",
+      "reasonMin": "Lý do hủy phải có ít nhất 5 ký tự"
+    }
+  },
+  "refund": {
+    "title": "Hoàn Trả Tiền Cọc",
+    "actionBtn": "Hoàn trả tiền cọc",
+    "depositOriginal": "Tiền cọc ban đầu",
+    "previouslyRefunded": "Đã hoàn trước đó",
+    "availableDeposit": "Số dư cọc khả dụng",
+    "deductionAmount": "Khấu trừ phụ phí (nếu có)",
+    "deductionReason": "Lý do khấu trừ",
+    "deductionPlaceholder": "VD: Giặt tẩy vết bẩn cà phê",
+    "netRefundAmount": "Số tiền thực hoàn cho khách",
+    "refundMethod": "Hình thức hoàn tiền",
+    "bankName": "Ngân hàng thụ hưởng",
+    "bankNamePlaceholder": "VD: Vietcombank, Techcombank, MBBank...",
+    "accountNumber": "Số tài khoản nhận",
+    "accountNumberPlaceholder": "Nhập số tài khoản ngân hàng của khách...",
+    "accountHolder": "Tên chủ tài khoản",
+    "accountHolderPlaceholder": "VD: NGUYEN MAI ANH",
+    "bankTxLabel": "Mã giao dịch chuyển khoản (nếu có)",
+    "bankTxPlaceholder": "VD: FT2630599881",
+    "note": "Ghi chú nội bộ",
+    "notePlaceholder": "Nhập ghi chú thêm nếu có...",
+    "confirmRefundBtn": "Xác nhận hoàn cọc & Đóng đơn",
+    "refundSuccess": "Đã hoàn trả thành công {{amount}} cho khách hàng",
+    "customerInfo": "Khách hàng thụ hưởng",
+    "errors": {
+      "notReturned": "Chỉ có thể hoàn cọc cho đơn hàng đã tiếp nhận đồ trả về",
+      "amountPositive": "Số tiền hoàn phải lớn hơn 0",
+      "amountExceeds": "Số tiền hoàn không được vượt quá số cọc khả dụng ({{max}})",
+      "bankRequired": "Vui lòng nhập đầy đủ thông tin tài khoản ngân hàng nhận tiền"
     }
   }
 }

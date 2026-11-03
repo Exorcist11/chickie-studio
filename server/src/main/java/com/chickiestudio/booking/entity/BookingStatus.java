@@ -22,9 +22,9 @@ public enum BookingStatus {
      */
     public Set<BookingStatus> getValidNextStatuses() {
         return switch (this) {
-            case PENDING -> Set.of(CONFIRMED, CANCELLED);
+            case PENDING -> Set.of(CONFIRMED, DEPOSITED, CANCELLED);
             case CONFIRMED -> Set.of(DEPOSITED, CANCELLED);
-            case DEPOSITED -> Set.of(DELIVERED, CANCELLED);
+            case DEPOSITED -> Set.of(DELIVERED, CONFIRMED, CANCELLED);
             case DELIVERED -> Set.of(RETURNED, OVERDUE);
             case OVERDUE -> Set.of(RETURNED);
             case RETURNED -> Set.of(COMPLETED);

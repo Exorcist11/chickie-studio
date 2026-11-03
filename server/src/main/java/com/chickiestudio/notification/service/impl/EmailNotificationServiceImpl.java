@@ -235,6 +235,40 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
     }
 
     @Override
+    @Async("mailTaskExecutor")
+    public void sendDepositRefunded(
+            Booking booking,
+            BigDecimal refundAmount,
+            BigDecimal deductionAmount,
+            String deductionReason,
+            String paymentMethod,
+            String bankTransactionId
+    ) {
+        if (!hasValidEmail(booking)) {
+            return;
+        }
+        Context context = buildBookingContext(booking);
+        context.setVariable("refundAmount", refundAmount != null ? refundAmount : BigDecimal.ZERO);
+        context.setVariable("deductionAmount", deductionAmount != null ? deductionAmount : BigDecimal.ZERO);
+        context.setVariable("deductionReason", deductionReason != null ? deductionReason : "");
+        String methodLabel = "CASH".equalsIgnoreCase(paymentMethod) ? "Tiền mặt tại quầy" : "Chuyển khoản ngân hàng";
+        context.setVariable("refundMethod", methodLabel);
+        context.setVariable("bankAccountInfo", bankTransactionId != null ? bankTransactionId : "");
+        context.setVariable("refundCode", "REF-" + booking.getBookingCode());
+
+        String subject = String.format("[Chickie Studio] Biên lai hoàn tiền cọc đơn thuê #%s", booking.getBookingCode());
+        sendHtmlEmailInternal(
+                booking.getId(),
+                booking.getCustomerEmail().trim(),
+                booking.getCustomerName(),
+                NotificationTemplateType.DEPOSIT_REFUNDED,
+                subject,
+                "email/deposit-refunded",
+                context
+        );
+    }
+
+    @Override
     @Transactional
     public NotificationLogResponse resendEmail(Long bookingId, NotificationTemplateType templateType) {
         Booking booking = bookingRepository.findById(bookingId)
@@ -251,6 +285,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             case RETURN_REMINDER -> sendReturnReminder(booking);
             case RETURN_COMPLETED -> sendReturnCompleted(booking);
             case BOOKING_EXPIRED -> sendBookingExpired(booking);
+            case DEPOSIT_REFUNDED -> sendDepositRefunded(booking, booking.getTotalDepositPrice(), BigDecimal.ZERO, null, "CASH", null);
             default -> throw new BadRequestException("Loại template không hỗ trợ gửi lại theo đơn hàng: " + templateType);
         }
 
