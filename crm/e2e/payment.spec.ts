@@ -199,7 +199,7 @@ test.describe("CRM Payment & Deposit Collection (PAY-001)", () => {
     await bankTxInput.fill("FT2630018902");
 
     // Nhấn Xác nhận thu tiền
-    const confirmBtn = page.getByRole("button", { name: "Xác nhận" });
+    const confirmBtn = page.getByRole("button", { name: "Xác nhận", exact: true });
     await confirmBtn.click();
 
     // Kiểm tra trạng thái cọc sau khi thu thành công

@@ -82,7 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
       aria-modal="true"
       aria-labelledby={title ? ariaLabelledBy : undefined}
       aria-describedby={ariaDescribedBy}
-      className={cn("crm-modal", variant === "drawer" && "crm-modal--drawer")}
+      className={cn("crm-modal !m-0", variant === "drawer" && "crm-modal--drawer")}
       onClick={(e) => {
         if (closeOnOverlayClick && e.target === e.currentTarget) {
           onClose();

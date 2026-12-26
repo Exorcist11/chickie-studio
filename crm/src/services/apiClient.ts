@@ -5,8 +5,7 @@ class ApiClient {
     typeof window !== "undefined" && typeof localStorage !== "undefined"
       ? localStorage.getItem("chickie_crm_token")
       : null;
-  private isRefreshing = false;
-  private refreshSubscribers: Array<(token: string) => void> = [];
+  private refreshPromise: Promise<string> | null = null;
 
   public setToken(token: string | null): void {
     this.token = token;
@@ -26,16 +25,35 @@ class ApiClient {
     return this.token;
   }
 
-  private onTokenRefreshed(newToken: string): void {
-    this.refreshSubscribers.forEach((callback) => callback(newToken));
-    this.refreshSubscribers = [];
+  /** Nhiều request cùng gặp 401 chỉ làm mới token một lần và cùng chờ kết quả đó. */
+  private refreshToken(): Promise<string> {
+    if (!this.refreshPromise) {
+      this.refreshPromise = this.requestNewToken().finally(() => {
+        this.refreshPromise = null;
+      });
+    }
+    return this.refreshPromise;
   }
 
-  private addRefreshSubscriber(callback: (token: string) => void): void {
-    this.refreshSubscribers.push(callback);
+  private async requestNewToken(): Promise<string> {
+    const baseUrl = import.meta.env.VITE_API_URL || "";
+    try {
+      const response = await fetch(`${baseUrl}/api/public/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("SESSION_EXPIRED");
+      const refreshData: ApiEnvelope<TokenResponseData> = await response.json();
+      this.setToken(refreshData.data.accessToken);
+      return refreshData.data.accessToken;
+    } catch (error) {
+      this.setToken(null);
+      throw error;
+    }
   }
 
-  public async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiEnvelope<T>> {
+  private async send(endpoint: string, options: RequestInit): Promise<Response> {
     const baseUrl = import.meta.env.VITE_API_URL || "";
     const url = endpoint.startsWith("http") ? endpoint : `${baseUrl}${endpoint}`;
     const headers = new Headers(options.headers || {});
@@ -49,51 +67,12 @@ class ApiClient {
       headers.set("Authorization", `Bearer ${currentToken}`);
     }
 
-    const config: RequestInit = {
-      ...options,
-      headers,
-      credentials: "include",
-    };
-
+    const config: RequestInit = { ...options, headers, credentials: "include" };
     let response = await fetch(url, config);
 
     // Xử lý 401 Unauthorized -> Tự động silent refresh
     if (response.status === 401 && !endpoint.includes("/auth/login") && !endpoint.includes("/auth/refresh")) {
-      if (!this.isRefreshing) {
-        this.isRefreshing = true;
-
-        try {
-          const refreshRes = await fetch("/api/public/auth/refresh", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          });
-
-          if (!refreshRes.ok) {
-            this.setToken(null);
-            this.isRefreshing = false;
-            throw new Error("SESSION_EXPIRED");
-          }
-
-          const refreshData: ApiEnvelope<TokenResponseData> = await refreshRes.json();
-          const newToken = refreshData.data.accessToken;
-          this.setToken(newToken);
-          this.isRefreshing = false;
-          this.onTokenRefreshed(newToken);
-        } catch (error) {
-          this.isRefreshing = false;
-          this.setToken(null);
-          this.refreshSubscribers = [];
-          throw error;
-        }
-      }
-
-      // Đợi refresh hoàn tất và replay request
-      const retryToken = await new Promise<string>((resolve) => {
-        this.addRefreshSubscriber((token) => resolve(token));
-      });
-
-      headers.set("Authorization", `Bearer ${retryToken}`);
+      headers.set("Authorization", `Bearer ${await this.refreshToken()}`);
       response = await fetch(url, { ...config, headers });
     }
 
@@ -114,7 +93,18 @@ class ApiClient {
       throw error;
     }
 
+    return response;
+  }
+
+  public async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiEnvelope<T>> {
+    const response = await this.send(endpoint, options);
     return response.json();
+  }
+
+  /** Tải tệp nhị phân (Excel) kèm token đăng nhập. */
+  public async download(endpoint: string): Promise<Blob> {
+    const response = await this.send(endpoint, { method: "GET" });
+    return response.blob();
   }
 
   public get<T>(endpoint: string, options?: RequestInit): Promise<ApiEnvelope<T>> {

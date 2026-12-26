@@ -1,6 +1,8 @@
 import { apiClient } from "./apiClient";
 import { AuthUser, LoginCredentials, LoginResponseData, TokenResponseData } from "../types/auth";
 
+let pendingRefresh: Promise<TokenResponseData> | null = null;
+
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponseData> {
     const res = await apiClient.post<LoginResponseData>("/api/public/auth/login", credentials);
@@ -8,10 +10,18 @@ export const authService = {
     return res.data;
   },
 
-  async refreshToken(): Promise<TokenResponseData> {
-    const res = await apiClient.post<TokenResponseData>("/api/public/auth/refresh");
-    apiClient.setToken(res.data.accessToken);
-    return res.data;
+  /** Refresh token chỉ dùng được một lần, nên các lời gọi trùng lúc phải chờ chung một kết quả. */
+  refreshToken(): Promise<TokenResponseData> {
+    pendingRefresh ??= apiClient
+      .post<TokenResponseData>("/api/public/auth/refresh")
+      .then((res) => {
+        apiClient.setToken(res.data.accessToken);
+        return res.data;
+      })
+      .finally(() => {
+        pendingRefresh = null;
+      });
+    return pendingRefresh;
   },
 
   async logout(): Promise<void> {

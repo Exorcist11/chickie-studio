@@ -64,6 +64,22 @@ describe("authService", () => {
     expect(apiClient.getToken()).toBe("new-access-token");
   });
 
+  it("refreshToken_shouldShareOneRequestBetweenSimultaneousCalls", async () => {
+    const postSpy = vi.spyOn(apiClient, "post").mockResolvedValue({
+      code: 200,
+      message: "SUCCESS",
+      timestamp: "2026-12-26T10:00:00",
+      data: { accessToken: "shared-token", tokenType: "Bearer", expiresIn: 900 },
+    });
+    postSpy.mockClear();
+
+    await Promise.all([authService.refreshToken(), authService.refreshToken()]);
+    expect(postSpy).toHaveBeenCalledTimes(1);
+
+    await authService.refreshToken();
+    expect(postSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("logout_shouldCallApiAndClearToken", async () => {
     apiClient.setToken("some-active-token");
     const postSpy = vi.spyOn(apiClient, "post").mockResolvedValue({

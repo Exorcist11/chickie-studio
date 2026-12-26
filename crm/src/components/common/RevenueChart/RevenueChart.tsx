@@ -18,7 +18,7 @@ export interface RevenueChartProps {
 
 export const RevenueChart: React.FC<RevenueChartProps> = ({
   title = "Biểu đồ doanh thu",
-  subtitle = "Doanh thu 6 tháng gần nhất",
+  subtitle,
   data,
   className,
   height = 240,

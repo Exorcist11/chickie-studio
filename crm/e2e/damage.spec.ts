@@ -37,7 +37,7 @@ test.describe("CRM Damage Assessment & Surcharges (PAY-003)", () => {
       });
     });
 
-    let damageList: any[] = [];
+    const damageList: any[] = [];
     let totalDamages = 0;
 
     // 2. Mock Bookings List API

@@ -12,6 +12,7 @@ export const productKeys = {
   list: (params?: ProductQueryParams) => [...productKeys.lists(), params] as const,
   details: () => [...productKeys.all, "detail"] as const,
   detail: (id: number) => [...productKeys.details(), id] as const,
+  accessories: (id: number) => [...productKeys.detail(id), "accessories"] as const,
 };
 
 export const useProductsQuery = (params?: ProductQueryParams) => {

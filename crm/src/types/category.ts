@@ -1,4 +1,4 @@
-export type CategoryType = "COSTUME" | "CAMERA" | "PHOTOGRAPHY";
+export type CategoryType = "COSTUME" | "CAMERA" | "PHOTOGRAPHY" | "ACCESSORY";
 
 export interface Category extends Record<string, unknown> {
   id: number;

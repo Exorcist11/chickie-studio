@@ -11,6 +11,14 @@ import { CategoriesPage } from "./pages/categories/CategoriesPage";
 import { StaffsPage } from "./pages/staffs/StaffsPage";
 import { ProductsPage } from "./pages/products/ProductsPage";
 import { OrdersPage } from "./pages/orders/OrdersPage";
+import { ReportsPage } from "./pages/reports/ReportsPage";
+import { SettingsPage } from "./pages/settings/SettingsPage";
+import { CustomersPage } from "./pages/customers/CustomersPage";
+import { LaundryPage } from "./pages/laundry/LaundryPage";
+import { FittingsPage } from "./pages/fittings/FittingsPage";
+import { CombosPage } from "./pages/combos/CombosPage";
+import { CouponsPage } from "./pages/coupons/CouponsPage";
+import { ContentPage } from "./pages/content/ContentPage";
 import { CalendarPage } from "./pages/dispatch/CalendarPage";
 import { MainDashboardLayout } from "./layouts/MainDashboardLayout";
 import { DevComponentsPage } from "./pages/DevComponentsPage";
@@ -39,14 +47,19 @@ export const App: React.FC = () => {
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/dispatch" element={<Navigate to="/calendar" replace />} />
               <Route path="/products" element={<ProductsPage />} />
-              <Route path="/customers" element={<DashboardHome />} />
+              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/laundry" element={<LaundryPage />} />
+              <Route path="/fittings" element={<FittingsPage />} />
+              <Route path="/combos" element={<CombosPage />} />
+              <Route path="/content" element={<ContentPage />} />
 
               {/* Tuyến đường chỉ dành riêng cho Admin (AUTH-002, CAT-001, AUTH-004) */}
               <Route element={<RoleGuard allowedRoles={["ROLE_ADMIN"]} />}>
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/staffs" element={<StaffsPage />} />
-                <Route path="/reports" element={<DashboardHome />} />
-                <Route path="/settings" element={<DashboardHome />} />
+                <Route path="/coupons" element={<CouponsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>
           </Route>

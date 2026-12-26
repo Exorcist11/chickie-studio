@@ -19,7 +19,10 @@
     "dateRange": "Khoảng ngày",
     "status": "Trạng thái",
     "export": "Xuất Excel",
-    "processing": "Đang xử lý..."
+    "processing": "Đang xử lý...",
+    "active": "Đang hiển thị",
+    "hidden": "Đang ẩn",
+    "showOnWebsite": "Hiển thị trên website"
   },
   "orderStatus": {
     "PENDING": "Chờ xác nhận",
@@ -42,7 +45,9 @@
     "uploadText": "Kéo thả hoặc nhấp để tải ảnh lên",
     "uploadHint": "Hỗ trợ JPG, PNG, WEBP (tối đa 5MB/ảnh)",
     "fileSizeError": "Kích thước ảnh vượt quá 5MB!",
-    "fileTypeError": "Định dạng file không hợp lệ!"
+    "fileTypeError": "Định dạng file không hợp lệ!",
+    "chooseImage": "Chọn ảnh",
+    "removeImage": "Xóa ảnh {{index}}"
   },
   "kpi": {
     "revenue": "Doanh thu",
@@ -65,7 +70,12 @@
     "settings": "Cài đặt",
     "categories": "Danh mục",
     "staffs": "Nhân viên",
-    "calendar": "Lịch điều phối"
+    "calendar": "Lịch điều phối",
+    "fittings": "Lịch thử đồ",
+    "laundry": "Giặt ủi & sửa chữa",
+    "combos": "Combo",
+    "coupons": "Mã giảm giá",
+    "content": "Nội dung website"
   },
   "category": {
     "title": "Quản Lý Danh Mục",
@@ -92,7 +102,8 @@
       "all": "Tất cả mảng",
       "costume": "Thuê trang phục",
       "camera": "Thuê máy ảnh",
-      "photography": "Dịch vụ chụp ảnh"
+      "photography": "Dịch vụ chụp ảnh",
+      "accessory": "Phụ kiện"
     },
     "actions": "Thao tác",
     "delete": "Xóa",
@@ -119,7 +130,8 @@
     "orderPriority": "Thứ tự hiển thị",
     "orderHelper": "Số nhỏ hơn sẽ được ưu tiên hiển thị trước",
     "syncSlug": "Đồng bộ từ tên",
-    "unlockSlug": "Tùy chỉnh slug"
+    "unlockSlug": "Tùy chỉnh slug",
+    "accessoryHint": "Dành cho giày, túi, trang sức và phụ kiện thuê kèm"
   },
   "auth": {
     "loginTitle": "Đăng Nhập Quản Trị Chickie Studio",
@@ -219,6 +231,11 @@
       "pricing": "Giá & Trạng thái",
       "variants": "Biến thể Size/Màu",
       "images": "Thư viện ảnh"
+    },
+    "accessories": {
+      "title": "Phụ kiện gợi ý",
+      "hint": "Các phụ kiện này được gợi ý thuê kèm khi khách xem sản phẩm.",
+      "success": "Đã lưu phụ kiện gợi ý"
     }
   },
   "productItem": {
@@ -350,6 +367,108 @@
       "badgeRemaining": "Hết hạn sau {{minutes}}p",
       "badgeUrgent": "Sắp hết hạn {{minutes}}p",
       "badgeExpired": "Đã quá hạn cọc"
+    },
+    "blacklistWarning": "Khách nằm trong danh sách đen:",
+    "discount": {
+      "coupon": "Mã {{code}}",
+      "student": "Ưu đãi HSSV",
+      "amount": "Đã giảm {{amount}}",
+      "viewStudentCard": "Xem thẻ sinh viên",
+      "revoke": "Hủy ưu đãi HSSV",
+      "revokeContent": "Cộng lại {{amount}} vào tiền thuê vì thẻ sinh viên không hợp lệ?",
+      "revokeSuccess": "Đã hủy ưu đãi HSSV"
+    },
+    "group": {
+      "badge": "Đơn nhóm: {{name}}",
+      "packingList": "Tải danh sách đóng gói"
+    },
+    "vietQr": {
+      "action": "Mã chuyển khoản",
+      "title": "Mã VietQR",
+      "imageAlt": "Mã VietQR cho đơn {{code}}",
+      "types": {
+        "DEPOSIT": "Tiền cọc",
+        "RENTAL_FEE": "Tiền thuê"
+      },
+      "bank": "Ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountName": "Chủ tài khoản",
+      "memo": "Nội dung chuyển khoản",
+      "note": "Sau khi thấy tiền vào tài khoản, hãy ghi nhận thanh toán trong đơn."
+    },
+    "handover": {
+      "title": "Biên bản bàn giao",
+      "empty": "Chưa có biên bản nào",
+      "types": {
+        "DELIVERY": "Giao đồ",
+        "RETURN": "Nhận trả"
+      },
+      "create": {
+        "DELIVERY": "Lập biên bản giao đồ",
+        "RETURN": "Lập biên bản nhận trả"
+      },
+      "confirmed": "Khách đã xác nhận",
+      "unconfirmed": "Chờ khách xác nhận",
+      "evidenceImages": "Ảnh hiện trạng",
+      "staffNote": "Ghi chú tình trạng",
+      "signature": "Chữ ký khách hàng",
+      "signatureRequired": "Chữ ký khách hàng (bắt buộc)",
+      "signatureMissing": "Vui lòng để khách ký xác nhận",
+      "success": "Đã lập biên bản"
+    },
+    "email": {
+      "title": "Email đã gửi",
+      "template": "Loại email",
+      "resend": "Gửi lại",
+      "resendSuccess": "Đã gửi email cho khách",
+      "resendFailed": "Không gửi được email",
+      "noEmail": "Khách chưa để lại email.",
+      "status": {
+        "SENT": "Đã gửi",
+        "FAILED": "Lỗi"
+      },
+      "templates": {
+        "BOOKING_CONFIRMATION": "Xác nhận đặt thuê",
+        "DEPOSIT_RECEIVED": "Đã nhận cọc",
+        "PICKUP_REMINDER": "Nhắc nhận đồ",
+        "RETURN_REMINDER": "Nhắc trả đồ",
+        "RETURN_COMPLETED": "Đã nhận trả đồ",
+        "BOOKING_EXPIRED": "Hết hạn giữ chỗ",
+        "FITTING_CONFIRMATION": "Xác nhận lịch thử đồ",
+        "DEPOSIT_REFUNDED": "Đã hoàn cọc",
+        "DAMAGE_ASSESSMENT": "Biên bản hư hỏng",
+        "HANDOVER_DOCUMENT": "Biên bản bàn giao"
+      }
+    },
+    "changeVariant": {
+      "action": "Đổi size",
+      "title": "Đổi size hoặc màu",
+      "newVariant": "Size mới",
+      "choose": "Chọn size",
+      "reason": "Lý do đổi",
+      "success": "Đã đổi size"
+    },
+    "bulk": {
+      "title": "Tạo đơn nhóm",
+      "subtitle": "Dùng cho lớp hoặc nhóm từ 10 bộ trở lên",
+      "groupName": "Tên lớp / nhóm",
+      "representative": "Người đại diện",
+      "startDate": "Ngày nhận",
+      "endDate": "Ngày trả",
+      "downloadTemplate": "Tải file mẫu",
+      "uploadFile": "Tải lên danh sách Excel",
+      "submit": "Tạo đơn",
+      "success": "Đã tạo đơn nhóm",
+      "availableCount": "{{available}}/{{total}} thành viên có đồ phù hợp",
+      "member": "Thành viên",
+      "size": "Size",
+      "sizeOf": "Size của {{name}}",
+      "sizeOption": "{{size}} · {{color}} (còn {{count}})",
+      "available": "Còn đồ",
+      "gross": "Tiền thuê: {{amount}}",
+      "discount": "Chiết khấu {{percent}}%: -{{amount}}",
+      "total": "Tiền thuê sau giảm: {{amount}}",
+      "deposit": "Tiền cọc: {{amount}}"
     }
   },
   "staff": {
@@ -623,6 +742,375 @@
       "feePositive": "Số tiền phụ phí phải lớn hơn 0",
       "evidenceRequired": "Bồi thường hư hỏng vật lý từ 100.000 đ trở lên bắt buộc phải đính kèm ảnh bằng chứng",
       "voidReasonMin": "Lý do hủy phải có tối thiểu 5 ký tự"
+    }
+  },
+  "productPicker": {
+    "search": "Tìm sản phẩm theo tên",
+    "remove": "Bỏ chọn {{name}}"
+  },
+  "signature": {
+    "clear": "Ký lại"
+  },
+  "hotspot": {
+    "hint": "Bấm lên ảnh để đặt điểm ghim, sau đó chọn sản phẩm (tối đa {{max}} điểm)",
+    "image": "Ảnh đặt điểm ghim sản phẩm",
+    "pickProduct": "Sản phẩm tại điểm vừa chọn",
+    "remove": "Xóa điểm ghim {{index}}"
+  },
+  "validation": {
+    "required": "Vui lòng nhập thông tin này",
+    "tooLong": "Nội dung quá dài",
+    "positive": "Giá trị phải lớn hơn 0",
+    "nonNegative": "Giá trị không được âm",
+    "phone": "Số điện thoại không đúng định dạng",
+    "email": "Email không đúng định dạng",
+    "integer": "Vui lòng nhập số nguyên",
+    "outOfRange": "Giá trị nằm ngoài khoảng cho phép",
+    "url": "Đường dẫn không hợp lệ",
+    "bankBin": "Mã BIN gồm 6 chữ số",
+    "bankAccount": "Số tài khoản gồm 4 đến 19 ký tự chữ hoặc số",
+    "couponCode": "Mã gồm 3 đến 50 ký tự: chữ không dấu, số, gạch ngang hoặc gạch dưới",
+    "percent": "Phần trăm giảm tối đa là 100",
+    "endAfterStart": "Thời điểm kết thúc phải sau thời điểm bắt đầu",
+    "comboProducts": "Combo cần ít nhất 2 sản phẩm",
+    "image": "Vui lòng tải lên ít nhất 1 ảnh",
+    "minLength": "Vui lòng nhập ít nhất {{count}} ký tự"
+  },
+  "dashboard": {
+    "greeting": "Xin chào, {{name}}",
+    "subtitle": "Những việc cần xử lý hôm nay",
+    "queueTitle": "Việc cần làm",
+    "queueEmpty": "Không có đơn nào cần xử lý",
+    "queue": {
+      "DELIVER_TODAY": "Giao hôm nay",
+      "RETURN_TODAY": "Nhận trả hôm nay",
+      "OVERDUE": "Quá hạn",
+      "EXPIRING_HOLD": "Sắp hết hạn giữ chỗ"
+    },
+    "activeRentals": "Đơn đang thuê",
+    "items": "Món đồ",
+    "deadline": "Thời hạn",
+    "payment": "Tiền thuê",
+    "rentalPaid": "Đã thu đủ",
+    "rentalUnpaid": "Chưa thu đủ",
+    "openOrder": "Mở đơn",
+    "cashToday": "Tiền thu hôm nay",
+    "netRevenueToday": "Doanh thu hôm nay",
+    "weekRevenue": "Doanh thu 7 ngày gần nhất"
+  },
+  "reports": {
+    "title": "Báo cáo",
+    "subtitle": "Doanh thu, sản phẩm và hiệu suất kho",
+    "tabs": {
+      "revenue": "Doanh thu",
+      "products": "Sản phẩm thuê nhiều",
+      "warehouse": "Hiệu suất kho",
+      "deadStock": "Hàng ít thuê"
+    },
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "presets": {
+      "today": "Hôm nay",
+      "thisMonth": "Tháng này",
+      "lastMonth": "Tháng trước",
+      "thisYear": "Năm nay"
+    },
+    "totalNetRevenue": "Doanh thu",
+    "totalRentalIncome": "Tiền thuê",
+    "totalSurchargeIncome": "Phụ phí",
+    "holdingDepositBalance": "Tiền cọc đang giữ",
+    "cashTotal": "Tiền mặt",
+    "bankTransferTotal": "Chuyển khoản",
+    "onlineTotal": "Cổng thanh toán",
+    "completedOrders": "Đơn hoàn thành",
+    "depositNote": "Tiền cọc là khoản giữ hộ khách nên không tính vào doanh thu.",
+    "chartTitle": "Doanh thu theo thời gian",
+    "period": "Thời gian",
+    "depositCollected": "Cọc đã thu",
+    "depositRefunded": "Cọc đã hoàn",
+    "product": "Sản phẩm",
+    "category": "Danh mục",
+    "rentalCount": "Lượt thuê",
+    "productRevenue": "Doanh thu thuê",
+    "utilization": "Tỷ lệ sử dụng",
+    "itemCount": "Số món",
+    "rentedDays": "Ngày được thuê",
+    "availableDays": "Ngày sẵn có",
+    "lastRented": "Lần thuê gần nhất",
+    "neverRented": "Chưa từng thuê",
+    "idleDays": "Số ngày chưa thuê",
+    "idleDaysFilter": "Không có lượt thuê trong (ngày)"
+  },
+  "customers": {
+    "title": "Khách hàng",
+    "subtitle": "Hồ sơ, lịch sử thuê và ghi chú nội bộ",
+    "customer": "Khách hàng",
+    "blacklisted": "Danh sách đen",
+    "email": "Email",
+    "fullName": "Họ và tên",
+    "phone": "Số điện thoại",
+    "address": "Địa chỉ",
+    "generalNote": "Ghi chú chung",
+    "totalOrders": "Số đơn",
+    "totalSpent": "Tổng chi tiêu",
+    "since": "Khách từ",
+    "searchPlaceholder": "Tìm theo tên, số điện thoại, email",
+    "updateSuccess": "Đã cập nhật khách hàng",
+    "notes": "Ghi chú nội bộ",
+    "newNote": "Viết ghi chú mới",
+    "addNote": "Thêm",
+    "orders": "Lịch sử thuê",
+    "stats": "{{orders}} đơn, tổng chi tiêu {{spent}}",
+    "block": "Đưa vào danh sách đen",
+    "unblock": "Gỡ khỏi danh sách đen",
+    "blockSuccess": "Đã đưa khách vào danh sách đen",
+    "unblockSuccess": "Đã gỡ khách khỏi danh sách đen",
+    "blockDescription": "Nhân viên sẽ thấy cảnh báo khi xử lý đơn của khách này.",
+    "unblockDescription": "Cảnh báo trên đơn của khách sẽ được gỡ bỏ.",
+    "reason": "Lý do"
+  },
+  "laundry": {
+    "title": "Giặt ủi & sửa chữa",
+    "subtitle": "Theo dõi món đồ đang giặt, đang sửa và lịch thuê kế tiếp",
+    "item": "Món đồ",
+    "task": "Công việc",
+    "types": {
+      "LAUNDRY_IN_HOUSE": "Giặt tại cửa hàng",
+      "LAUNDRY_OUTSOURCE": "Giặt ngoài",
+      "REPAIR_IN_HOUSE": "Sửa tại cửa hàng",
+      "REPAIR_OUTSOURCE": "Sửa ngoài"
+    },
+    "expectedReadyDate": "Ngày dự kiến xong",
+    "cost": "Chi phí",
+    "nextBooking": "Lịch thuê kế tiếp",
+    "urgent": "Cần gấp",
+    "empty": "Không có món đồ nào đang xử lý",
+    "sendVendor": "Gửi đơn vị ngoài",
+    "updateTask": "Cập nhật công việc",
+    "vendorName": "Tên đơn vị nhận",
+    "issueDescription": "Mô tả tình trạng",
+    "actionSuccess": "Đã cập nhật",
+    "summary": {
+      "inLaundry": "Đang giặt",
+      "inMaintenance": "Đang sửa",
+      "urgent": "Cần gấp",
+      "completedThisWeek": "Xong trong tuần"
+    },
+    "tabs": {
+      "all": "Tất cả",
+      "laundry": "Giặt ủi",
+      "repair": "Sửa chữa",
+      "urgent": "Cần gấp"
+    },
+    "complete": {
+      "action": "Đã xong",
+      "title": "Xác nhận món đồ sẵn sàng cho thuê",
+      "label": "Ghi chú kiểm tra chất lượng (không bắt buộc)"
+    },
+    "transferRepair": {
+      "action": "Chuyển sửa chữa",
+      "title": "Chuyển món đồ sang sửa chữa",
+      "label": "Tình trạng cần sửa"
+    },
+    "retire": {
+      "action": "Thanh lý",
+      "title": "Thanh lý món đồ",
+      "label": "Lý do không thể sửa"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Thông tin cửa hàng và quy định cho thuê",
+    "updateSuccess": "Đã lưu cài đặt",
+    "sections": {
+      "shop": "Thông tin cửa hàng",
+      "rental": "Quy định cho thuê",
+      "bank": "Tài khoản nhận chuyển khoản",
+      "mail": "Email gửi khách",
+      "announcement": "Thông báo trên website"
+    },
+    "hints": {
+      "shop": "Hiển thị trên website và trong email.",
+      "rental": "Áp dụng cho các đơn tạo sau khi lưu.",
+      "bank": "Dùng để tạo mã VietQR. Để trống cả nhóm nếu không nhận chuyển khoản.",
+      "mail": "Tên và địa chỉ người gửi mà khách nhìn thấy.",
+      "announcement": "Để trống nội dung để ẩn thanh thông báo."
+    },
+    "fields": {
+      "shopName": "Tên cửa hàng",
+      "hotline": "Hotline",
+      "complaintHotline": "Hotline khiếu nại",
+      "zaloPhone": "Số Zalo",
+      "facebookUrl": "Đường dẫn Facebook",
+      "address": "Địa chỉ",
+      "openHours": "Giờ mở cửa",
+      "clothingBufferDays": "Số ngày giặt ủi giữa hai lượt thuê trang phục",
+      "cameraBufferDays": "Số ngày kiểm tra giữa hai lượt thuê máy ảnh",
+      "maxRentalDays": "Số ngày thuê tối đa",
+      "defaultDepositRatePercent": "Tỷ lệ cọc mặc định (%)",
+      "holdDurationMinutes": "Thời gian giữ chỗ (phút)",
+      "bankBin": "Mã BIN ngân hàng (6 số)",
+      "bankCode": "Mã ngân hàng (VD: VCB)",
+      "bankName": "Tên ngân hàng",
+      "bankAccountNumber": "Số tài khoản",
+      "bankAccountName": "Tên chủ tài khoản",
+      "mailSenderName": "Tên người gửi",
+      "mailSenderEmail": "Email người gửi",
+      "announcementText": "Nội dung thông báo",
+      "announcementLink": "Đường dẫn khi bấm vào"
+    }
+  },
+  "coupons": {
+    "title": "Mã giảm giá",
+    "subtitle": "Tạo mã và theo dõi lượt dùng",
+    "create": "Tạo mã giảm giá",
+    "createSuccess": "Đã tạo mã giảm giá",
+    "code": "Mã",
+    "discount": "Mức giảm",
+    "discountType": "Loại giảm",
+    "percentage": "Theo phần trăm",
+    "fixedAmount": "Số tiền cố định",
+    "discountPercent": "Phần trăm giảm (%)",
+    "discountAmount": "Số tiền giảm",
+    "maxDiscountAmount": "Giảm tối đa",
+    "zeroMeansNone": "Để 0 nếu không giới hạn",
+    "upTo": "Tối đa {{amount}}",
+    "minOrderAmount": "Tiền thuê tối thiểu",
+    "usage": "Đã dùng",
+    "usageLimit": "Số lượt tối đa",
+    "period": "Thời gian áp dụng",
+    "startDate": "Bắt đầu",
+    "endDate": "Kết thúc",
+    "toggle": "Bật hoặc tắt mã {{code}}"
+  },
+  "combos": {
+    "title": "Combo thuê trọn gói",
+    "subtitle": "Ghép nhiều sản phẩm với giá ưu đãi",
+    "create": "Tạo combo",
+    "edit": "Sửa combo",
+    "name": "Tên combo",
+    "products": "Sản phẩm trong combo",
+    "rentalPrice": "Giá thuê combo / ngày",
+    "depositPrice": "Tiền cọc",
+    "description": "Mô tả",
+    "image": "Ảnh đại diện",
+    "savings": "Tiết kiệm {{amount}}",
+    "saveSuccess": "Đã lưu combo",
+    "deleteSuccess": "Đã xóa combo",
+    "deleteTitle": "Xóa combo",
+    "deleteContent": "Xóa combo \"{{name}}\" khỏi website? Đơn đã đặt không bị ảnh hưởng."
+  },
+  "fittings": {
+    "title": "Lịch thử đồ",
+    "subtitle": "Khách hẹn thử đồ tại cửa hàng theo ngày",
+    "date": "Ngày",
+    "previousDay": "Ngày trước",
+    "nextDay": "Ngày sau",
+    "time": "Khung giờ",
+    "room": "Phòng {{number}}",
+    "wishlist": "Đồ muốn thử",
+    "empty": "Không có lịch hẹn trong ngày này",
+    "updateSuccess": "Đã cập nhật lịch hẹn",
+    "status": {
+      "CONFIRMED": "Đã đặt",
+      "ARRIVED": "Khách đã đến",
+      "COMPLETED": "Hoàn tất",
+      "CANCELLED": "Đã hủy"
+    },
+    "actions": {
+      "ARRIVED": "Khách đã đến",
+      "COMPLETED": "Hoàn tất",
+      "CANCELLED": "Hủy lịch"
+    },
+    "cancelTitle": "Hủy lịch thử đồ",
+    "cancelContent": "Hủy lịch {{time}} của {{name}}?"
+  },
+  "content": {
+    "title": "Nội dung website",
+    "subtitle": "Bài viết, lookbook, đánh giá và banner",
+    "tabs": {
+      "posts": "Bài viết",
+      "lookbooks": "Lookbook",
+      "reviews": "Đánh giá",
+      "banners": "Banner"
+    },
+    "createdAt": "Ngày tạo",
+    "sortOrder": "Thứ tự hiển thị",
+    "saveSuccess": "Đã lưu",
+    "deleteSuccess": "Đã xóa",
+    "deleteTitle": "Xác nhận xóa",
+    "deleteContent": "Xóa \"{{name}}\"?",
+    "post": {
+      "title": "Tiêu đề",
+      "create": "Viết bài mới",
+      "edit": "Sửa bài viết",
+      "views": "Lượt xem",
+      "author": "Tác giả",
+      "thumbnail": "Ảnh đại diện",
+      "summary": "Tóm tắt",
+      "summaryHint": "Hiển thị ở danh sách bài và kết quả tìm kiếm Google",
+      "content": "Nội dung",
+      "contentHint": "Hỗ trợ Markdown: ## tiêu đề, **đậm**, - danh sách, [chữ](đường dẫn)",
+      "products": "Sản phẩm liên quan",
+      "status": {
+        "DRAFT": "Bản nháp",
+        "PUBLISHED": "Đã đăng",
+        "ARCHIVED": "Lưu trữ"
+      }
+    },
+    "lookbook": {
+      "title": "Tên bộ sưu tập",
+      "create": "Tạo bộ sưu tập",
+      "edit": "Sửa bộ sưu tập",
+      "season": "Mùa / dịp",
+      "noSeason": "Không chọn",
+      "seasons": {
+        "SPRING": "Xuân",
+        "SUMMER": "Hè",
+        "AUTUMN": "Thu",
+        "WINTER": "Đông",
+        "GRADUATION": "Tốt nghiệp"
+      },
+      "images": "Số ảnh",
+      "manageImages": "Quản lý ảnh",
+      "cover": "Ảnh bìa",
+      "description": "Mô tả",
+      "addImage": "Thêm ảnh",
+      "editImage": "Sửa ảnh",
+      "image": "Ảnh",
+      "caption": "Chú thích",
+      "hotspotCount": "{{count}} điểm ghim"
+    },
+    "review": {
+      "status": {
+        "PENDING_APPROVAL": "Chờ duyệt",
+        "APPROVED": "Đã duyệt",
+        "REJECTED": "Từ chối"
+      },
+      "pinned": "Đã ghim",
+      "pin": "Ghim lên đầu",
+      "unpin": "Bỏ ghim",
+      "approve": "Duyệt",
+      "reject": "Từ chối đánh giá",
+      "rejectReason": "Lý do từ chối",
+      "reply": "Trả lời",
+      "replyContent": "Nội dung trả lời",
+      "shopReply": "Cửa hàng trả lời: {{reply}}",
+      "image": "Ảnh khách gửi"
+    },
+    "banner": {
+      "title": "Tiêu đề",
+      "hint": "Chỉ banner đang bật và còn trong thời gian chạy mới hiện ở trang chủ.",
+      "create": "Thêm banner",
+      "edit": "Sửa banner",
+      "schedule": "Thời gian chạy",
+      "subtitle": "Mô tả ngắn",
+      "desktopImage": "Ảnh cho máy tính",
+      "mobileImage": "Ảnh cho điện thoại",
+      "ctaText": "Chữ trên nút",
+      "ctaLink": "Đường dẫn của nút",
+      "startDate": "Bắt đầu",
+      "endDate": "Kết thúc"
     }
   }
 }

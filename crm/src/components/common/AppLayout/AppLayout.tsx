@@ -13,6 +13,11 @@ import {
   LogOut,
   User,
   UserCog,
+  CalendarHeart,
+  Gift,
+  Newspaper,
+  TicketPercent,
+  WashingMachine,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card } from "../../ui";
@@ -21,6 +26,8 @@ import "./AppLayout.scss";
 
 export interface AppLayoutProps {
   children: React.ReactNode;
+  /** Ẩn các mục chỉ dành cho quản trị viên khi là false. */
+  isAdmin?: boolean;
   selectedKey?: string;
   onMenuClick?: (key: string) => void;
   userName?: string;
@@ -30,6 +37,7 @@ export interface AppLayoutProps {
 
 export const AppLayout: React.FC<AppLayoutProps> = ({
   children,
+  isAdmin = true,
   selectedKey = "dashboard",
   onMenuClick,
   userName,
@@ -47,13 +55,18 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     { key: "dashboard", icon: LayoutDashboard, label: t("menu.dashboard") },
     { key: "orders", icon: ShoppingBag, label: t("menu.orders") },
     { key: "calendar", icon: Calendar, label: t("menu.calendar") },
-    { key: "categories", icon: Layers, label: t("menu.categories") },
+    { key: "fittings", icon: CalendarHeart, label: t("menu.fittings") },
+    { key: "laundry", icon: WashingMachine, label: t("menu.laundry") },
+    { key: "categories", icon: Layers, label: t("menu.categories"), adminOnly: true },
     { key: "products", icon: Shirt, label: t("menu.products") },
-    { key: "staffs", icon: UserCog, label: t("menu.staffs") },
+    { key: "combos", icon: Gift, label: t("menu.combos") },
+    { key: "coupons", icon: TicketPercent, label: t("menu.coupons"), adminOnly: true },
     { key: "customers", icon: Users, label: t("menu.customers") },
-    { key: "reports", icon: BarChart3, label: t("menu.reports") },
-    { key: "settings", icon: Settings, label: t("menu.settings") },
-  ];
+    { key: "content", icon: Newspaper, label: t("menu.content") },
+    { key: "staffs", icon: UserCog, label: t("menu.staffs"), adminOnly: true },
+    { key: "reports", icon: BarChart3, label: t("menu.reports"), adminOnly: true },
+    { key: "settings", icon: Settings, label: t("menu.settings"), adminOnly: true },
+  ].filter((item) => isAdmin || !item.adminOnly);
 
   return (
     <div className="crm-app-layout">

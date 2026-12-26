@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Gem,
   Image as ImageIcon,
   ChevronLeft,
   ChevronRight,
@@ -26,10 +27,11 @@ import { Badge } from "../../../../components/ui/Badge";
 import { ProductDetailResponse } from "../../../../types/product";
 import { Category, CategoryType } from "../../../../types/category";
 import { PILLAR_PRODUCT_CONFIG } from "../../constants";
+import { AccessoriesTab } from "../AccessoriesTab";
 import { ProductItemsTab } from "../ProductItemsTab/ProductItemsTab";
 import styles from "./ProductViewModal.module.scss";
 
-type DetailTab = "overview" | "variants" | "items" | "gallery";
+type DetailTab = "overview" | "variants" | "items" | "gallery" | "accessories";
 
 interface ProductViewModalProps {
   isOpen: boolean;
@@ -334,6 +336,20 @@ export const ProductViewModal: React.FC<ProductViewModalProps> = ({
             <span>{t("product.galleryTab")}</span>
             <span className={styles.productViewModal__tabCount}>{images.length}</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "accessories"}
+            className={cn(
+              styles.productViewModal__tabBtn,
+              activeTab === "accessories" && styles["productViewModal__tabBtn--active"]
+            )}
+            onClick={() => setActiveTab("accessories")}
+          >
+            <Gem size={16} />
+            <span>{t("product.accessories.title")}</span>
+          </button>
         </div>
 
         {/* TAB 1: OVERVIEW & PRICING */}
@@ -635,6 +651,7 @@ export const ProductViewModal: React.FC<ProductViewModalProps> = ({
         {activeTab === "items" && (
           <ProductItemsTab product={product} />
         )}
+        {activeTab === "accessories" && <AccessoriesTab productId={product.id} />}
       </div>
     </Modal>
   );
