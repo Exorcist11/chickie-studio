@@ -7,10 +7,10 @@
 | **Module** | CUS (Customer) |
 | **Phạm vi** | CRM, SERVER |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CUS-001`, `BOK-001`, `PAY-003` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -248,9 +249,14 @@ CREATE TABLE `customer_notes` (
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `CUS-002` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Tái sử dụng UI components: `DataTable`, `Modal`, `StatusBadge`, `ConfirmModal`.
-- [ ] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và phê duyệt tài liệu đặc tả `CUS-002` (đã xong).
+- [x] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
+- [x] Tái sử dụng UI components: `DataTable`, `Modal`, `StatusBadge`, `ConfirmModal`.
+- [x] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
+- [x] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
+- [x] Ghi nhận thay đổi vào `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Ghi chú nội bộ, chặn và bỏ chặn khách; cảnh báo khi khách trong danh sách đen đặt đơn. Migration V18.

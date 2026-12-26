@@ -4,7 +4,10 @@ import com.chickiestudio.common.dto.ApiResponse;
 import com.chickiestudio.product.dto.ProductDetailResponse;
 import com.chickiestudio.product.dto.ProductListResponse;
 import com.chickiestudio.product.entity.ProductStatus;
+import com.chickiestudio.product.dto.AccessoryResponse;
+import com.chickiestudio.product.service.ProductAccessoryService;
 import com.chickiestudio.product.service.ProductService;
+import org.springframework.format.annotation.DateTimeFormat;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,12 +20,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/public/products")
 @RequiredArgsConstructor
 public class PublicProductController {
 
     private final ProductService productService;
+    private final ProductAccessoryService accessoryService;
     private final com.chickiestudio.product.service.ProductAvailabilityService productAvailabilityService;
 
     @GetMapping
@@ -51,6 +58,15 @@ public class PublicProductController {
             response = productService.getProductBySlug(idOrSlug);
         }
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @GetMapping("/{id}/recommended-accessories")
+    public ResponseEntity<ApiResponse<List<AccessoryResponse>>> getRecommendedAccessories(
+            @PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(accessoryService.getRecommendedAccessories(id, startDate, endDate)));
     }
 
     @GetMapping("/{idOrSlug}/availability")

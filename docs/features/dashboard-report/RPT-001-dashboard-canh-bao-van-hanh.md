@@ -7,10 +7,10 @@
 | **Module** | RPT (Dashboard & Báo Cáo) |
 | **Phạm vi** | CRM, SERVER |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `BOK-003`, `BOK-004`, `BOK-007` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -264,9 +265,14 @@ sequenceDiagram
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `RPT-001` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Tái sử dụng các UI components: `StatCard`, `DataTable`, `Tabs`, `Button`, `EmptyState`.
-- [ ] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và phê duyệt tài liệu đặc tả `RPT-001` (đã xong).
+- [x] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
+- [x] Tái sử dụng các UI components: `StatCard`, `DataTable`, `Tabs`, `Button`, `EmptyState`.
+- [x] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
+- [x] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
+- [x] Ghi nhận thay đổi vào `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Trang tổng quan CRM với đơn mới, sắp giao, sắp trả, quá hạn và danh sách cần xử lý.

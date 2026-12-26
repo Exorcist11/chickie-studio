@@ -40,6 +40,9 @@ class PublicHomeControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
+    private com.chickiestudio.content.service.BannerService bannerService;
+
+    @MockBean
     private HomeFeaturedService homeFeaturedService;
 
     @MockBean
@@ -52,7 +55,7 @@ class PublicHomeControllerTest {
         HomeFeaturedResponse response = HomeFeaturedResponse.builder()
                 .heroBanners(List.of(
                         HeroBannerDto.builder()
-                                .id(1)
+                                .id(1L)
                                 .title("More than just a dress")
                                 .subtitle("Váy cưới thiết kế & Maxi chụp ngoại cảnh")
                                 .imageUrl("https://images.unsplash.com/photo-1595777457583-95e059d581b8")

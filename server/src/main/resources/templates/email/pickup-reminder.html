@@ -29,18 +29,18 @@
             <div class="info-card">
                 <div class="row"><span>Mã đơn:</span><strong th:text="${bookingCode}">#BK...</strong></div>
                 <div class="row"><span>Ngày bắt đầu thuê:</span><strong th:text="${rentalStartDate}">01/11/2026</strong></div>
-                <div class="row"><span>Hình thức nhận:</span><strong th:text="${deliveryMethod}">Nhận tại Showroom</strong></div>
+                <div class="row"><span>Hình thức nhận:</span><strong th:text="${deliveryMethod == 'SHIP_TO_ADDRESS' ? 'Giao tận nơi' : 'Nhận tại Showroom'}">Nhận tại Showroom</strong></div>
                 <div class="row" th:if="${deliveryAddress != null}"><span>Địa chỉ:</span><strong th:text="${deliveryAddress}">Hà Nội</strong></div>
             </div>
 
-            <p>Đồ đã được tiệm là hấp thơm tho, đóng gói cẩn thận sẵn sàng trao đến tay bạn. Nếu cần thay đổi thời gian hoặc hỗ trợ thêm, hãy gọi hotline <strong>0901 234 567</strong> nhé!</p>
+            <p>Đồ đã được tiệm là hấp thơm tho, đóng gói cẩn thận sẵn sàng trao đến tay bạn. Nếu cần thay đổi thời gian hoặc hỗ trợ thêm, hãy gọi hotline <strong><span th:text="${hotline}">0901234567</span></strong> nhé!</p>
 
             <div style="text-align: center; margin-top: 24px;">
                 <a class="btn" th:href="${trackingUrl}">Xem Lại Chi Tiết Đơn Hàng</a>
             </div>
         </div>
         <div class="footer">
-            <p>Showroom Chickie Studio: 123 Đường Láng, Đống Đa, Hà Nội</p>
+            <p>Showroom Chickie Studio: <span th:text="${shopAddress}">Showroom</span></p>
         </div>
     </div>
 </body>

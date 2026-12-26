@@ -1,5 +1,16 @@
 package com.chickiestudio.notification.service.impl;
 
+import com.chickiestudio.booking.entity.HandoverType;
+import com.chickiestudio.booking.repository.BookingItemRepository;
+import com.chickiestudio.payment.dto.VietQrResponse;
+import com.chickiestudio.payment.entity.Payment;
+import com.chickiestudio.payment.entity.PaymentStatus;
+import com.chickiestudio.payment.entity.TransactionType;
+import com.chickiestudio.payment.repository.PaymentRepository;
+import com.chickiestudio.payment.service.VietQrService;
+import com.chickiestudio.setting.dto.SystemSettingsDto;
+import com.chickiestudio.setting.service.SystemSettingService;
+import org.hibernate.Hibernate;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
 import com.chickiestudio.booking.repository.BookingRepository;
@@ -18,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -27,7 +39,6 @@ import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.math.BigDecimal;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -47,6 +58,10 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
     private final NotificationLogRepository notificationLogRepository;
     private final BookingRepository bookingRepository;
     private final NotificationLogMapper notificationLogMapper;
+    private final BookingItemRepository bookingItemRepository;
+    private final PaymentRepository paymentRepository;
+    private final VietQrService vietQrService;
+    private final SystemSettingService systemSettingService;
 
     @Value("${chickie.mail.from-email:chickiestudio.rental@gmail.com}")
     private String fromEmail;
@@ -60,6 +75,13 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
     @Value("${chickie.client.base-url:http://localhost:3000}")
     private String clientBaseUrl;
 
+    @Value("${chickie.server.public-url:http://localhost:8080}")
+    private String serverPublicUrl;
+
+    /** Thời gian chờ trước mỗi lần thử lại khi mất kết nối tới máy chủ email. */
+    @Value("${chickie.mail.retry-delays-ms:1000,5000,15000}")
+    private long[] retryDelaysMs = {};
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Override
@@ -71,20 +93,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         }
 
         Context context = buildBookingContext(booking);
-        BigDecimal totalRental = booking.getTotalRentalPrice() != null ? booking.getTotalRentalPrice() : BigDecimal.ZERO;
-        BigDecimal depositRequired = totalRental.multiply(BigDecimal.valueOf(0.5));
-        if (depositRequired.compareTo(BigDecimal.ZERO) == 0 && booking.getTotalDepositPrice() != null) {
-            depositRequired = booking.getTotalDepositPrice();
-        }
-        context.setVariable("depositRequired", depositRequired);
-
-        String vietQrUrl = String.format(
-                "https://img.vietqr.io/image/970422-0901234567-compact2.png?amount=%d&addInfo=%s&accountName=%s",
-                depositRequired.longValue(),
-                URLEncoder.encode(booking.getBookingCode(), StandardCharsets.UTF_8),
-                URLEncoder.encode("CHICKIE STUDIO", StandardCharsets.UTF_8)
-        );
-        context.setVariable("vietQrUrl", vietQrUrl);
+        context.setVariable("depositRequired", booking.getTotalDepositPrice() != null ? booking.getTotalDepositPrice() : BigDecimal.ZERO);
+        context.setVariable("vietQr", createVietQr(booking));
 
         String subject = String.format("[Chickie Studio] Xác nhận đơn đặt thuê #%s & Hướng dẫn cọc", booking.getBookingCode());
         sendHtmlEmailInternal(
@@ -202,7 +212,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             return;
         }
         switch (newStatus) {
-            case CONFIRMED -> sendDepositReceived(booking);
+            case DEPOSITED -> sendDepositReceived(booking);
             case COMPLETED -> sendReturnCompleted(booking);
             case CANCELLED -> sendBookingExpired(booking);
             default -> {
@@ -213,16 +223,18 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     @Async("mailTaskExecutor")
-    public void sendFittingConfirmation(String recipientEmail, String customerName, String appointmentTime, String note) {
+    public void sendFittingConfirmation(String recipientEmail, String customerName, String appointmentTime, String note, String appointmentCode) {
         if (recipientEmail == null || recipientEmail.trim().isEmpty()) {
             return;
         }
-        Context context = new Context();
+        Context context = createShopContext();
+        context.setVariable("appointmentCode", appointmentCode);
+        context.setVariable("cancelUrl", clientBaseUrl + "/dat-lich-thu-do/huy?code=" + appointmentCode);
         context.setVariable("customerName", customerName != null ? customerName : "Quý khách");
         context.setVariable("appointmentTime", appointmentTime);
         context.setVariable("note", note);
 
-        String subject = "[Chickie Studio] Xác nhận lịch hẹn thử đồ tại Showroom Hà Nội";
+        String subject = "[Chickie Studio] Xác nhận lịch hẹn thử đồ tại Showroom";
         sendHtmlEmailInternal(
                 null,
                 recipientEmail.trim(),
@@ -287,7 +299,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         context.setVariable("damageType", damageType);
         context.setVariable("feeAmount", feeAmount != null ? feeAmount : BigDecimal.ZERO);
         context.setVariable("description", description != null ? description : "");
-        context.setVariable("evidenceImageUrl", evidenceImageUrl != null ? evidenceImageUrl : "");
+        context.setVariable("evidenceImageUrl", toAbsoluteUrl(evidenceImageUrl));
         context.setVariable("itemName", itemName != null ? itemName : "Trang phục / Thiết bị trong đơn");
 
         String subject = String.format("[Chickie Studio] Thông báo biên bản phụ phí đơn thuê #%s", booking.getBookingCode());
@@ -319,24 +331,15 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             case RETURN_REMINDER -> sendReturnReminder(booking);
             case RETURN_COMPLETED -> sendReturnCompleted(booking);
             case BOOKING_EXPIRED -> sendBookingExpired(booking);
-            case DEPOSIT_REFUNDED -> sendDepositRefunded(booking, booking.getTotalDepositPrice(), BigDecimal.ZERO, null, "CASH", null);
+            case DEPOSIT_REFUNDED -> resendDepositRefunded(booking);
+            case HANDOVER_DOCUMENT -> sendHandoverDocument(booking, HandoverType.DELIVERY);
             default -> throw new BadRequestException("Loại template không hỗ trợ gửi lại theo đơn hàng: " + templateType);
         }
 
-        NotificationLog logRecord = NotificationLog.builder()
-                .bookingId(booking.getId())
-                .recipientEmail(booking.getCustomerEmail().trim())
-                .recipientName(booking.getCustomerName())
-                .channel(NotificationChannel.EMAIL)
-                .templateType(templateType)
-                .subject("Gửi lại thông báo: " + templateType)
-                .status(NotificationStatus.SENT)
-                .sentAt(LocalDateTime.now())
-                .createdAt(LocalDateTime.now())
-                .build();
-
-        NotificationLog saved = notificationLogRepository.save(logRecord);
-        return notificationLogMapper.toResponse(saved);
+        // Trả về đúng kết quả vừa gửi (kể cả FAILED) thay vì luôn báo thành công
+        return notificationLogRepository.findFirstByBookingIdAndTemplateTypeOrderByIdDesc(bookingId, templateType)
+                .map(notificationLogMapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch sử gửi email vừa thực hiện"));
     }
 
     @Override
@@ -346,12 +349,83 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         return notificationLogMapper.toResponseList(logs);
     }
 
+    @Override
+    @Async("mailTaskExecutor")
+    public void sendHandoverDocument(Booking booking, HandoverType type) {
+        if (!hasValidEmail(booking)) {
+            return;
+        }
+        Context context = buildBookingContext(booking);
+        String documentName = type == HandoverType.DELIVERY ? "Biên bản bàn giao đồ" : "Biên bản nhận trả đồ";
+        context.setVariable("documentName", documentName);
+        context.setVariable("isDelivery", type == HandoverType.DELIVERY);
+        sendHtmlEmailInternal(
+                booking.getId(),
+                booking.getCustomerEmail().trim(),
+                booking.getCustomerName(),
+                NotificationTemplateType.HANDOVER_DOCUMENT,
+                String.format("[Chickie Studio] %s đơn thuê #%s", documentName, booking.getBookingCode()),
+                "email/handover-document",
+                context
+        );
+    }
+
+    /** Lấy số tiền từ phiếu hoàn cọc thật để email gửi lại khớp với giao dịch. */
+    private void resendDepositRefunded(Booking booking) {
+        Payment refund = paymentRepository.findByBookingIdOrderByCreatedAtDesc(booking.getId()).stream()
+                .filter(payment -> payment.getTransactionType() == TransactionType.REFUND && payment.getStatus() == PaymentStatus.SUCCESS)
+                .findFirst()
+                .orElseThrow(() -> new BadRequestException("Đơn đặt thuê này chưa có phiếu hoàn cọc"));
+        BigDecimal deposit = paymentRepository.sumAmountByBookingIdAndTransactionTypeAndStatus(
+                booking.getId(), TransactionType.DEPOSIT, PaymentStatus.SUCCESS);
+        sendDepositRefunded(booking, refund.getAmount(), deposit.subtract(refund.getAmount()).max(BigDecimal.ZERO),
+                null, refund.getPaymentMethod().name(), null);
+    }
+
+    /** Email chạy ở luồng khác nên phải tự nạp món đồ khi đơn được đọc từ phiên cơ sở dữ liệu đã đóng. */
+    private List<BookingItem> loadItems(Booking booking) {
+        boolean isLoaded = Hibernate.isInitialized(booking.getItems()) && (booking.getItems() == null
+                || booking.getItems().stream().allMatch(item -> Hibernate.isInitialized(item.getVariant())
+                && (item.getVariant() == null || Hibernate.isInitialized(item.getVariant().getProduct()))));
+        return isLoaded ? booking.getItems() : bookingItemRepository.findWithProductByBookingId(booking.getId());
+    }
+
+    private VietQrResponse createVietQr(Booking booking) {
+        if (!vietQrService.isConfigured()) {
+            return null;
+        }
+        try {
+            return vietQrService.createQr(booking, TransactionType.DEPOSIT);
+        } catch (BadRequestException e) {
+            log.info("Không gắn mã VietQR vào email đơn {}: {}", booking.getBookingCode(), e.getMessage());
+            return null;
+        }
+    }
+
+    private Context createShopContext() {
+        SystemSettingsDto settings = systemSettingService.getSettings();
+        Context context = new Context();
+        context.setVariable("hotline", settings.hotline());
+        context.setVariable("shopAddress", settings.address());
+        context.setVariable("openHours", settings.openHours());
+        context.setVariable("holdMinutes", settings.holdDurationMinutes());
+        context.setVariable("clientBaseUrl", clientBaseUrl);
+        return context;
+    }
+
+    private String toAbsoluteUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return "";
+        }
+        return url.startsWith("/") ? serverPublicUrl + url : url;
+    }
+
     private boolean hasValidEmail(Booking booking) {
         return booking != null && booking.getCustomerEmail() != null && !booking.getCustomerEmail().trim().isEmpty();
     }
 
     private Context buildBookingContext(Booking booking) {
-        Context context = new Context();
+        Context context = createShopContext();
         context.setVariable("customerName", booking.getCustomerName());
         context.setVariable("bookingCode", booking.getBookingCode());
         context.setVariable("customerPhone", booking.getCustomerPhone());
@@ -373,8 +447,9 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
         context.setVariable("totalDepositPrice", booking.getTotalDepositPrice() != null ? booking.getTotalDepositPrice() : BigDecimal.ZERO);
 
         List<Map<String, Object>> itemsData = new ArrayList<>();
-        if (booking.getItems() != null) {
-            for (BookingItem item : booking.getItems()) {
+        List<BookingItem> bookingItems = loadItems(booking);
+        if (bookingItems != null) {
+            for (BookingItem item : bookingItems) {
                 Map<String, Object> itemMap = new HashMap<>();
                 String productName = "Trang phục Chickie Studio";
                 String size = "Chuẩn";
@@ -399,8 +474,25 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
                 booking.getBookingCode(),
                 booking.getCustomerPhone() != null ? booking.getCustomerPhone() : "");
         context.setVariable("trackingUrl", trackingUrl);
+        context.setVariable("reviewUrl", clientBaseUrl + "/danh-gia?code=" + booking.getBookingCode());
 
         return context;
+    }
+
+    private void sendWithRetry(JavaMailSender mailSender, MimeMessage message) throws InterruptedException {
+        for (int attempt = 0; ; attempt++) {
+            try {
+                mailSender.send(message);
+                return;
+            } catch (MailSendException e) {
+                // Chỉ lỗi kết nối mới có nguyên nhân gốc; địa chỉ bị từ chối thì gửi lại cũng vô ích
+                if (e.getCause() == null || attempt >= retryDelaysMs.length) {
+                    throw e;
+                }
+                log.warn("Mất kết nối máy chủ email, thử lại lần {}: {}", attempt + 1, e.getMessage());
+                Thread.sleep(retryDelaysMs[attempt]);
+            }
+        }
     }
 
     private void sendHtmlEmailInternal(
@@ -448,7 +540,7 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
 
-            mailSender.send(message);
+            sendWithRetry(mailSender, message);
             log.info("Gửi email thành công tới: {} [Template: {}, Subject: '{}']", recipientEmail, templateType, subject);
 
             logBuilder.status(NotificationStatus.SENT);

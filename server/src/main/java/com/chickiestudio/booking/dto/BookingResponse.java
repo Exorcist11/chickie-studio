@@ -38,6 +38,19 @@ public class BookingResponse {
     private String note;
     private LocalDateTime createdAt;
 
+    private BigDecimal discountAmount;
+    private String couponCode;
+    private Boolean isStudentDiscount;
+    private String comboName;
+    private Boolean isGroupOrder;
+    private String groupName;
+
+    // Các trường chỉ trả về cho CRM, luôn null trên API công khai (CUS-002, CUS-004)
+    private Long customerId;
+    private String studentCardImageUrl;
+    private Boolean isBlacklisted;
+    private String blacklistReason;
+
     @Builder.Default
     private List<BookingItemResponse> items = new ArrayList<>();
 

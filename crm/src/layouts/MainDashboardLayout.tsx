@@ -3,22 +3,18 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AppLayout } from "../components/common/AppLayout";
 
+const PATH_ALIASES: Record<string, string> = { bookings: "orders", dispatch: "calendar" };
+
 export const MainDashboardLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isAdmin = user?.role === "ROLE_ADMIN";
+
   const getSelectedKey = () => {
-    const path = location.pathname;
-    if (path.includes("/orders") || path.includes("/bookings")) return "orders";
-    if (path.includes("/calendar") || path.includes("/dispatch")) return "calendar";
-    if (path.includes("/categories")) return "categories";
-    if (path.includes("/products")) return "products";
-    if (path.includes("/staffs")) return "staffs";
-    if (path.includes("/customers")) return "customers";
-    if (path.includes("/reports")) return "reports";
-    if (path.includes("/settings")) return "settings";
-    return "dashboard";
+    const segment = location.pathname.split("/")[1];
+    return PATH_ALIASES[segment] ?? (segment || "dashboard");
   };
 
   const handleMenuClick = (key: string) => {
@@ -34,7 +30,8 @@ export const MainDashboardLayout: React.FC = () => {
   return (
     <AppLayout
       userName={user?.fullName || "Người dùng"}
-      userRole={user?.role === "ROLE_ADMIN" ? "Admin" : "Nhân viên"}
+      userRole={isAdmin ? "Admin" : "Nhân viên"}
+      isAdmin={isAdmin}
       selectedKey={getSelectedKey()}
       onMenuClick={handleMenuClick}
       onLogout={handleLogout}

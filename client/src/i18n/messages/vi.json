@@ -23,7 +23,9 @@
     "closeMenu": "Đóng menu",
     "language": "Ngôn ngữ",
     "vietnamese": "Tiếng Việt",
-    "english": "English"
+    "english": "English",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép"
   },
   "navigation": {
     "home": "Trang chủ",
@@ -41,7 +43,10 @@
     "mobileDialogTitle": "Menu điều hướng di động",
     "mainMenu": "Menu chính",
     "navigating": "Đang chuyển trang...",
-    "progressBarLabel": "Tiến trình chuyển trang"
+    "progressBarLabel": "Tiến trình chuyển trang",
+    "combos": "Combo",
+    "blog": "Cẩm nang",
+    "fitting": "Đặt lịch thử đồ"
   },
   "home": {
     "badge": "Chickie Studio • More than just a dress",
@@ -118,7 +123,6 @@
     "emailInvalid": "Địa chỉ email không đúng định dạng (Ví dụ: name@example.com)",
     "deliveryMethod": "Hình thức nhận đồ",
     "pickupStoreTitle": "Nhận trực tiếp tại tiệm Chickie Studio (Hà Nội)",
-    "pickupStoreDesc": "Số 18 Ngõ 120 Hoàng Hoa Thám, Ba Đình, Hà Nội (Miễn phí • Thử đồ trước khi lấy)",
     "shipAddressTitle": "Giao hàng tận nơi",
     "shipAddressDesc": "Giao hỏa tốc nội thành Hà Nội trong 2 giờ hoặc theo giờ hẹn trước",
     "address": "Địa chỉ giao hàng",
@@ -179,10 +183,13 @@
     "aboutLink": "Về Chickie Studio",
     "contactZalo": "Nhắn tin Zalo tư vấn",
     "contactFacebook": "Fanpage Facebook",
-    "hotline": "Hotline: 0987.654.321",
+    "hotline": "Hotline: {phone}",
     "address": "Số 12 ngõ 80 Chùa Láng, Đống Đa, Hà Nội",
     "copyright": "© 2026 Chickie Studio. All rights reserved.",
-    "designedFor": "Designed for Chickie Studio"
+    "designedFor": "Designed for Chickie Studio",
+    "fittingLink": "Đặt lịch thử đồ",
+    "blogLink": "Cẩm nang",
+    "reviewLink": "Gửi đánh giá"
   },
   "productDetail": {
     "sizeGuide": "Bảng quy đổi kích cỡ",
@@ -258,7 +265,9 @@
       "callHotline": "Gọi hotline",
       "depositCancelled": "Đơn hàng đã hết hạn giữ chỗ",
       "depositCancelledDesc": "Đơn hàng đã bị hủy tự động do chưa hoàn tất tiền cọc trong thời gian giữ chỗ. Đồ đã được mở lại cho khách khác.",
-      "rebookButton": "Đặt lại mẫu này"
+      "rebookButton": "Đặt lại mẫu này",
+      "discount": "Giảm giá",
+      "writeReview": "Đánh giá đơn hàng"
     },
     "timeline": {
       "PENDING": {
@@ -297,7 +306,7 @@
     "faq": {
       "title": "Câu hỏi thường gặp khi tra cứu",
       "q1": "Nếu tôi quên mã đơn thì phải làm sao?",
-      "a1": "Bạn có thể kiểm tra lại tin nhắn Zalo/SMS hoặc gọi hotline 0987.654.321, nhân viên sẽ hỗ trợ tra cứu theo số điện thoại.",
+      "a1": "Bạn có thể kiểm tra lại tin nhắn Zalo/SMS hoặc gọi hotline {phone}, nhân viên sẽ hỗ trợ tra cứu theo số điện thoại.",
       "q2": "Khi nào thì đơn đặt thuê được duyệt chính thức?",
       "a2": "Sau khi nhận được tiền cọc giữ đồ, tiệm sẽ tự động cập nhật trạng thái sang 'Đã nhận cọc' trong vòng 15-30 phút.",
       "q3": "Tôi có thể đổi ngày hoặc đổi size trang phục không?",
@@ -424,18 +433,15 @@
     "infoTitle": "Thông Tin Showroom",
     "infoDesc": "Bạn có thể ghé thăm thử đồ trực tiếp hoặc liên hệ nhanh qua các kênh tư vấn:",
     "addressLabel": "Địa chỉ showroom",
-    "addressValue": "Số 12 ngõ 80 Chùa Láng, Đống Đa, Hà Nội",
     "hoursLabel": "Giờ mở cửa đón khách",
-    "hoursValue": "08:30 - 21:30 (Thứ Hai - Chủ Nhật)",
     "hotlineLabel": "Hotline / Zalo tư vấn",
-    "hotlineValue": "0987.654.321",
     "emailLabel": "Địa chỉ Email",
     "emailValue": "contact@chickiestudio.vn",
     "mapTitle": "Bản Đồ Chỉ Đường",
     "mapDesc": "Nằm ngay ngõ 80 Chùa Láng, ô tô đỗ đầu ngõ, bãi gửi xe máy tiện lợi ngay cửa tiệm.",
     "openGoogleMaps": "Mở ứng dụng Google Maps",
     "formTitle": "Gửi Lời Nhắn Cho Chickie",
-    "formDesc": "Để lại thông tin và yêu cầu của bạn, chúng mình sẽ phản hồi trong vòng 30 phút:",
+    "formDesc": "Điền thông tin và yêu cầu, website sẽ chép sẵn lời nhắn và mở khung chat Zalo của tiệm để bạn dán gửi:",
     "nameLabel": "Họ và tên",
     "namePlaceholder": "Ví dụ: Nguyễn Linh Chi",
     "phoneLabel": "Số điện thoại",
@@ -449,11 +455,11 @@
     "serviceOther": "Hợp tác / Tư vấn khác",
     "messageLabel": "Nội dung lời nhắn",
     "messagePlaceholder": "Hãy chia sẻ ngày bạn cần đồ, mẫu bạn thích hoặc câu hỏi bạn cần giải đáp...",
-    "submitBtn": "Gửi lời nhắn",
-    "submitting": "Đang gửi...",
-    "successAlertTitle": "Gửi lời nhắn thành công!",
-    "successAlertDesc": "Cảm ơn bạn! Đội ngũ tư vấn viên của Chickie Studio sẽ liên hệ lại với bạn qua số điện thoại/Zalo trong ít phút.",
-    "sendAnother": "Gửi lời nhắn khác"
+    "submitBtn": "Gửi qua Zalo",
+    "successAlertTitle": "Lời nhắn đã sẵn sàng!",
+    "successAlertDesc": "Nội dung đã được chép sẵn. Bạn dán vào khung chat Zalo vừa mở rồi bấm gửi để tiệm nhận được nhé.",
+    "sendAnother": "Soạn lời nhắn khác",
+    "openZalo": "Mở khung chat Zalo của tiệm"
   },
   "hold": {
     "countdownLabel": "Thời gian giữ chỗ còn lại",
@@ -471,5 +477,315 @@
     "secondsUnit": "giây",
     "expiredStatus": "Đã hết hạn",
     "statusPendingHold": "Đang giữ chỗ cọc"
+  },
+  "payment": {
+    "notConfigured": "Tiệm chưa bật chuyển khoản trực tuyến. Vui lòng gọi tiệm để được hướng dẫn đặt cọc.",
+    "loadError": "Không tải được mã thanh toán. Vui lòng thử lại.",
+    "vnpayError": "Không mở được trang VNPay. Vui lòng thử lại.",
+    "depositAmount": "Số tiền cọc cần chuyển",
+    "rentalAmount": "Tiền thuê cần chuyển",
+    "zoom": "Phóng to mã QR",
+    "qrAlt": "Mã VietQR thanh toán",
+    "qrAltLarge": "Mã VietQR phóng to",
+    "scanHint": "Mở ứng dụng ngân hàng và quét mã để chuyển khoản",
+    "bank": "Ngân hàng",
+    "accountName": "Chủ tài khoản",
+    "accountNumber": "Số tài khoản",
+    "copyAccount": "Sao chép số tài khoản",
+    "memo": "Nội dung chuyển khoản",
+    "copyMemo": "Sao chép nội dung chuyển khoản",
+    "memoHint": "Vui lòng giữ nguyên nội dung chuyển khoản để tiệm xác nhận nhanh.",
+    "callShop": "Gọi tiệm: {hotline}",
+    "payVnpay": "Thanh toán qua VNPay",
+    "zoomTitle": "Quét mã để thanh toán",
+    "download": "Tải mã QR",
+    "confirmNote": "Tiệm sẽ xác nhận sau khi nhận được chuyển khoản."
+  },
+  "receipt": {
+    "loadError": "Không tải được thông tin đơn hàng.",
+    "back": "Quay lại trang chủ",
+    "loading": "Đang tải hóa đơn đơn hàng...",
+    "notFound": "Không Tìm Thấy Đơn Đặt Thuê",
+    "explore": "Khám phá sản phẩm",
+    "paymentSuccess": "Thanh toán thành công. Cảm ơn bạn!",
+    "paymentFailed": "Thanh toán chưa thành công. Bạn có thể thử lại hoặc chuyển khoản bằng mã QR.",
+    "badge": "Đặt thuê thành công",
+    "title": "Biên Nhận Giữ Đồ Chickie Studio",
+    "thanks": "Cảm ơn bạn đã chọn Chickie Studio!",
+    "code": "Mã đơn",
+    "copyCode": "Sao chép mã đơn",
+    "paymentTitle": "Thanh toán giữ đồ",
+    "expiredTitle": "Đơn hàng không còn hiệu lực",
+    "expiredDesc": "Đơn đã bị hủy hoặc hết hạn giữ chỗ. Bạn có thể đặt lại mẫu khác.",
+    "rebook": "Đặt lại",
+    "depositReceived": "Tiệm đã nhận tiền cọc của bạn.",
+    "bringStudentCard": "Nhớ mang thẻ học sinh, sinh viên khi nhận đồ để giữ ưu đãi.",
+    "support": "Cần hỗ trợ? Gọi",
+    "comboTitle": "Combo: {name}",
+    "detailTitle": "Chi tiết đơn thuê",
+    "customer": "Khách hàng",
+    "phone": "Số điện thoại",
+    "email": "Email",
+    "period": "Thời gian thuê",
+    "periodValue": "{start} - {end} ({days} ngày)",
+    "delivery": "Hình thức nhận đồ",
+    "pickup": "Nhận tại tiệm: {address}",
+    "ship": "Giao tận nơi: {address}",
+    "note": "Ghi chú",
+    "originalRental": "Tiền thuê gốc",
+    "couponDiscount": "Mã giảm giá {code}",
+    "studentDiscount": "Ưu đãi học sinh, sinh viên",
+    "rental": "Tiền thuê",
+    "deposit": "Tiền cọc (hoàn lại)",
+    "total": "Tổng cộng"
+  },
+  "handover": {
+    "loadError": "Không tải được biên bản bàn giao.",
+    "confirmError": "Không xác nhận được. Vui lòng thử lại.",
+    "title": "Biên bản bàn giao",
+    "delivery": "Giao đồ",
+    "return": "Nhận lại đồ",
+    "imageAlt": "Ảnh bàn giao {index}",
+    "confirmedAt": "Bạn đã xác nhận lúc {date}",
+    "confirmHint": "Kiểm tra đồ theo ảnh rồi xác nhận đã nhận đủ và đúng hiện trạng.",
+    "confirm": "Tôi đã nhận đủ đồ"
+  },
+  "seo": {
+    "receipt": {
+      "title": "Biên nhận đặt thuê | Chickie Studio"
+    },
+    "combo": {
+      "title": "Combo Thuê Đồ Trọn Gói Tiết Kiệm | Chickie Studio",
+      "description": "Các gói combo trang phục, máy ảnh và phụ kiện cho kỷ yếu, du lịch, sự kiện với giá tốt hơn thuê lẻ."
+    },
+    "fitting": {
+      "title": "Đặt Lịch Thử Đồ Tại Tiệm | Chickie Studio",
+      "description": "Chọn ngày giờ và mẫu bạn thích để tiệm chuẩn bị sẵn phòng thử đồ."
+    },
+    "cancelFitting": {
+      "title": "Hủy lịch thử đồ | Chickie Studio"
+    },
+    "review": {
+      "title": "Đánh Giá Trải Nghiệm Thuê Đồ | Chickie Studio",
+      "description": "Chia sẻ cảm nhận và hình ảnh của bạn sau khi thuê đồ tại Chickie Studio."
+    },
+    "blog": {
+      "title": "Cẩm Nang Phối Đồ & Chụp Ảnh | Chickie Studio",
+      "description": "Mẹo chọn váy, phối đồ, tạo dáng và chuẩn bị cho buổi chụp ảnh từ Chickie Studio."
+    },
+    "products": {
+      "title": "Danh Sách Sản Phẩm | Chickie Studio",
+      "description": "Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và combo máy ảnh Sony/Canon cho thuê tại Hà Nội."
+    },
+    "camera": {
+      "title": "Thuê Máy Ảnh & Thiết Bị Quay Chụp Du Lịch Chuyên Nghiệp | Chickie Studio",
+      "description": "Cho thuê combo máy ảnh Sony, Canon, Fujifilm, lens và phụ kiện quay chụp du lịch, sự kiện, kỷ yếu uy tín, kiểm tra kỹ thuật 100% kèm phụ kiện tác nghiệp tại Hà Nội."
+    },
+    "costume": {
+      "title": "Thuê Trang Phục Thiết Kế, Váy Dạ Hội & Áo Dài | Chickie Studio",
+      "description": "Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và phụ kiện thiết kế cao cấp cho thuê tại Hà Nội. Đồ giặt hấp thơm tho, hỗ trợ chỉnh sửa vừa vặn."
+    },
+    "photography": {
+      "title": "Dịch Vụ Chụp Ảnh Ngoại Cảnh, Kỷ Yếu & Studio Trọn Gói | Chickie Studio",
+      "description": "Các gói chụp ảnh kỷ yếu, concept nàng thơ ngoại cảnh và chụp studio trọn gói với ekip tận tâm, photographer chuyên nghiệp tại Chickie Studio Hà Nội."
+    },
+    "lookbook": {
+      "title": "Lookbook & Bộ Sưu Tập Thời Trang Thiết Kế | Chickie Studio",
+      "description": "Chiêm ngưỡng các bộ sưu tập lookbook thời trang độc quyền, concept ảnh nàng thơ và phong cách chụp nghệ thuật tại Chickie Studio."
+    },
+    "faq": {
+      "title": "Câu Hỏi Thường Gặp (FAQ) | Chickie Studio",
+      "description": "Giải đáp mọi thắc mắc về quy trình thuê váy thiết kế, thử đồ tại tiệm, đổi size và chính sách giặt hấp chuyên nghiệp tại Chickie Studio."
+    },
+    "about": {
+      "title": "Về Chúng Tôi - Câu Chuyện Thương Hiệu | Chickie Studio",
+      "description": "Khám phá câu chuyện thương hiệu Chickie Studio - More than just a dress. Dịch vụ cho thuê váy thiết kế cao cấp, áo dài kỷ yếu chuẩn form và cam kết giặt hấp y tế tại Hà Nội."
+    },
+    "contact": {
+      "title": "Liên Hệ & Ghé Thăm Showroom | Chickie Studio",
+      "description": "Địa chỉ showroom Chickie Studio, giờ mở cửa, chỉ đường và các kênh tư vấn trực tiếp tại Hà Nội."
+    },
+    "policy": {
+      "title": "Chính Sách Thuê Đồ & Đặt Cọc | Chickie Studio",
+      "description": "Quy định minh bạch về đặt cọc, biểu phí trễ hạn, giữ gìn váy thiết kế, áo dài và chính sách hoàn tiền tại Chickie Studio Hà Nội."
+    },
+    "tracking": {
+      "title": "Tra Cứu Đơn Thuê Đồ Trực Tuyến | Chickie Studio",
+      "description": "Tra cứu tình trạng đơn thuê váy thiết kế, áo dài kỷ yếu và combo máy ảnh Sony/Canon tại Chickie Studio bằng mã đơn và số điện thoại."
+    },
+    "home": {
+      "title": "Chickie Studio - Cho Thuê Váy Thiết Kế & Máy Ảnh Kỷ Yếu Hà Nội",
+      "description": "Cho thuê trang phục váy cưới, dạ hội, áo dài kỷ yếu và combo máy ảnh du lịch Sony/Canon chuyên nghiệp tại Hà Nội. Form chuẩn, giặt ủi thơm tho, hỗ trợ đổi size tận tình."
+    }
+  },
+  "accessories": {
+    "title": "Phụ kiện thuê kèm",
+    "price": "{price}/ngày",
+    "unavailable": "Hết hàng trong ngày bạn chọn"
+  },
+  "discount": {
+    "title": "Ưu đãi",
+    "codeLabel": "Mã giảm giá",
+    "codePlaceholder": "Nhập mã giảm giá",
+    "apply": "Áp dụng",
+    "applied": "Đã áp dụng {code}: giảm {amount}",
+    "remove": "Bỏ mã",
+    "reapply": "Đơn hàng vừa thay đổi, vui lòng áp dụng lại mã giảm giá.",
+    "codeRequired": "Vui lòng nhập mã giảm giá.",
+    "phoneRequired": "Vui lòng nhập số điện thoại hợp lệ trước khi áp dụng mã.",
+    "applyError": "Không áp dụng được mã giảm giá. Vui lòng thử lại.",
+    "student": "Tôi là học sinh, sinh viên (giảm 10% tiền thuê món chính)",
+    "studentHint": "Không dùng cùng mã giảm giá. Mang theo thẻ khi nhận đồ.",
+    "studentCard": "Ảnh thẻ học sinh, sinh viên",
+    "studentCardHint": "Chụp rõ tên và thời hạn thẻ",
+    "studentCardRequired": "Vui lòng tải ảnh thẻ học sinh, sinh viên để nhận ưu đãi."
+  },
+  "bookingForm": {
+    "noVariant": "Sản phẩm này tạm thời chưa có mẫu để đặt. Vui lòng liên hệ tiệm.",
+    "tooLong": "Mỗi đơn chỉ thuê tối đa {days} ngày.",
+    "submitError": "Không gửi được yêu cầu đặt thuê. Vui lòng thử lại.",
+    "accessoryFee": "Phụ kiện thuê kèm",
+    "discountFee": "Giảm giá"
+  },
+  "combo": {
+    "badge": "Combo tiết kiệm",
+    "title": "Combo Thuê Đồ Trọn Gói",
+    "subtitle": "Trang phục, máy ảnh và phụ kiện đi cùng nhau với giá tốt hơn thuê lẻ.",
+    "empty": "Chưa có combo nào",
+    "emptyDesc": "Tiệm đang chuẩn bị các gói combo mới. Bạn quay lại sau nhé!",
+    "save": "Tiết kiệm {amount}",
+    "perDay": "/ngày",
+    "home": "Trang chủ",
+    "breadcrumb": "Combo",
+    "includes": "Combo gồm có",
+    "form": {
+      "title": "Đặt thuê combo",
+      "variantOf": "Chọn size, màu: {name}",
+      "chooseVariant": "Chọn size, màu",
+      "variantRequired": "Vui lòng chọn size, màu",
+      "dates": "Ngày thuê",
+      "dateRequired": "Vui lòng chọn ngày thuê",
+      "datePast": "Ngày nhận đồ không được ở quá khứ",
+      "dateOrder": "Ngày trả phải từ ngày nhận trở đi",
+      "tooLong": "Mỗi đơn chỉ thuê tối đa {days} ngày",
+      "name": "Họ và tên",
+      "nameRequired": "Vui lòng nhập họ và tên",
+      "phone": "Số điện thoại",
+      "phoneInvalid": "Số điện thoại không hợp lệ",
+      "email": "Email",
+      "emailInvalid": "Email không hợp lệ",
+      "delivery": "Hình thức nhận đồ",
+      "pickup": "Nhận tại tiệm ({address})",
+      "ship": "Giao tận nơi",
+      "address": "Địa chỉ giao hàng",
+      "addressRequired": "Vui lòng nhập địa chỉ giao hàng",
+      "note": "Ghi chú",
+      "rental": "Tiền thuê ({days} ngày)",
+      "deposit": "Tiền cọc (hoàn lại)",
+      "total": "Tổng cộng",
+      "submit": "Đặt thuê combo",
+      "submitError": "Không đặt được combo. Vui lòng thử lại."
+    }
+  },
+  "fitting": {
+    "badge": "Thử đồ tại tiệm",
+    "title": "Đặt Lịch Thử Đồ",
+    "subtitle": "Chọn khung giờ và mẫu bạn thích, tiệm sẽ chuẩn bị sẵn đồ và phòng thử.",
+    "productCta": "Đặt lịch thử mẫu này tại tiệm",
+    "date": "Ngày thử đồ",
+    "dateRequired": "Vui lòng chọn ngày",
+    "slot": "Khung giờ",
+    "slotRequired": "Vui lòng chọn khung giờ",
+    "slotsError": "Không tải được khung giờ. Vui lòng thử lại.",
+    "remaining": "Còn {count} chỗ",
+    "full": "Hết chỗ",
+    "wishlist": "Mẫu muốn thử (tối đa {max})",
+    "wishlistPlaceholder": "Chọn mẫu",
+    "removeWishlist": "Bỏ {name}",
+    "name": "Họ và tên",
+    "nameRequired": "Vui lòng nhập họ và tên",
+    "phone": "Số điện thoại",
+    "phoneInvalid": "Số điện thoại không hợp lệ",
+    "email": "Email",
+    "emailHint": "Để nhận email xác nhận lịch hẹn",
+    "emailInvalid": "Email không hợp lệ",
+    "note": "Ghi chú",
+    "submit": "Đặt lịch",
+    "submitError": "Không đặt được lịch. Vui lòng thử lại.",
+    "successTitle": "Đặt lịch thành công!",
+    "successDetail": "Hẹn gặp bạn lúc {slot}, ngày {date} tại {address}.",
+    "copyCode": "Sao chép mã lịch hẹn",
+    "cancelLink": "Cần hủy lịch hẹn?",
+    "cancelTitle": "Hủy Lịch Thử Đồ",
+    "cancelSubtitle": "Nhập mã lịch hẹn và số điện thoại đã đặt.",
+    "code": "Mã lịch hẹn",
+    "codeRequired": "Vui lòng nhập mã lịch hẹn",
+    "cancelSubmit": "Hủy lịch hẹn",
+    "cancelError": "Không hủy được lịch hẹn. Vui lòng thử lại.",
+    "cancelled": "Lịch hẹn đã được hủy.",
+    "rebook": "Đặt lịch khác"
+  },
+  "blog": {
+    "badge": "Cẩm nang Chickie",
+    "title": "Cẩm Nang Phối Đồ & Chụp Ảnh",
+    "subtitle": "Mẹo chọn váy, tạo dáng và chuẩn bị cho buổi chụp thật xinh.",
+    "empty": "Chưa có bài viết nào",
+    "pagination": "Phân trang bài viết",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {page}/{total}",
+    "home": "Trang chủ",
+    "breadcrumb": "Cẩm nang",
+    "toc": "Mục lục",
+    "relatedProducts": "Sản phẩm gợi ý"
+  },
+  "lookbook": {
+    "home": "Trang chủ",
+    "breadcrumb": "Lookbook",
+    "hint": "Chạm vào điểm ghim trên ảnh để xem và thuê sản phẩm.",
+    "photoAlt": "Ảnh lookbook Chickie Studio",
+    "photoCount": "{count} ảnh",
+    "viewProduct": "Xem sản phẩm {name}",
+    "pricePerDay": "{price}/ngày",
+    "rent": "Xem & thuê",
+    "season": {
+      "SPRING": "Mùa xuân",
+      "SUMMER": "Mùa hè",
+      "AUTUMN": "Mùa thu",
+      "WINTER": "Mùa đông",
+      "GRADUATION": "Mùa kỷ yếu"
+    }
+  },
+  "review": {
+    "badge": "Đánh giá",
+    "pageTitle": "Chia Sẻ Trải Nghiệm Của Bạn",
+    "pageSubtitle": "Dành cho khách đã hoàn tất đơn thuê tại Chickie Studio.",
+    "title": "Đánh giá từ khách thuê",
+    "empty": "Sản phẩm chưa có đánh giá nào.",
+    "write": "Viết đánh giá",
+    "count": "{count} đánh giá",
+    "starShare": "{star} sao: {count} đánh giá",
+    "photoOnly": "Có hình ảnh",
+    "zoom": "Phóng to ảnh đánh giá",
+    "shopReply": "Phản hồi từ Chickie Studio",
+    "photoTitle": "Ảnh từ khách hàng",
+    "form": {
+      "code": "Mã đơn thuê",
+      "codeRequired": "Vui lòng nhập mã đơn",
+      "phone": "Số điện thoại đặt đơn",
+      "phoneInvalid": "Số điện thoại không hợp lệ",
+      "product": "Sản phẩm muốn đánh giá",
+      "rating": "Số sao",
+      "ratingRequired": "Vui lòng chọn số sao",
+      "stars": "{count} sao",
+      "comment": "Cảm nhận của bạn",
+      "commentTooShort": "Vui lòng viết ít nhất 10 ký tự",
+      "images": "Hình ảnh (không bắt buộc)",
+      "imagesHint": "Tối đa 5 ảnh",
+      "submit": "Gửi đánh giá",
+      "submitError": "Không gửi được đánh giá. Vui lòng thử lại.",
+      "successTitle": "Cảm ơn bạn đã đánh giá!",
+      "successDesc": "Đánh giá sẽ hiển thị sau khi tiệm duyệt."
+    }
   }
 }

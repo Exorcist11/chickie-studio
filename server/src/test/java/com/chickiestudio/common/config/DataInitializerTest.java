@@ -13,6 +13,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +38,19 @@ class DataInitializerTest {
     @BeforeEach
     void setUp() {
         dataInitializer = new DataInitializer(userRepository, categoryRepository, productRepository);
+        ReflectionTestUtils.setField(dataInitializer, "allowDefaultAccounts", true);
+    }
+
+    @Test
+    @DisplayName("run_whenDefaultAccountsNotAllowed_shouldNotTouchUsers")
+    void run_whenDefaultAccountsNotAllowed_shouldNotTouchUsers() {
+        ReflectionTestUtils.setField(dataInitializer, "allowDefaultAccounts", false);
+        when(categoryRepository.count()).thenReturn(5L);
+        when(productRepository.count()).thenReturn(10L);
+
+        dataInitializer.run();
+
+        verifyNoInteractions(userRepository);
     }
 
     @Test

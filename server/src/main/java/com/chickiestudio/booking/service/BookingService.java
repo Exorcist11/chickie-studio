@@ -1,13 +1,13 @@
 package com.chickiestudio.booking.service;
 
+import com.chickiestudio.booking.dto.BookingDraft;
 import com.chickiestudio.booking.dto.BookingItemResponse;
+import com.chickiestudio.booking.dto.BookingLine;
 import com.chickiestudio.booking.dto.BookingResponse;
 import com.chickiestudio.booking.dto.BookingStatusHistoryResponse;
 import com.chickiestudio.booking.dto.BookingTrackingRequest;
 import com.chickiestudio.booking.dto.CreateBookingRequest;
 import com.chickiestudio.booking.dto.ExtendHoldRequest;
-import org.springframework.beans.factory.annotation.Value;
-import java.time.LocalDateTime;
 import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
@@ -21,30 +21,40 @@ import com.chickiestudio.category.entity.CategoryType;
 import com.chickiestudio.common.exception.BadRequestException;
 import com.chickiestudio.common.exception.ConflictException;
 import com.chickiestudio.common.exception.ResourceNotFoundException;
+import com.chickiestudio.common.util.PhoneUtils;
+import com.chickiestudio.customer.entity.Customer;
+import com.chickiestudio.customer.service.CustomerService;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
 import com.chickiestudio.notification.service.EmailNotificationService;
 import com.chickiestudio.product.entity.Product;
 import com.chickiestudio.product.entity.ProductItem;
 import com.chickiestudio.product.entity.ProductItemStatus;
+import com.chickiestudio.product.entity.ProductStatus;
 import com.chickiestudio.product.entity.ProductVariant;
 import com.chickiestudio.product.repository.ProductItemRepository;
 import com.chickiestudio.product.repository.ProductVariantRepository;
+import com.chickiestudio.promotion.dto.CouponApplyResponse;
+import com.chickiestudio.setting.service.SystemSettingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.TreeSet;
 import java.util.UUID;
 
 @Slf4j
@@ -52,172 +62,169 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class BookingService {
 
+    static final String CUSTOMER_ACTOR = "CUSTOMER";
+    private static final int MAX_CODE_ATTEMPTS = 10;
+
     private final BookingRepository bookingRepository;
     private final BookingItemRepository bookingItemRepository;
     private final ProductVariantRepository productVariantRepository;
     private final ProductItemRepository productItemRepository;
     private final BookingStatusHistoryRepository bookingStatusHistoryRepository;
     private final EmailNotificationService emailNotificationService;
+    private final BookingAllocationService allocationService;
+    private final BookingDiscountService discountService;
+    private final CustomerService customerService;
+    private final LaundryMaintenanceService laundryService;
+    private final SystemSettingService systemSettingService;
 
-    @Value("${chickie.booking.hold-duration-minutes:120}")
-    private int holdDurationMinutes = 120;
-
-    @Transactional
+    /**
+     * Đọc dữ liệu đã commit mới nhất sau khi chờ khóa; với REPEATABLE READ mặc định của MySQL,
+     * giao dịch chờ khóa vẫn thấy lịch cũ và có thể đặt trùng (BOK-002).
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public BookingResponse createBooking(CreateBookingRequest request) {
-        LocalDate today = LocalDate.now();
-        if (request.getRentalStartDate().isBefore(today)) {
-            throw new BadRequestException("Ngày nhận đồ không thể ở quá khứ");
-        }
-        if (request.getRentalEndDate().isBefore(request.getRentalStartDate())) {
-            throw new BadRequestException("Ngày trả đồ không thể trước ngày nhận đồ");
-        }
+        LocalDate start = request.getRentalStartDate();
+        LocalDate end = request.getRentalEndDate();
+        allocationService.validateRentalPeriod(start, end);
+        int durationDays = BookingAllocationService.durationDays(start, end);
+        allocationService.validateMaxRentalDays(durationDays);
+        customerService.assertCanBookOnline(request.getCustomerPhone());
 
         ProductVariant variant = productVariantRepository.findById(request.getVariantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Biến thể sản phẩm không tồn tại với id: " + request.getVariantId()));
-
         Product product = variant.getProduct();
-
-        // Calculate rental days
-        int durationDays = (int) ChronoUnit.DAYS.between(request.getRentalStartDate(), request.getRentalEndDate()) + 1;
-        if (durationDays < 1) {
-            durationDays = 1;
+        if (product.getStatus() != ProductStatus.ACTIVE) {
+            throw new ConflictException("Sản phẩm '" + product.getName() + "' hiện đang tạm ngưng cho thuê");
         }
 
-        // Determine buffer days (1 for costume/dress, 0 for camera/photography) (BOK-002)
-        int bufferDays = calculateBufferDays(product);
-
-        // Active physical items with Pessimistic Write Lock (BOK-002) to prevent concurrent double-booking
-        List<ProductItem> activeItems = productItemRepository.findActiveItemsForUpdate(variant.getId());
-
-        if (activeItems.isEmpty()) {
-            List<ProductItem> allItems = productItemRepository.findByVariantIdOrderByIdAsc(variant.getId());
-            if (allItems.isEmpty()) {
-                ProductItem autoItem1 = ProductItem.builder()
-                        .variant(variant)
-                        .itemCode(variant.getSku() + "-01")
-                        .status(ProductItemStatus.AVAILABLE)
-                        .rentalCount(0)
-                        .note("Sẵn sàng tại Studio Chickie")
-                        .build();
-                ProductItem autoItem2 = ProductItem.builder()
-                        .variant(variant)
-                        .itemCode(variant.getSku() + "-02")
-                        .status(ProductItemStatus.AVAILABLE)
-                        .rentalCount(1)
-                        .note("Món đồ dự phòng sẵn sàng tại Studio Chickie")
-                        .build();
-                try {
-                    productItemRepository.saveAll(List.of(autoItem1, autoItem2));
-                    activeItems = productItemRepository.findActiveItemsForUpdate(variant.getId());
-                } catch (Exception ex) {
-                    activeItems = productItemRepository.findActiveItemsForUpdate(variant.getId());
-                }
-            }
+        List<BookingLine> lines = new ArrayList<>();
+        BookingLine mainLine = toLine(allocationService.allocateItems(variant, start, end, 1).get(0), durationDays);
+        lines.add(mainLine);
+        for (ProductVariant accessory : findAccessoryVariants(request.getAccessoryProductIds(), start, end)) {
+            lines.add(toLine(allocationService.allocateItems(accessory, start, end, 1).get(0), durationDays));
         }
 
-        if (activeItems.isEmpty()) {
-            throw new ConflictException("Biến thể " + (variant.getSize() != null ? variant.getSize() : "") +
-                    " của sản phẩm này hiện chưa có món đồ vật lý khả dụng trong kho");
-        }
+        BigDecimal grossRental = lines.stream().map(BookingLine::rentalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+        CouponApplyResponse discount = discountService.calculateOnlineDiscount(request, mainLine.rentalPrice(), grossRental);
 
-        // Find overlapping bookings
-        List<BookingItem> overlappingBookings = bookingItemRepository.findOverlappingItems(
-                variant.getId(),
-                request.getRentalStartDate().minusDays(bufferDays + 14),
-                request.getRentalEndDate().plusDays(bufferDays + 14),
-                BookingStatus.CANCELLED
-        );
+        return saveDraft(BookingDraft.builder()
+                .customerName(request.getCustomerName())
+                .customerPhone(request.getCustomerPhone())
+                .customerEmail(request.getCustomerEmail())
+                .deliveryMethod(request.getDeliveryMethod())
+                .deliveryAddress(request.getDeliveryAddress())
+                .rentalStartDate(start)
+                .rentalEndDate(end)
+                .note(request.getNote())
+                .lines(lines)
+                .discountAmount(discount.discountAmount())
+                .couponCode(discount.code())
+                .studentDiscount(request.isStudentDiscount())
+                .studentCardImageUrl(request.isStudentDiscount() ? request.getStudentCardImageUrl() : null)
+                .initialStatus(BookingStatus.PENDING)
+                .createdBy(CUSTOMER_ACTOR)
+                .historyNote("Đơn đặt thuê tạo trực tuyến trên website")
+                .build());
+    }
 
-        Set<Long> busyItemIds = new HashSet<>();
-        for (BookingItem bi : overlappingBookings) {
-            if (bi.getProductItem() == null) continue;
-            boolean overlaps = isIntervalOverlappingWithBuffer(
-                    request.getRentalStartDate(), request.getRentalEndDate(),
-                    bi.getRentalStartDate(), bi.getRentalEndDate(),
-                    bufferDays
-            );
-            if (overlaps) {
-                busyItemIds.add(bi.getProductItem().getId());
-            }
-        }
+    /** Ghi đơn đã phân bổ đồ và tính giá; dùng chung cho đơn lẻ, combo và đơn nhóm. */
+    @Transactional
+    public BookingResponse saveDraft(BookingDraft draft) {
+        BigDecimal grossRental = draft.lines().stream().map(BookingLine::rentalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalDeposit = draft.lines().stream().map(BookingLine::depositPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal discount = draft.discountAmount() != null ? draft.discountAmount() : BigDecimal.ZERO;
+        Customer customer = customerService.findOrCreateCustomer(
+                draft.customerName(), draft.customerPhone(), draft.customerEmail(), draft.deliveryAddress());
+        // Chỉ đơn chờ cọc mới có hạn giữ chỗ (BOK-007)
+        LocalDateTime holdExpiresAt = draft.initialStatus() == BookingStatus.PENDING
+                ? LocalDateTime.now().plusMinutes(systemSettingService.getSettings().holdDurationMinutes())
+                : null;
 
-        // Pick first available physical item
-        ProductItem allocatedItem = null;
-        for (ProductItem item : activeItems) {
-            if (!busyItemIds.contains(item.getId())) {
-                allocatedItem = item;
-                break;
-            }
-        }
-
-        if (allocatedItem == null) {
-            throw new ConflictException(
-                    "Rất tiếc, sản phẩm '" + product.getName() + "' (Size " +
-                    (variant.getSize() != null ? variant.getSize() : "Chuẩn") +
-                    ") đã kín lịch trong khoảng thời gian từ " +
-                    request.getRentalStartDate() + " đến " + request.getRentalEndDate() +
-                    ". Vui lòng chọn ngày khác hoặc mẫu khác."
-            );
-        }
-
-        // Calculate pricing
-        BigDecimal rentalPricePerDay = product.getRentalPrice() != null ? product.getRentalPrice() : BigDecimal.ZERO;
-        BigDecimal totalRentalPrice = rentalPricePerDay.multiply(BigDecimal.valueOf(durationDays));
-
-        BigDecimal depositPrice = product.getDepositPrice() != null ? product.getDepositPrice() : BigDecimal.ZERO;
-
-        // Generate unique booking code: BKyyyyMMdd-XXXX
-        String bookingCode = generateUniqueBookingCode();
-
-        // Build Booking entity
         Booking booking = Booking.builder()
-                .bookingCode(bookingCode)
-                .customerName(request.getCustomerName().trim())
-                .customerPhone(request.getCustomerPhone().trim())
-                .customerEmail(request.getCustomerEmail() != null ? request.getCustomerEmail().trim() : null)
-                .deliveryMethod(request.getDeliveryMethod() != null ? request.getDeliveryMethod() : "PICKUP_STORE")
-                .deliveryAddress(request.getDeliveryAddress() != null ? request.getDeliveryAddress().trim() : null)
-                .rentalStartDate(request.getRentalStartDate())
-                .rentalEndDate(request.getRentalEndDate())
-                .holdExpiresAt(LocalDateTime.now().plusMinutes(holdDurationMinutes))
-                .extensionCount(0)
-                .status(BookingStatus.PENDING)
-                .totalRentalPrice(totalRentalPrice)
-                .totalDepositPrice(depositPrice)
-                .note(request.getNote() != null ? request.getNote().trim() : null)
+                .bookingCode(generateUniqueBookingCode(draft.isGroupOrder()))
+                .customerId(customer.getId())
+                .customerName(draft.customerName().trim())
+                .customerPhone(draft.customerPhone().trim())
+                .customerEmail(trimToNull(draft.customerEmail()))
+                .deliveryMethod(draft.deliveryMethod() != null ? draft.deliveryMethod() : "PICKUP_STORE")
+                .deliveryAddress(trimToNull(draft.deliveryAddress()))
+                .rentalStartDate(draft.rentalStartDate())
+                .rentalEndDate(draft.rentalEndDate())
+                .holdExpiresAt(holdExpiresAt)
+                .status(draft.initialStatus())
+                .totalRentalPrice(grossRental.subtract(discount))
+                .totalDepositPrice(totalDeposit)
+                .discountAmount(discount)
+                .couponCode(draft.couponCode())
+                .isStudentDiscount(draft.studentDiscount())
+                .studentCardImageUrl(draft.studentCardImageUrl())
+                .comboName(draft.comboName())
+                .isGroupOrder(draft.isGroupOrder())
+                .groupName(draft.groupName())
+                .note(trimToNull(draft.note()))
                 .build();
 
-        // Build BookingItem entity
-        BookingItem bookingItem = BookingItem.builder()
-                .booking(booking)
-                .productItem(allocatedItem)
-                .variant(variant)
-                .rentalStartDate(request.getRentalStartDate())
-                .rentalEndDate(request.getRentalEndDate())
-                .rentalPrice(totalRentalPrice)
-                .depositPrice(depositPrice)
-                .build();
-
-        booking.getItems().add(bookingItem);
+        for (BookingLine line : draft.lines()) {
+            booking.getItems().add(BookingItem.builder()
+                    .booking(booking)
+                    .productItem(line.item())
+                    .variant(line.item().getVariant())
+                    .rentalStartDate(draft.rentalStartDate())
+                    .rentalEndDate(draft.rentalEndDate())
+                    .rentalPrice(line.rentalPrice())
+                    .depositPrice(line.depositPrice())
+                    .memberName(line.memberName())
+                    .memberPhone(line.memberPhone())
+                    .build());
+        }
 
         Booking savedBooking = bookingRepository.save(booking);
-
-        BookingStatusHistory initialHistory = BookingStatusHistory.builder()
+        discountService.recordCouponUsage(savedBooking);
+        bookingStatusHistoryRepository.save(BookingStatusHistory.builder()
                 .booking(savedBooking)
-                .fromStatus(null)
-                .toStatus(BookingStatus.PENDING)
-                .changedBy("CUSTOMER")
-                .note("Đơn đặt thuê tạo trực tuyến trên website")
-                .build();
-        bookingStatusHistoryRepository.save(initialHistory);
-
-        log.info("Đã tạo thành công đơn đặt thuê {} cho khách hàng {} (Item #{})",
-                bookingCode, request.getCustomerName(), allocatedItem.getId());
+                .toStatus(draft.initialStatus())
+                .changedBy(draft.createdBy())
+                .note(draft.historyNote())
+                .build());
+        log.info("Đã tạo đơn đặt thuê {} gồm {} món đồ", savedBooking.getBookingCode(), draft.lines().size());
 
         // Kích hoạt gửi email xác nhận đặt lịch tự động nếu khách có nhập email (SET-003 & BOK-001)
         emailNotificationService.sendBookingConfirmation(savedBooking);
 
-        return mapToResponse(savedBooking, durationDays);
+        BookingResponse response = mapToResponse(savedBooking);
+        return CUSTOMER_ACTOR.equals(draft.createdBy()) ? toPublicResponse(response) : response;
+    }
+
+    private BookingLine toLine(ProductItem item, int durationDays) {
+        Product product = item.getVariant().getProduct();
+        BigDecimal rental = allocationService.calculateRental(product, durationDays);
+        return BookingLine.builder()
+                .item(item)
+                .rentalPrice(rental)
+                .depositPrice(allocationService.calculateDeposit(product, rental))
+                .build();
+    }
+
+    /** Chọn biến thể còn trống cho từng phụ kiện, sắp theo ID để các đơn khóa dữ liệu cùng một thứ tự (CAT-007 BR-02). */
+    private List<ProductVariant> findAccessoryVariants(List<Long> productIds, LocalDate start, LocalDate end) {
+        if (productIds == null || productIds.isEmpty()) {
+            return List.of();
+        }
+        List<ProductVariant> result = new ArrayList<>();
+        for (Long productId : new TreeSet<>(productIds)) {
+            List<ProductVariant> variants = productVariantRepository.findByProductId(productId);
+            boolean isAccessory = variants.stream().map(ProductVariant::getProduct).anyMatch(accessory ->
+                    accessory.getStatus() == ProductStatus.ACTIVE && accessory.getCategory().getType() == CategoryType.ACCESSORY);
+            if (!isAccessory) {
+                throw new BadRequestException("Phụ kiện thuê kèm không hợp lệ (ID: " + productId + ")");
+            }
+            result.add(variants.stream()
+                    .filter(candidate -> allocationService.countAvailableItems(candidate, start, end) > 0)
+                    .findFirst()
+                    .orElse(variants.get(0)));
+        }
+        result.sort(Comparator.comparing(ProductVariant::getId));
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -235,11 +242,7 @@ public class BookingService {
                 status, search, startDate, endDate, todayDeliver, todayReturn, overdue
         );
         Page<Booking> page = bookingRepository.findAll(spec, pageable);
-        return page.map(b -> {
-            int durationDays = (int) ChronoUnit.DAYS.between(b.getRentalStartDate(), b.getRentalEndDate()) + 1;
-            if (durationDays < 1) durationDays = 1;
-            return mapToResponse(b, durationDays);
-        });
+        return page.map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)
@@ -247,10 +250,7 @@ public class BookingService {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt thuê với ID: " + id));
 
-        int durationDays = (int) ChronoUnit.DAYS.between(booking.getRentalStartDate(), booking.getRentalEndDate()) + 1;
-        if (durationDays < 1) durationDays = 1;
-
-        return mapToResponse(booking, durationDays);
+        return mapToResponse(booking);
     }
 
     @Transactional
@@ -275,6 +275,9 @@ public class BookingService {
         if (targetStatus == BookingStatus.CONFIRMED || targetStatus == BookingStatus.DEPOSITED) {
             booking.setHoldExpiresAt(null);
         }
+        if (targetStatus == BookingStatus.CANCELLED && currentStatus != BookingStatus.CANCELLED) {
+            discountService.releaseCoupon(booking);
+        }
 
         // Đồng bộ trạng thái món đồ thực tế (ProductItem)
         if (booking.getItems() != null) {
@@ -291,10 +294,13 @@ public class BookingService {
                             item.setStatus(ProductItemStatus.LAUNDRY);
                             item.setRentalCount(item.getRentalCount() + 1);
                             productItemRepository.save(item);
+                            laundryService.syncWithItemStatus(item, changedBy);
                             log.info("Món đồ #{} chuyển sang trạng thái LAUNDRY, rentalCount={}", item.getItemCode(), item.getRentalCount());
                         }
                         case COMPLETED -> {
-                            if (item.getStatus() == ProductItemStatus.LAUNDRY || item.getStatus() == ProductItemStatus.RENTED) {
+                            // Đồ còn trong hàng đợi giặt ủi chỉ sẵn sàng sau khi nghiệm thu (CAT-008 BR-04)
+                            boolean isLaundryDone = item.getStatus() == ProductItemStatus.LAUNDRY && !laundryService.hasOpenTask(item.getId());
+                            if (isLaundryDone || item.getStatus() == ProductItemStatus.RENTED) {
                                 item.setStatus(ProductItemStatus.AVAILABLE);
                                 productItemRepository.save(item);
                                 log.info("Món đồ #{} hoàn tất đơn và chuyển về AVAILABLE", item.getItemCode());
@@ -329,10 +335,7 @@ public class BookingService {
         // Kích hoạt gửi email tự động tương ứng theo trạng thái đơn (SET-003)
         emailNotificationService.sendBookingStatusNotification(saved, targetStatus);
 
-        int durationDays = (int) ChronoUnit.DAYS.between(saved.getRentalStartDate(), saved.getRentalEndDate()) + 1;
-        if (durationDays < 1) durationDays = 1;
-
-        return mapToResponse(saved, durationDays);
+        return mapToResponse(saved);
     }
 
     /**
@@ -364,76 +367,95 @@ public class BookingService {
         return count;
     }
 
+    /** Đơn thuê cho website; thông tin nội bộ đã được lược bỏ. */
     @Transactional(readOnly = true)
     public BookingResponse getBookingByCode(String bookingCode) {
         Booking booking = bookingRepository.findByBookingCode(bookingCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt thuê với mã: " + bookingCode));
-
-        int durationDays = (int) ChronoUnit.DAYS.between(booking.getRentalStartDate(), booking.getRentalEndDate()) + 1;
-        if (durationDays < 1) durationDays = 1;
-
-        return mapToResponse(booking, durationDays);
+        return toPublicResponse(mapToResponse(booking));
     }
 
     @Transactional(readOnly = true)
     public BookingResponse trackBooking(BookingTrackingRequest request) {
-        String code = request.getBookingCode() != null ? request.getBookingCode().trim() : "";
-        Booking booking = bookingRepository.findByBookingCode(code)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt thuê phù hợp. Vui lòng kiểm tra lại mã đơn và số điện thoại"));
+        return toPublicResponse(mapToResponse(findVerifiedBooking(request.getBookingCode(), request.getPhone())));
+    }
 
-        // Match phone with normalization (BR-01)
-        if (!isPhoneMatching(booking.getCustomerPhone(), request.getPhone())) {
-            throw new ResourceNotFoundException("Không tìm thấy đơn đặt thuê phù hợp. Vui lòng kiểm tra lại mã đơn và số điện thoại");
-        }
+    /** Tìm đơn theo cặp mã đơn + số điện thoại, dùng cho mọi thao tác tự phục vụ của khách (BOK-005 BR-01). */
+    @Transactional(readOnly = true)
+    public Booking findVerifiedBooking(String bookingCode, String phone) {
+        String code = bookingCode != null ? bookingCode.trim() : "";
+        return bookingRepository.findByBookingCode(code)
+                .filter(booking -> isPhoneMatching(booking.getCustomerPhone(), phone))
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy đơn đặt thuê phù hợp. Vui lòng kiểm tra lại mã đơn và số điện thoại"));
+    }
 
-        int durationDays = (int) ChronoUnit.DAYS.between(booking.getRentalStartDate(), booking.getRentalEndDate()) + 1;
-        if (durationDays < 1) durationDays = 1;
-
-        BookingResponse response = mapToResponse(booking, durationDays);
-
-        // Sanitize sensitive admin/staff info for guest customer tracking (BR-02)
-        if (response.getStatusHistories() != null) {
-            List<BookingStatusHistoryResponse> sanitizedHistories = response.getStatusHistories().stream()
-                    .map(h -> {
-                        String displayActor = "CUSTOMER".equalsIgnoreCase(h.getChangedBy()) ? "CUSTOMER" : "CHICKIE_STUDIO";
-                        return BookingStatusHistoryResponse.builder()
-                                .id(h.getId())
-                                .fromStatus(h.getFromStatus())
-                                .toStatus(h.getToStatus())
-                                .changedBy(displayActor)
-                                .note(h.getNote())
-                                .createdAt(h.getCreatedAt())
-                                .build();
-                    })
-                    .toList();
-            response.setStatusHistories(sanitizedHistories);
-        }
-
+    /** Ẩn tên nhân viên và các trường nội bộ trước khi trả về website (BOK-005 BR-02, CUS-002 BR-02). */
+    private BookingResponse toPublicResponse(BookingResponse response) {
+        response.setStatusHistories(response.getStatusHistories().stream()
+                .map(history -> BookingStatusHistoryResponse.builder()
+                        .id(history.getId())
+                        .fromStatus(history.getFromStatus())
+                        .toStatus(history.getToStatus())
+                        .changedBy(CUSTOMER_ACTOR.equalsIgnoreCase(history.getChangedBy()) ? CUSTOMER_ACTOR : "CHICKIE_STUDIO")
+                        .note(history.getNote())
+                        .createdAt(history.getCreatedAt())
+                        .build())
+                .toList());
+        response.setCustomerId(null);
+        response.setStudentCardImageUrl(null);
+        response.setIsBlacklisted(null);
+        response.setBlacklistReason(null);
         return response;
     }
 
-    boolean isPhoneMatching(String phone1, String phone2) {
-        if (phone1 == null || phone2 == null) return false;
-        String p1 = phone1.replaceAll("[^0-9]", "");
-        String p2 = phone2.replaceAll("[^0-9]", "");
-        if (p1.startsWith("84")) p1 = "0" + p1.substring(2);
-        if (p2.startsWith("84")) p2 = "0" + p2.substring(2);
-        return p1.equals(p2);
+    /** Nhân viên hủy ưu đãi HSSV khi khách không xuất trình được thẻ hợp lệ (CUS-004). */
+    @Transactional
+    public BookingResponse revokeStudentDiscount(Long id, String username) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn đặt thuê với ID: " + id));
+        if (!Boolean.TRUE.equals(booking.getIsStudentDiscount())) {
+            throw new BadRequestException("Đơn thuê này không áp dụng ưu đãi học sinh - sinh viên");
+        }
+        if (booking.getStatus() == BookingStatus.COMPLETED || booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BadRequestException("Không thể thay đổi ưu đãi của đơn đã kết thúc");
+        }
+        BigDecimal discount = booking.getDiscountAmount();
+        booking.setTotalRentalPrice(booking.getTotalRentalPrice().add(discount));
+        booking.setDiscountAmount(BigDecimal.ZERO);
+        booking.setIsStudentDiscount(false);
+        bookingStatusHistoryRepository.save(BookingStatusHistory.builder()
+                .booking(booking)
+                .fromStatus(booking.getStatus())
+                .toStatus(booking.getStatus())
+                .action("REVOKE_STUDENT_DISCOUNT")
+                .changedBy(username)
+                .note("Hủy ưu đãi HSSV, cộng lại " + discount.toPlainString() + " đ vào tiền thuê")
+                .build());
+        return mapToResponse(bookingRepository.save(booking));
     }
 
-    private String generateUniqueBookingCode() {
-        String datePrefix = DateTimeFormatter.ofPattern("yyyyMMdd").format(LocalDate.now());
-        for (int i = 0; i < 10; i++) {
-            String randomSuffix = UUID.randomUUID().toString().replace("-", "").substring(0, 4).toUpperCase();
-            String code = "BK" + datePrefix + "-" + randomSuffix;
+    boolean isPhoneMatching(String phone1, String phone2) {
+        return PhoneUtils.matches(phone1, phone2);
+    }
+
+    private String generateUniqueBookingCode(boolean groupOrder) {
+        String date = DateTimeFormatter.ofPattern("yyyyMMdd").format(LocalDate.now());
+        String prefix = groupOrder ? "BK-GRP-" + date + "-" : "BK" + date + "-";
+        for (int i = 0; i < MAX_CODE_ATTEMPTS; i++) {
+            String code = prefix + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
             if (!bookingRepository.existsByBookingCode(code)) {
                 return code;
             }
         }
-        return "BK" + datePrefix + "-" + System.currentTimeMillis() % 10000;
+        return prefix + System.currentTimeMillis();
     }
 
-    private BookingResponse mapToResponse(Booking booking, int durationDays) {
+    private static String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private BookingResponse mapToResponse(Booking booking) {
         List<BookingItemResponse> itemResponses = new ArrayList<>();
         if (booking.getItems() != null) {
             for (BookingItem bi : booking.getItems()) {
@@ -457,6 +479,10 @@ public class BookingService {
                         .rentalEndDate(bi.getRentalEndDate())
                         .rentalPrice(bi.getRentalPrice())
                         .depositPrice(bi.getDepositPrice())
+                        .productId(bi.getVariant() != null && bi.getVariant().getProduct() != null ? bi.getVariant().getProduct().getId() : null)
+                        .productSlug(bi.getVariant() != null && bi.getVariant().getProduct() != null ? bi.getVariant().getProduct().getSlug() : null)
+                        .memberName(bi.getMemberName())
+                        .memberPhone(bi.getMemberPhone())
                         .build());
             }
         }
@@ -485,7 +511,19 @@ public class BookingService {
                 ? new ArrayList<>(booking.getStatus().getValidNextStatuses())
                 : Collections.emptyList();
 
+        Optional<Customer> customer = customerService.findById(booking.getCustomerId());
+
         return BookingResponse.builder()
+                .customerId(booking.getCustomerId())
+                .discountAmount(booking.getDiscountAmount())
+                .couponCode(booking.getCouponCode())
+                .isStudentDiscount(booking.getIsStudentDiscount())
+                .studentCardImageUrl(booking.getStudentCardImageUrl())
+                .comboName(booking.getComboName())
+                .isGroupOrder(booking.getIsGroupOrder())
+                .groupName(booking.getGroupName())
+                .isBlacklisted(customer.map(Customer::getIsBlacklisted).orElse(false))
+                .blacklistReason(customer.map(Customer::getBlacklistReason).orElse(null))
                 .id(booking.getId())
                 .bookingCode(booking.getBookingCode())
                 .customerName(booking.getCustomerName())
@@ -495,7 +533,7 @@ public class BookingService {
                 .deliveryAddress(booking.getDeliveryAddress())
                 .rentalStartDate(booking.getRentalStartDate())
                 .rentalEndDate(booking.getRentalEndDate())
-                .durationDays(durationDays)
+                .durationDays(BookingAllocationService.durationDays(booking.getRentalStartDate(), booking.getRentalEndDate()))
                 .holdExpiresAt(booking.getHoldExpiresAt())
                 .extensionCount(booking.getExtensionCount())
                 .status(booking.getStatus())
@@ -510,7 +548,7 @@ public class BookingService {
                 .build();
     }
 
-        /**
+    /**
      * Gia hạn thêm thời gian giữ chỗ cọc cho đơn thuê PENDING (BOK-007, BR-04).
      */
     @Transactional
@@ -549,9 +587,7 @@ public class BookingService {
         log.info("Nhân viên {} đã gia hạn đơn {} thêm {} phút (Lần {}/3, Hạn mới: {})",
                 username, booking.getBookingCode(), request.getAdditionalMinutes(), booking.getExtensionCount(), newExpiry);
 
-        int durationDays = (int) ChronoUnit.DAYS.between(savedBooking.getRentalStartDate(), savedBooking.getRentalEndDate()) + 1;
-        if (durationDays < 1) durationDays = 1;
-        return mapToResponse(savedBooking, durationDays);
+        return mapToResponse(savedBooking);
     }
 
     /**
@@ -583,6 +619,7 @@ public class BookingService {
                     .build();
             bookingStatusHistoryRepository.save(history);
             bookingRepository.save(booking);
+            discountService.releaseCoupon(booking);
 
             // Bắn email thông báo hủy giữ chỗ bất đồng bộ
             try {
@@ -598,33 +635,16 @@ public class BookingService {
         return releasedCount;
     }
 
-/**
-     * Tính toán số ngày đệm giặt ủi an toàn (BR-01, BOK-002):
-     * - Trang phục (Váy, Áo dài): 1 ngày đệm sau ngày trả để giặt hấp sấy.
-     * - Máy ảnh, thiết bị hoặc dịch vụ chụp ảnh: 0 ngày đệm (chỉ kiểm tra pin/thẻ nhớ).
-     */
+    /** Số ngày đệm theo loại sản phẩm, lấy từ cấu hình hệ thống (BR-01, BOK-002, SET-001). */
     public int calculateBufferDays(Product product) {
-        if (product != null && product.getCategory() != null && product.getCategory().getType() != null) {
-            CategoryType type = product.getCategory().getType();
-            if (type == CategoryType.PHOTOGRAPHY || type == CategoryType.CAMERA) {
-                return 0;
-            }
-        }
-        return 1;
+        return allocationService.calculateBufferDays(product);
     }
 
-    /**
-     * Kiểm tra giao thoa giữa 2 khoảng thời gian thuê có tính ngày đệm giặt ủi (BOK-002).
-     * Hai khoảng thời gian [StartA, EndA + buffer] và [StartB, EndB + buffer] giao thoa khi:
-     * StartA <= EndB + buffer VÀ StartB <= EndA + buffer.
-     */
     public boolean isIntervalOverlappingWithBuffer(
             LocalDate startA, LocalDate endA,
             LocalDate startB, LocalDate endB,
             int bufferDays
     ) {
-        LocalDate blockedEndA = endA.plusDays(bufferDays);
-        LocalDate blockedEndB = endB.plusDays(bufferDays);
-        return !startA.isAfter(blockedEndB) && !startB.isAfter(blockedEndA);
+        return allocationService.isOverlapping(startA, endA, startB, endB, bufferDays);
     }
 }

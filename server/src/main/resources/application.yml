@@ -39,7 +39,7 @@ spring:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:dngngx2077@gmail.com}
-    password: ${MAIL_PASSWORD:murthzgtyhkttooc}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -53,16 +53,29 @@ spring:
     cache: false
 
 chickie:
+  security:
+    admin-initial-password: ${ADMIN_INITIAL_PASSWORD:} # Thay mật khẩu mặc định của admin ở lần chạy đầu
   jwt:
-    secret: ${JWT_SECRET:4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e}
+    secret: ${JWT_SECRET:} # Bắt buộc, tối thiểu 32 ký tự; thiếu thì server không khởi động
     access-token-expiration-ms: 900000       # 15 phút
     refresh-token-expiration-ms: 604800000   # 7 ngày
   mail:
     from-email: ${MAIL_FROM:dngngx2077@gmail.com}
     from-name: ${MAIL_FROM_NAME:Chickie Studio}
     enabled: ${MAIL_ENABLED:true}
+  client:
+    base-url: ${CLIENT_BASE_URL:http://localhost:3000}
+  server:
+    public-url: ${SERVER_PUBLIC_URL:http://localhost:8080}
+  payment:
+    vnpay: # Để trống tmn-code / hash-secret thì cổng VNPay tự tắt
+      tmn-code: ${VNPAY_TMN_CODE:}
+      hash-secret: ${VNPAY_HASH_SECRET:}
+      pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
   upload:
     dir: ${CHICKIE_UPLOAD_DIR:uploads}
   booking:
-    hold-duration-minutes: ${BOOKING_HOLD_DURATION_MINUTES:120}
     hold-cleanup-interval-ms: ${BOOKING_HOLD_CLEANUP_INTERVAL_MS:180000}
+    overdue-cron: ${BOOKING_OVERDUE_CRON:0 5 0 * * *}
+  notification:
+    reminder-cron: ${NOTIFICATION_REMINDER_CRON:0 0 8 * * *}

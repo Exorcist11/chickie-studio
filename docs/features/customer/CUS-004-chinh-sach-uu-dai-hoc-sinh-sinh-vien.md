@@ -7,10 +7,10 @@
 | **Module** | CUS (Customer & Student Policy) |
 | **Phạm vi** | CRM, SERVER, CLIENT |
 | **Ưu tiên** | P2 - Định vị phân khúc mục tiêu |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CUS-001`, `PAY-001` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -106,5 +107,11 @@ sequenceDiagram
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Tài liệu đặc tả `CUS-004` hoàn thành.
-- [ ] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+- [x] Tài liệu đặc tả `CUS-004` hoàn thành.
+- [x] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Ưu đãi 10% cho học sinh, sinh viên khi tải ảnh thẻ; nhân viên duyệt trên CRM. Migration V26.
+  - Khác với đặc tả hoặc cần lưu ý: Chỉ giảm trên món chính, không giảm trên phụ kiện.

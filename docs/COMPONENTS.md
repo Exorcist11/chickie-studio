@@ -170,3 +170,19 @@ CRM được chuẩn hóa hoàn toàn theo chuẩn **shadcn/ui**, loại bỏ 10
 
 *Trang xem trước CRM*: Môi trường Dev (`crm/src/pages/DevComponentsPage.tsx`).
 *Tổng tỷ lệ bao phủ CRM hiện tại*: **96.58% statements / lines, 91.11% branches, 85.71% functions** (133 tests passed, 0 inline CSS, không Ant Design).
+
+### 2.3. Component dùng chung bổ sung
+
+| Tên Component | Vị trí thư mục | Công dụng |
+| :--- | :--- | :--- |
+| **FormModal** | `crm/src/components/common/FormModal/` | Modal chứa form tạo, sửa |
+| **ReasonModal** | `crm/src/components/common/ReasonModal/` | Modal bắt buộc nhập lý do |
+| **PillTabs** | `crm/src/components/common/PillTabs/` | Tab lọc dạng viên |
+| **ProductPicker** | `crm/src/components/common/ProductPicker/` | Tìm và chọn sản phẩm |
+| **ImageUrlField** | `crm/src/components/common/ImageUrlField/` | Nhập URL hoặc tải ảnh lên |
+| **HotspotEditor** | `crm/src/components/common/HotspotEditor/` | Ghim sản phẩm lên ảnh lookbook |
+| **SignaturePad** | `crm/src/components/common/SignaturePad/` | Ký tay trên biên bản |
+| **AnnouncementBar** | `client/src/components/common/AnnouncementBar/` | Dòng thông báo đầu trang |
+| **PageIntro** | `client/src/components/common/PageIntro/` | Phần mở đầu trang |
+| **CopyButton** | `client/src/components/common/CopyButton/` | Nút sao chép |
+| **RemoteImage** | `client/src/components/common/RemoteImage/` | Ảnh từ máy chủ ngoài danh sách tối ưu |

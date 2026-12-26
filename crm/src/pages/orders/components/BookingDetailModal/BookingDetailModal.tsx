@@ -19,7 +19,7 @@ import {
 import { Modal } from "../../../../components/common/Modal";
 import { StatusBadge } from "../../../../components/common/StatusBadge";
 import { Button } from "../../../../components/ui/Button";
-import { BookingResponse, BookingStatus } from "../../../../types/booking";
+import { BookingItemResponse, BookingResponse, BookingStatus } from "../../../../types/booking";
 import { PaymentResponse, TransactionType, CollectPaymentInput, RefundPaymentInput } from "../../../../types/payment";
 import {
   useBookingPaymentSummaryQuery,
@@ -40,6 +40,10 @@ import {
 import { DamageSection } from "../DamageSection";
 import { AddDamageModal } from "../AddDamageModal";
 import { VoidDamageModal } from "../VoidDamageModal";
+import { BookingHighlights } from "../BookingHighlights";
+import { ChangeVariantModal } from "../ChangeVariantModal";
+import { EmailHistorySection } from "../EmailHistorySection";
+import { HandoverSection } from "../HandoverSection";
 import styles from "./BookingDetailModal.module.scss";
 
 export interface BookingDetailModalProps {
@@ -59,6 +63,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [copiedCode, setCopiedCode] = useState(false);
+  const [changingItem, setChangingItem] = useState<BookingItemResponse>();
   const [copiedBarcode, setCopiedBarcode] = useState<string | null>(null);
   const [collectModalOpen, setCollectModalOpen] = useState(false);
   const [collectType, setCollectType] = useState<TransactionType>("DEPOSIT");
@@ -171,6 +176,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     booking.status === "PENDING" ||
     booking.status === "CONFIRMED" ||
     booking.status === "DEPOSITED";
+
+  // Đổi size trước khi giao đồ (BOK-008)
+  const canChangeVariant = booking.status === "CONFIRMED" || booking.status === "DEPOSITED";
 
   const renderPrimaryAction = () => {
     switch (booking.status) {
@@ -293,6 +301,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
       }
     >
       <div className={styles.modalBody}>
+        <BookingHighlights booking={booking} />
+
         {/* Customer & Delivery Card */}
         <div className={styles.cardSection}>
           <h4 className={styles.sectionTitle}>
@@ -377,6 +387,11 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     <span className={styles.itemName}>
                       {item.productName || "Sản phẩm thuê"}
                     </span>
+                    {item.memberName && (
+                      <span className="text-xs text-ink-muted">
+                        {[item.memberName, item.memberPhone].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
                     <div className={styles.itemTags}>
                       {item.variantSize && (
                         <span className={styles.variantTag}>Size {item.variantSize}</span>
@@ -402,6 +417,11 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                             )}
                           </button>
                         </span>
+                      )}
+                      {canChangeVariant && item.productId && (
+                        <Button variant="tertiary" className="text-xs" onClick={() => setChangingItem(item)}>
+                          {t("orders.changeVariant.action")}
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -454,6 +474,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           onOpenVoidModal={handleOpenVoidModal}
         />
 
+        <HandoverSection booking={booking} />
+
         {/* Damage & Surcharges Section */}
         <DamageSection
           bookingId={booking.id}
@@ -462,6 +484,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           onOpenAddModal={handleOpenAddDamage}
           onOpenVoidModal={handleOpenVoidDamage}
         />
+
+        <EmailHistorySection booking={booking} />
 
         {/* Audit Trail / History */}
         <div className={styles.cardSection}>
@@ -554,6 +578,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         }}
         onConfirm={handleConfirmVoidDamage}
       />
+      {changingItem && (
+        <ChangeVariantModal bookingId={booking.id} item={changingItem} onClose={() => setChangingItem(undefined)} />
+      )}
     </>
   );
 };

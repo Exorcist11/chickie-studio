@@ -67,6 +67,9 @@ class DispatchServiceTest {
     @Mock
     private BookingService bookingService;
 
+    @Mock
+    private BookingDiscountService discountService;
+
     @InjectMocks
     private DispatchService dispatchService;
 
@@ -601,9 +604,14 @@ class DispatchServiceTest {
     // 5. RESCHEDULE BOOKING TESTS
     // ==========================================
 
+    private void stubNoDiscount() {
+        when(discountService.recalculateDiscount(any(), any(), any())).thenReturn(BigDecimal.ZERO);
+    }
+
     @Test
     @DisplayName("rescheduleBooking: Thành công dời ngày thuê và tính toán lại giá thuê")
     void rescheduleBooking_Success() {
+        stubNoDiscount();
         RescheduleBookingRequest request = RescheduleBookingRequest.builder()
                 .bookingId(201L)
                 .newStartDate(LocalDate.of(2026, 11, 10))
@@ -633,6 +641,7 @@ class DispatchServiceTest {
     @Test
     @DisplayName("rescheduleBooking: Khi username rỗng/null thì mặc định changedBy là STAFF")
     void rescheduleBooking_DefaultUsername() {
+        stubNoDiscount();
         RescheduleBookingRequest request = RescheduleBookingRequest.builder()
                 .bookingId(201L)
                 .newStartDate(LocalDate.of(2026, 11, 10))

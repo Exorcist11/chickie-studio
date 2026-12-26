@@ -37,6 +37,7 @@ export default defineConfig({
         "**/DevComponentsPage.tsx",
         "src/main.tsx",
         "src/App.tsx",
+        "src/test/**",
         "src/pages/**",
         "src/components/ui/primitives/**",
         "vite.config.ts",

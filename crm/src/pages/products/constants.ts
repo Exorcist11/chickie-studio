@@ -1,5 +1,5 @@
 import React from "react";
-import { Shirt, Camera, Sparkles } from "lucide-react";
+import { Shirt, Camera, Sparkles, Gem } from "lucide-react";
 import { CategoryType } from "../../types/category";
 
 export interface PillarProductConfig {
@@ -146,5 +146,42 @@ export const PILLAR_PRODUCT_CONFIG: Record<CategoryType, PillarProductConfig> = 
     materialPlaceholder: "Ví dụ: Trả 100% file gốc, blend màu 30 ảnh, retouch da chuyên sâu 10 ảnh, hỗ trợ đạo cụ...",
     occasionLabel: "Thời lượng chụp & Địa điểm / Makeup",
     occasionPlaceholder: "Ví dụ: 2 giờ chụp, miễn phí makeup & làm tóc cơ bản, 1 concept trang phục...",
+  },
+  ACCESSORY: {
+    type: "ACCESSORY",
+    name: "Phụ kiện",
+    badgeLabel: "PHỤ KIỆN THUÊ KÈM",
+    modalSubtitle: "Thêm giày, túi, trang sức hoặc phụ kiện máy ảnh để khách thuê kèm",
+    icon: Gem,
+    specsTabLabel: "Chất liệu & Cách phối",
+    generalCardSubtitle: "Tên phụ kiện, danh mục và mã định danh",
+    codePlaceholder: "VD: PK-TUI-01",
+    namePlaceholder: "Ví dụ: Túi cầm tay đính ngọc trai",
+    rentalPriceLabel: "Giá thuê phụ kiện / ngày",
+    depositPriceLabel: "Tiền cọc phụ kiện",
+    depositPresets: [
+      { label: "100% giá thuê", calculate: (r) => r * 1 },
+      { label: "200% giá thuê", calculate: (r) => r * 2 },
+      { label: "100k", calculate: () => 100000 },
+      { label: "200k", calculate: () => 200000 },
+    ],
+    variantsTitle: "Biến thể phụ kiện (Kích cỡ & Màu sắc)",
+    variantsSubtitle: "Quản lý kích cỡ và màu sắc có sẵn trong kho",
+    quickChipsLabel: "+ Thêm nhanh Size:",
+    quickChips: ["Freesize", "36", "37", "38", "39"],
+    defaultVariant: { size: "Freesize", color: "Trắng", sku: "" },
+    sizeFieldLabel: "Kích cỡ",
+    sizePlaceholder: "Kích cỡ (Freesize, 37, 38...)",
+    colorFieldLabel: "Màu sắc",
+    colorPlaceholder: "Màu sắc (ví dụ: Trắng ngọc trai, Vàng đồng...)",
+    mediaTitle: "3. Hình ảnh phụ kiện",
+    mediaSubtitle: "Tải ảnh thực tế của phụ kiện",
+    mediaEmptyNotice: "Chưa có hình ảnh nào được tải lên cho phụ kiện này",
+    specsTitle: "4. Đặc tính phụ kiện",
+    specsSubtitle: "Chất liệu và cách phối gợi ý",
+    materialLabel: "Chất liệu",
+    materialPlaceholder: "Ví dụ: Ngọc trai nhân tạo, da PU...",
+    occasionLabel: "Phù hợp phối với",
+    occasionPlaceholder: "Ví dụ: Váy dạ hội, áo dài cưới...",
   },
 };

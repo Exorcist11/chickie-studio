@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { axe } from "vitest-axe";
 import { AvailabilityCalendar } from "./AvailabilityCalendar";
 import * as productApi from "@/lib/api/product";
@@ -26,7 +26,13 @@ describe("AvailabilityCalendar", () => {
   };
 
   beforeEach(() => {
+    // Lịch khóa các tháng đã qua nên test phải cố định ngày hiện tại
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T08:00:00") });
     vi.spyOn(productApi, "getPublicProductAvailability").mockResolvedValue(mockAvailability as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("renders calendar grid and header", async () => {

@@ -12,11 +12,13 @@ import {
   Button,
 } from "@/components/ui";
 import { ChevronRight, Sparkles, Shirt, ArrowLeft } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts, formatImageUrl } from "@/lib/api/product";
 
 interface CategoryPageProps {
   params: {
+    locale: string;
     slug: string;
   };
 }
@@ -33,12 +35,14 @@ export async function generateMetadata({
     };
   }
 
-  return {
+  return buildPageMetadata({
+    locale: params.locale,
+    path: `/categories/${category.slug}`,
     title: `${category.name} | Chickie Studio`,
     description:
       category.description ||
       `Thuê ${category.name} cao cấp, form chuẩn chụp ảnh tại Chickie Studio Hà Nội.`,
-  };
+  });
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
@@ -138,8 +142,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     slug={p.slug}
                     imageUrl={formatImageUrl(p.thumbnailUrl)}
                     price={p.rentalPrice}
-                    rating={5.0}
-                    reviewCount={28}
                     colors={[
                       { name: "Tiêu chuẩn", hex: "#641D2B" },
                       { name: "Trắng", hex: "#FFFFFF" },

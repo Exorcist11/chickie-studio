@@ -1,16 +1,26 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { Container, Section, Header, Footer } from "@/components/ui";
 import { Sparkles } from "lucide-react";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
-export const metadata: Metadata = {
-  title: "Danh Sách Sản Phẩm | Chickie Studio",
-  description:
-    "Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và combo máy ảnh Sony/Canon cho thuê tại Hà Nội.",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.products" });
+  return buildPageMetadata({
+    locale,
+    path: "/products",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 interface ProductsPageProps {
   searchParams?: {

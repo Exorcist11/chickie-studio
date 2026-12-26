@@ -1,5 +1,6 @@
 package com.chickiestudio.product.service;
 
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
 import com.chickiestudio.common.exception.BadRequestException;
 import com.chickiestudio.common.exception.ConflictException;
 import com.chickiestudio.common.exception.ResourceNotFoundException;
@@ -52,6 +53,9 @@ class ProductItemServiceTest {
 
     @Mock
     private ProductItemMapper productItemMapper;
+
+    @Mock
+    private LaundryMaintenanceService laundryService;
 
     @InjectMocks
     private ProductItemServiceImpl productItemService;

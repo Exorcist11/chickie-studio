@@ -82,6 +82,13 @@ export const CATEGORY_TYPE_CONFIG: Record<CategoryType, CategoryTypeConfig> = {
     badgeStyleClass: "typeBadge--photography",
     icon: Sparkles,
   },
+  ACCESSORY: {
+    value: "ACCESSORY",
+    labelKey: "category.types.accessory",
+    defaultLabel: "Phụ kiện",
+    badgeStyleClass: "typeBadge--accessory",
+    icon: Gem,
+  },
 };
 
 // Generates URL-friendly slugs from Vietnamese text

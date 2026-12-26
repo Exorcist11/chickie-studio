@@ -1,5 +1,12 @@
 package com.chickiestudio.booking.service;
 
+import com.chickiestudio.customer.entity.Customer;
+import com.chickiestudio.customer.service.CustomerService;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
+import com.chickiestudio.promotion.dto.CouponApplyResponse;
+import static org.mockito.Mockito.lenient;
+import com.chickiestudio.setting.service.SystemSettingService;
+import com.chickiestudio.support.TestServices;
 import com.chickiestudio.booking.dto.BookingResponse;
 import com.chickiestudio.booking.dto.ExtendHoldRequest;
 import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
@@ -19,10 +26,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -62,14 +67,31 @@ class BookingHoldServiceTest {
     @Mock
     private EmailNotificationService emailNotificationService;
 
-    @InjectMocks
+    @Mock
+    private BookingDiscountService discountService;
+
+    @Mock
+    private CustomerService customerService;
+
+    @Mock
+    private LaundryMaintenanceService laundryService;
+
+    private final SystemSettingService systemSettingService = TestServices.defaultSettings();
+
     private BookingService bookingService;
 
     private Booking pendingBooking;
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(bookingService, "holdDurationMinutes", 120);
+        bookingService = new BookingService(bookingRepository, bookingItemRepository, productVariantRepository,
+                productItemRepository, bookingStatusHistoryRepository, emailNotificationService,
+                new BookingAllocationService(productItemRepository, bookingItemRepository, systemSettingService),
+                discountService, customerService, laundryService, systemSettingService);
+        lenient().when(customerService.findOrCreateCustomer(any(), any(), any(), any()))
+                .thenReturn(Customer.builder().id(1L).build());
+        lenient().when(discountService.calculateOnlineDiscount(any(), any(), any()))
+                .thenReturn(new CouponApplyResponse(null, BigDecimal.ZERO, BigDecimal.ZERO));
 
         pendingBooking = Booking.builder()
                 .id(1L)

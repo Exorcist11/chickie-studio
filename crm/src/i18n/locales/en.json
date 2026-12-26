@@ -19,7 +19,10 @@
     "dateRange": "Date Range",
     "status": "Status",
     "export": "Export Excel",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "active": "Visible",
+    "hidden": "Hidden",
+    "showOnWebsite": "Show on website"
   },
   "orderStatus": {
     "PENDING": "Pending",
@@ -42,7 +45,9 @@
     "uploadText": "Drag and drop or click to upload photos",
     "uploadHint": "Supports JPG, PNG, WEBP (max 5MB/image)",
     "fileSizeError": "Image size exceeds 5MB!",
-    "fileTypeError": "Invalid file format!"
+    "fileTypeError": "Invalid file format!",
+    "chooseImage": "Choose image",
+    "removeImage": "Remove image {{index}}"
   },
   "kpi": {
     "revenue": "Revenue",
@@ -65,7 +70,12 @@
     "settings": "Settings",
     "categories": "Categories",
     "staffs": "Staff",
-    "calendar": "Dispatch Calendar"
+    "calendar": "Dispatch Calendar",
+    "fittings": "Fittings",
+    "laundry": "Laundry & repairs",
+    "combos": "Combos",
+    "coupons": "Coupons",
+    "content": "Website content"
   },
   "category": {
     "title": "Category Management",
@@ -92,7 +102,8 @@
       "all": "All Pillars",
       "costume": "Costume Rental",
       "camera": "Camera Rental",
-      "photography": "Photography Services"
+      "photography": "Photography Services",
+      "accessory": "Accessories"
     },
     "actions": "Actions",
     "delete": "Delete",
@@ -119,7 +130,8 @@
     "orderPriority": "Display Order",
     "orderHelper": "Lower numbers will be prioritized and displayed first",
     "syncSlug": "Sync from name",
-    "unlockSlug": "Custom slug"
+    "unlockSlug": "Custom slug",
+    "accessoryHint": "For shoes, bags, jewellery and other add-on rentals"
   },
   "auth": {
     "loginTitle": "Chickie Studio Admin Portal",
@@ -219,6 +231,11 @@
       "pricing": "Pricing & Status",
       "variants": "Variants Size/Color",
       "images": "Photo Gallery"
+    },
+    "accessories": {
+      "title": "Suggested accessories",
+      "hint": "These accessories are suggested when customers view this product.",
+      "success": "Suggested accessories saved"
     }
   },
   "productItem": {
@@ -350,6 +367,108 @@
       "badgeRemaining": "Expires in {{minutes}}m",
       "badgeUrgent": "Expiring soon {{minutes}}m",
       "badgeExpired": "Hold Expired"
+    },
+    "blacklistWarning": "This customer is blacklisted:",
+    "discount": {
+      "coupon": "Code {{code}}",
+      "student": "Student discount",
+      "amount": "{{amount}} off",
+      "viewStudentCard": "View student card",
+      "revoke": "Revoke student discount",
+      "revokeContent": "Add {{amount}} back to the rental fee because the student card is not valid?",
+      "revokeSuccess": "Student discount revoked"
+    },
+    "group": {
+      "badge": "Group: {{name}}",
+      "packingList": "Download packing list"
+    },
+    "vietQr": {
+      "action": "Transfer QR",
+      "title": "VietQR code",
+      "imageAlt": "VietQR code for order {{code}}",
+      "types": {
+        "DEPOSIT": "Deposit",
+        "RENTAL_FEE": "Rental fee"
+      },
+      "bank": "Bank",
+      "accountNumber": "Account number",
+      "accountName": "Account holder",
+      "memo": "Transfer note",
+      "note": "Record the payment on the order once the money has arrived."
+    },
+    "handover": {
+      "title": "Handover records",
+      "empty": "No handover records yet",
+      "types": {
+        "DELIVERY": "Delivery",
+        "RETURN": "Return"
+      },
+      "create": {
+        "DELIVERY": "Record delivery",
+        "RETURN": "Record return"
+      },
+      "confirmed": "Confirmed by customer",
+      "unconfirmed": "Awaiting customer",
+      "evidenceImages": "Condition photos",
+      "staffNote": "Condition note",
+      "signature": "Customer signature",
+      "signatureRequired": "Customer signature (required)",
+      "signatureMissing": "The customer needs to sign",
+      "success": "Handover recorded"
+    },
+    "email": {
+      "title": "Emails sent",
+      "template": "Email type",
+      "resend": "Resend",
+      "resendSuccess": "Email sent to the customer",
+      "resendFailed": "The email could not be sent",
+      "noEmail": "The customer did not leave an email.",
+      "status": {
+        "SENT": "Sent",
+        "FAILED": "Failed"
+      },
+      "templates": {
+        "BOOKING_CONFIRMATION": "Booking confirmation",
+        "DEPOSIT_RECEIVED": "Deposit received",
+        "PICKUP_REMINDER": "Pickup reminder",
+        "RETURN_REMINDER": "Return reminder",
+        "RETURN_COMPLETED": "Return completed",
+        "BOOKING_EXPIRED": "Hold expired",
+        "FITTING_CONFIRMATION": "Fitting confirmation",
+        "DEPOSIT_REFUNDED": "Deposit refunded",
+        "DAMAGE_ASSESSMENT": "Damage assessment",
+        "HANDOVER_DOCUMENT": "Handover record"
+      }
+    },
+    "changeVariant": {
+      "action": "Change size",
+      "title": "Change size or colour",
+      "newVariant": "New size",
+      "choose": "Choose a size",
+      "reason": "Reason",
+      "success": "Size changed"
+    },
+    "bulk": {
+      "title": "New group order",
+      "subtitle": "For classes or groups of 10 outfits or more",
+      "groupName": "Class or group name",
+      "representative": "Representative",
+      "startDate": "Pickup date",
+      "endDate": "Return date",
+      "downloadTemplate": "Download template",
+      "uploadFile": "Upload Excel list",
+      "submit": "Create order",
+      "success": "Group order created",
+      "availableCount": "{{available}}/{{total}} members have a matching outfit",
+      "member": "Member",
+      "size": "Size",
+      "sizeOf": "Size for {{name}}",
+      "sizeOption": "{{size}} · {{color}} ({{count}} left)",
+      "available": "Available",
+      "gross": "Rental: {{amount}}",
+      "discount": "Group discount {{percent}}%: -{{amount}}",
+      "total": "Rental after discount: {{amount}}",
+      "deposit": "Deposit: {{amount}}"
     }
   },
   "staff": {
@@ -623,6 +742,375 @@
       "feePositive": "Fee amount must be greater than 0",
       "evidenceRequired": "Physical damage compensation of 100,000 VND or more requires evidence photo",
       "voidReasonMin": "Void reason must be at least 5 characters"
+    }
+  },
+  "productPicker": {
+    "search": "Search products by name",
+    "remove": "Remove {{name}}"
+  },
+  "signature": {
+    "clear": "Clear"
+  },
+  "hotspot": {
+    "hint": "Click the image to place a pin, then pick a product (up to {{max}} pins)",
+    "image": "Image for product pins",
+    "pickProduct": "Product at this pin",
+    "remove": "Remove pin {{index}}"
+  },
+  "validation": {
+    "required": "This field is required",
+    "tooLong": "This is too long",
+    "positive": "Value must be greater than 0",
+    "nonNegative": "Value cannot be negative",
+    "phone": "Invalid phone number",
+    "email": "Invalid email address",
+    "integer": "Enter a whole number",
+    "outOfRange": "Value is out of range",
+    "url": "Invalid link",
+    "bankBin": "The BIN must have 6 digits",
+    "bankAccount": "Account number must be 4 to 19 letters or digits",
+    "couponCode": "Use 3 to 50 letters, digits, hyphens or underscores",
+    "percent": "The percentage cannot exceed 100",
+    "endAfterStart": "The end must be after the start",
+    "comboProducts": "A combo needs at least 2 products",
+    "image": "Upload at least 1 image",
+    "minLength": "Enter at least {{count}} characters"
+  },
+  "dashboard": {
+    "greeting": "Hello, {{name}}",
+    "subtitle": "What needs attention today",
+    "queueTitle": "To do",
+    "queueEmpty": "Nothing to handle here",
+    "queue": {
+      "DELIVER_TODAY": "Deliver today",
+      "RETURN_TODAY": "Return today",
+      "OVERDUE": "Overdue",
+      "EXPIRING_HOLD": "Holds expiring soon"
+    },
+    "activeRentals": "Active rentals",
+    "items": "Items",
+    "deadline": "Due",
+    "payment": "Rental fee",
+    "rentalPaid": "Paid",
+    "rentalUnpaid": "Not fully paid",
+    "openOrder": "Open order",
+    "cashToday": "Collected today",
+    "netRevenueToday": "Revenue today",
+    "weekRevenue": "Revenue in the last 7 days"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Revenue, products and stock performance",
+    "tabs": {
+      "revenue": "Revenue",
+      "products": "Top products",
+      "warehouse": "Stock utilization",
+      "deadStock": "Idle stock"
+    },
+    "from": "From",
+    "to": "To",
+    "presets": {
+      "today": "Today",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year"
+    },
+    "totalNetRevenue": "Revenue",
+    "totalRentalIncome": "Rental fees",
+    "totalSurchargeIncome": "Surcharges",
+    "holdingDepositBalance": "Deposits held",
+    "cashTotal": "Cash",
+    "bankTransferTotal": "Bank transfer",
+    "onlineTotal": "Online payments",
+    "completedOrders": "Completed orders",
+    "depositNote": "Deposits are held for customers and are not counted as revenue.",
+    "chartTitle": "Revenue over time",
+    "period": "Period",
+    "depositCollected": "Deposits collected",
+    "depositRefunded": "Deposits refunded",
+    "product": "Product",
+    "category": "Category",
+    "rentalCount": "Rentals",
+    "productRevenue": "Rental revenue",
+    "utilization": "Utilization",
+    "itemCount": "Items",
+    "rentedDays": "Days rented",
+    "availableDays": "Days available",
+    "lastRented": "Last rented",
+    "neverRented": "Never rented",
+    "idleDays": "Idle days",
+    "idleDaysFilter": "No rentals for (days)"
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "Profiles, rental history and internal notes",
+    "customer": "Customer",
+    "blacklisted": "Blacklisted",
+    "email": "Email",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "address": "Address",
+    "generalNote": "General note",
+    "totalOrders": "Orders",
+    "totalSpent": "Total spent",
+    "since": "Customer since",
+    "searchPlaceholder": "Search by name, phone or email",
+    "updateSuccess": "Customer updated",
+    "notes": "Internal notes",
+    "newNote": "Write a new note",
+    "addNote": "Add",
+    "orders": "Rental history",
+    "stats": "{{orders}} orders, {{spent}} spent in total",
+    "block": "Add to blacklist",
+    "unblock": "Remove from blacklist",
+    "blockSuccess": "Customer added to the blacklist",
+    "unblockSuccess": "Customer removed from the blacklist",
+    "blockDescription": "Staff will see a warning on this customer's orders.",
+    "unblockDescription": "The warning on this customer's orders will be removed.",
+    "reason": "Reason"
+  },
+  "laundry": {
+    "title": "Laundry & repairs",
+    "subtitle": "Track items being cleaned or repaired and their next rental",
+    "item": "Item",
+    "task": "Task",
+    "types": {
+      "LAUNDRY_IN_HOUSE": "In-house laundry",
+      "LAUNDRY_OUTSOURCE": "Outsourced laundry",
+      "REPAIR_IN_HOUSE": "In-house repair",
+      "REPAIR_OUTSOURCE": "Outsourced repair"
+    },
+    "expectedReadyDate": "Expected ready date",
+    "cost": "Cost",
+    "nextBooking": "Next rental",
+    "urgent": "Urgent",
+    "empty": "No items in progress",
+    "sendVendor": "Send to vendor",
+    "updateTask": "Update task",
+    "vendorName": "Vendor name",
+    "issueDescription": "Condition details",
+    "actionSuccess": "Updated",
+    "summary": {
+      "inLaundry": "In laundry",
+      "inMaintenance": "In repair",
+      "urgent": "Urgent",
+      "completedThisWeek": "Completed this week"
+    },
+    "tabs": {
+      "all": "All",
+      "laundry": "Laundry",
+      "repair": "Repairs",
+      "urgent": "Urgent"
+    },
+    "complete": {
+      "action": "Done",
+      "title": "Mark item ready to rent",
+      "label": "Quality check note (optional)"
+    },
+    "transferRepair": {
+      "action": "Send to repair",
+      "title": "Move item to repair",
+      "label": "What needs repair"
+    },
+    "retire": {
+      "action": "Retire",
+      "title": "Retire item",
+      "label": "Why it cannot be repaired"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Shop details and rental rules",
+    "updateSuccess": "Settings saved",
+    "sections": {
+      "shop": "Shop details",
+      "rental": "Rental rules",
+      "bank": "Bank account",
+      "mail": "Customer emails",
+      "announcement": "Website announcement"
+    },
+    "hints": {
+      "shop": "Shown on the website and in emails.",
+      "rental": "Applies to orders created after saving.",
+      "bank": "Used for VietQR codes. Leave the whole group empty if you do not take transfers.",
+      "mail": "The sender name and address customers see.",
+      "announcement": "Leave the text empty to hide the announcement bar."
+    },
+    "fields": {
+      "shopName": "Shop name",
+      "hotline": "Hotline",
+      "complaintHotline": "Complaints hotline",
+      "zaloPhone": "Zalo number",
+      "facebookUrl": "Facebook link",
+      "address": "Address",
+      "openHours": "Opening hours",
+      "clothingBufferDays": "Cleaning days between outfit rentals",
+      "cameraBufferDays": "Checking days between camera rentals",
+      "maxRentalDays": "Maximum rental days",
+      "defaultDepositRatePercent": "Default deposit rate (%)",
+      "holdDurationMinutes": "Hold duration (minutes)",
+      "bankBin": "Bank BIN (6 digits)",
+      "bankCode": "Bank code (e.g. VCB)",
+      "bankName": "Bank name",
+      "bankAccountNumber": "Account number",
+      "bankAccountName": "Account holder",
+      "mailSenderName": "Sender name",
+      "mailSenderEmail": "Sender email",
+      "announcementText": "Announcement text",
+      "announcementLink": "Link when clicked"
+    }
+  },
+  "coupons": {
+    "title": "Coupons",
+    "subtitle": "Create codes and track usage",
+    "create": "Create coupon",
+    "createSuccess": "Coupon created",
+    "code": "Code",
+    "discount": "Discount",
+    "discountType": "Discount type",
+    "percentage": "Percentage",
+    "fixedAmount": "Fixed amount",
+    "discountPercent": "Percentage off (%)",
+    "discountAmount": "Amount off",
+    "maxDiscountAmount": "Maximum discount",
+    "zeroMeansNone": "Use 0 for no limit",
+    "upTo": "Up to {{amount}}",
+    "minOrderAmount": "Minimum rental amount",
+    "usage": "Used",
+    "usageLimit": "Usage limit",
+    "period": "Valid period",
+    "startDate": "Starts",
+    "endDate": "Ends",
+    "toggle": "Turn code {{code}} on or off"
+  },
+  "combos": {
+    "title": "Rental combos",
+    "subtitle": "Bundle products at a better price",
+    "create": "Create combo",
+    "edit": "Edit combo",
+    "name": "Combo name",
+    "products": "Products in the combo",
+    "rentalPrice": "Combo price / day",
+    "depositPrice": "Deposit",
+    "description": "Description",
+    "image": "Cover image",
+    "savings": "Saves {{amount}}",
+    "saveSuccess": "Combo saved",
+    "deleteSuccess": "Combo deleted",
+    "deleteTitle": "Delete combo",
+    "deleteContent": "Remove combo \"{{name}}\" from the website? Existing orders are not affected."
+  },
+  "fittings": {
+    "title": "Fitting appointments",
+    "subtitle": "In-store fitting appointments by day",
+    "date": "Date",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "time": "Time",
+    "room": "Room {{number}}",
+    "wishlist": "Items to try",
+    "empty": "No appointments on this day",
+    "updateSuccess": "Appointment updated",
+    "status": {
+      "CONFIRMED": "Booked",
+      "ARRIVED": "Arrived",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "ARRIVED": "Mark arrived",
+      "COMPLETED": "Complete",
+      "CANCELLED": "Cancel"
+    },
+    "cancelTitle": "Cancel appointment",
+    "cancelContent": "Cancel the {{time}} appointment for {{name}}?"
+  },
+  "content": {
+    "title": "Website content",
+    "subtitle": "Posts, lookbooks, reviews and banners",
+    "tabs": {
+      "posts": "Posts",
+      "lookbooks": "Lookbooks",
+      "reviews": "Reviews",
+      "banners": "Banners"
+    },
+    "createdAt": "Created",
+    "sortOrder": "Display order",
+    "saveSuccess": "Saved",
+    "deleteSuccess": "Deleted",
+    "deleteTitle": "Confirm deletion",
+    "deleteContent": "Delete \"{{name}}\"?",
+    "post": {
+      "title": "Title",
+      "create": "New post",
+      "edit": "Edit post",
+      "views": "Views",
+      "author": "Author",
+      "thumbnail": "Cover image",
+      "summary": "Summary",
+      "summaryHint": "Shown in the post list and in Google results",
+      "content": "Content",
+      "contentHint": "Supports Markdown: ## heading, **bold**, - list, [text](link)",
+      "products": "Related products",
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
+      }
+    },
+    "lookbook": {
+      "title": "Collection name",
+      "create": "New collection",
+      "edit": "Edit collection",
+      "season": "Season",
+      "noSeason": "None",
+      "seasons": {
+        "SPRING": "Spring",
+        "SUMMER": "Summer",
+        "AUTUMN": "Autumn",
+        "WINTER": "Winter",
+        "GRADUATION": "Graduation"
+      },
+      "images": "Images",
+      "manageImages": "Manage images",
+      "cover": "Cover image",
+      "description": "Description",
+      "addImage": "Add image",
+      "editImage": "Edit image",
+      "image": "Image",
+      "caption": "Caption",
+      "hotspotCount": "{{count}} pins"
+    },
+    "review": {
+      "status": {
+        "PENDING_APPROVAL": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "pinned": "Pinned",
+      "pin": "Pin to top",
+      "unpin": "Unpin",
+      "approve": "Approve",
+      "reject": "Reject review",
+      "rejectReason": "Reason for rejection",
+      "reply": "Reply",
+      "replyContent": "Reply text",
+      "shopReply": "Shop reply: {{reply}}",
+      "image": "Customer photo"
+    },
+    "banner": {
+      "title": "Title",
+      "hint": "Only active banners within their schedule appear on the home page.",
+      "create": "Add banner",
+      "edit": "Edit banner",
+      "schedule": "Schedule",
+      "subtitle": "Subtitle",
+      "desktopImage": "Desktop image",
+      "mobileImage": "Mobile image",
+      "ctaText": "Button text",
+      "ctaLink": "Button link",
+      "startDate": "Starts",
+      "endDate": "Ends"
     }
   }
 }

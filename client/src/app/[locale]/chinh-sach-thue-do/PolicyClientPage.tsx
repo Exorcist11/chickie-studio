@@ -131,7 +131,7 @@ export function PolicyClientPage() {
                 </CardHeader>
                 <CardContent className="space-y-4 pt-0">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-card bg-cream/40 border border-line/60">
+                    <div className="p-4 rounded-card bg-ivory/40 border border-line/60">
                       <span className="text-xs uppercase tracking-wider font-semibold text-burgundy block mb-1">
                         Hình thức 1
                       </span>
@@ -143,7 +143,7 @@ export function PolicyClientPage() {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-card bg-cream/40 border border-line/60">
+                    <div className="p-4 rounded-card bg-ivory/40 border border-line/60">
                       <span className="text-xs uppercase tracking-wider font-semibold text-burgundy block mb-1">
                         Hình thức 2
                       </span>

@@ -24,3 +24,12 @@ spring:
     console:
       enabled: true
       path: /h2-console
+
+chickie:
+  security:
+    allow-default-accounts: true
+  jwt:
+    # Chưa đặt JWT_SECRET thì tự sinh khóa mới mỗi lần khởi động
+    secret: ${JWT_SECRET:${random.uuid}${random.uuid}}
+  mail:
+    enabled: ${MAIL_ENABLED:false}

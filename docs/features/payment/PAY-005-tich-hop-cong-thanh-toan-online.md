@@ -7,10 +7,10 @@
 | **Module** | PAY (Payment & Deposit) |
 | **Phạm vi** | SERVER, CLIENT |
 | **Ưu tiên** | P2 - Tăng trưởng & Tự động hóa |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | 🚧 IN_PROGRESS (VNPay xong, MoMo chờ thông tin) |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | - |
 | **Phụ thuộc** | `PAY-001`, `BOK-001`, `BOK-003` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -203,3 +204,9 @@ sequenceDiagram
 - [ ] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
 - [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
 - [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Tạo liên kết VNPay, xử lý IPN và trang quay về, kiểm tra chữ ký, chống ghi trùng.
+  - Khác với đặc tả hoặc cần lưu ý: **MoMo chưa làm**: chưa có đặc tả API và thông tin merchant. VNPay chưa chạy thử với sandbox thật vì chưa có `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`; khi chưa cấu hình, website ẩn nút VNPay.

@@ -1,5 +1,9 @@
 package com.chickiestudio.content.service.impl;
 
+import com.chickiestudio.content.dto.BannerResponse;
+import com.chickiestudio.content.dto.ReviewResponse;
+import com.chickiestudio.content.service.BannerService;
+import com.chickiestudio.content.service.ReviewService;
 import com.chickiestudio.category.dto.CategoryResponse;
 import com.chickiestudio.category.service.CategoryService;
 import com.chickiestudio.content.dto.FeaturedServiceDto;
@@ -28,6 +32,8 @@ public class HomeFeaturedServiceImpl implements HomeFeaturedService {
 
     private final CategoryService categoryService;
     private final ProductService productService;
+    private final BannerService bannerService;
+    private final ReviewService reviewService;
 
     @Override
     @Transactional(readOnly = true)
@@ -47,36 +53,10 @@ public class HomeFeaturedServiceImpl implements HomeFeaturedService {
         );
         List<ProductListResponse> topProducts = productPage.getContent();
 
-        // 3. Assemble curated Hero Banners
-        List<HeroBannerDto> heroBanners = List.of(
-                HeroBannerDto.builder()
-                        .id(1)
-                        .title("More than just a dress")
-                        .subtitle("Váy cưới thiết kế & Maxi chụp ngoại cảnh")
-                        .imageUrl("https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop")
-                        .altText("Người mẫu mặc váy cưới thiết kế cầm hoa thanh lịch Chickie Studio")
-                        .ctaText("Khám phá bộ sưu tập")
-                        .ctaLink("/products")
-                        .build(),
-                HeroBannerDto.builder()
-                        .id(2)
-                        .title("Nét duyên truyền thống")
-                        .subtitle("Áo dài kỷ yếu & sự kiện truyền thống")
-                        .imageUrl("https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1200&auto=format&fit=crop")
-                        .altText("Áo dài cách tân hoa sen kỷ yếu thướt tha")
-                        .ctaText("Xem bộ sưu tập áo dài")
-                        .ctaLink("/products?type=costume")
-                        .build(),
-                HeroBannerDto.builder()
-                        .id(3)
-                        .title("Sang trọng & Quyến rũ")
-                        .subtitle("Đầm dạ hội cao cấp sang trọng")
-                        .imageUrl("https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=1200&auto=format&fit=crop")
-                        .altText("Đầm dạ hội satin sang trọng tiệc tối")
-                        .ctaText("Xem đầm dạ hội")
-                        .ctaLink("/products?type=costume")
-                        .build()
-        );
+        // 3. Banner do Admin cấu hình; chưa có thì dùng banner mặc định của tiệm (SET-002)
+        List<HeroBannerDto> configuredBanners = bannerService.getVisibleBanners().stream()
+                .map(HomeFeaturedServiceImpl::toHeroBanner).toList();
+        List<HeroBannerDto> heroBanners = configuredBanners.isEmpty() ? createDefaultBanners() : configuredBanners;
 
         // 4. Assemble core services
         List<FeaturedServiceDto> services = List.of(
@@ -131,17 +111,10 @@ public class HomeFeaturedServiceImpl implements HomeFeaturedService {
                         .build()
         );
 
-        // 6. Assemble customer testimonials
-        List<TestimonialDto> testimonials = List.of(
-                TestimonialDto.builder()
-                        .id(1L)
-                        .customerName("Nguyễn Thị Mai")
-                        .role("Khách hàng thân thiết")
-                        .avatarUrl("https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop")
-                        .content("Dịch vụ tại Chickie Studio thật sự tuyệt vời! Trang phục đẹp, chất lượng, ekip chụp ảnh chuyên nghiệp và rất thân thiện. Mình chắc chắn sẽ quay lại!")
-                        .rating(5)
-                        .build()
-        );
+        // 6. Đánh giá thật đã được ghim; chưa có thì dùng lời cảm nhận mẫu
+        List<TestimonialDto> pinnedReviews = reviewService.getPinnedReviews().stream()
+                .map(HomeFeaturedServiceImpl::toTestimonial).toList();
+        List<TestimonialDto> testimonials = pinnedReviews.isEmpty() ? createDefaultTestimonials() : pinnedReviews;
 
         return HomeFeaturedResponse.builder()
                 .heroBanners(heroBanners)
@@ -151,5 +124,73 @@ public class HomeFeaturedServiceImpl implements HomeFeaturedService {
                 .rentalSteps(rentalSteps)
                 .testimonials(testimonials)
                 .build();
+    }
+
+    private static HeroBannerDto toHeroBanner(BannerResponse banner) {
+        return HeroBannerDto.builder()
+                .id(banner.id())
+                .title(banner.title())
+                .subtitle(banner.subtitle())
+                .imageUrl(banner.desktopImageUrl())
+                .mobileImageUrl(banner.mobileImageUrl())
+                .altText(banner.title())
+                .ctaText(banner.ctaText())
+                .ctaLink(banner.ctaLink())
+                .build();
+    }
+
+    private static TestimonialDto toTestimonial(ReviewResponse review) {
+        return TestimonialDto.builder()
+                .id(review.id())
+                .customerName(review.customerName())
+                .role("Khách đã thuê")
+                .content(review.comment())
+                .rating(review.rating())
+                .build();
+    }
+
+    private static List<HeroBannerDto> createDefaultBanners() {
+        return List.of(
+                HeroBannerDto.builder()
+                        .id(1L)
+                        .title("More than just a dress")
+                        .subtitle("Váy cưới thiết kế & Maxi chụp ngoại cảnh")
+                        .imageUrl("https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop")
+                        .altText("Người mẫu mặc váy cưới thiết kế cầm hoa thanh lịch Chickie Studio")
+                        .ctaText("Khám phá bộ sưu tập")
+                        .ctaLink("/products")
+                        .build(),
+                HeroBannerDto.builder()
+                        .id(2L)
+                        .title("Nét duyên truyền thống")
+                        .subtitle("Áo dài kỷ yếu & sự kiện truyền thống")
+                        .imageUrl("https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1200&auto=format&fit=crop")
+                        .altText("Áo dài cách tân hoa sen kỷ yếu thướt tha")
+                        .ctaText("Xem bộ sưu tập áo dài")
+                        .ctaLink("/products?type=costume")
+                        .build(),
+                HeroBannerDto.builder()
+                        .id(3L)
+                        .title("Sang trọng & Quyến rũ")
+                        .subtitle("Đầm dạ hội cao cấp sang trọng")
+                        .imageUrl("https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=1200&auto=format&fit=crop")
+                        .altText("Đầm dạ hội satin sang trọng tiệc tối")
+                        .ctaText("Xem đầm dạ hội")
+                        .ctaLink("/products?type=costume")
+                        .build()
+        );
+    }
+
+    private static List<TestimonialDto> createDefaultTestimonials() {
+        return List.of(
+                TestimonialDto.builder()
+                        .id(1L)
+                        .customerName("Nguyễn Thị Mai")
+                        .role("Khách hàng thân thiết")
+                        .avatarUrl("https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop")
+                        .content("Dịch vụ tại Chickie Studio thật sự tuyệt vời! Trang phục đẹp, chất lượng, ekip chụp ảnh chuyên nghiệp và rất thân thiện. Mình chắc chắn sẽ quay lại!")
+                        .rating(5)
+                        .build()
+        );
     }
 }

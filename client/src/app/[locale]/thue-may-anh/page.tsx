@@ -1,16 +1,26 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { Container, Section, Header, Footer } from "@/components/ui";
 import { Camera, Sparkles } from "lucide-react";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
-export const metadata: Metadata = {
-  title: "Thuê Máy Ảnh & Thiết Bị Quay Chụp Du Lịch Chuyên Nghiệp | Chickie Studio",
-  description:
-    "Cho thuê combo máy ảnh Sony, Canon, Fujifilm, lens và phụ kiện quay chụp du lịch, sự kiện, kỷ yếu uy tín, kiểm tra kỹ thuật 100% kèm phụ kiện tác nghiệp tại Hà Nội.",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.camera" });
+  return buildPageMetadata({
+    locale,
+    path: "/thue-may-anh",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 interface CameraRentalPageProps {
   searchParams?: {

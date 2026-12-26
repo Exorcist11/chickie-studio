@@ -57,12 +57,12 @@
             </p>
 
             <div style="text-align: center; margin-top: 24px;">
-                <a th:href="@{https://chickiestudio.com/tra-cuu-don(code=${bookingCode})}" class="btn">Tra cứu tiến độ đơn hàng</a>
+                <a th:href="${trackingUrl}" class="btn">Tra cứu tiến độ đơn hàng</a>
             </div>
         </div>
         <div class="footer">
-            <p>&copy; 2026 Chickie Studio. Hotline: 0987.654.321 &bull; Email: support@chickiestudio.com</p>
-            <p>Địa chỉ: Showroom Chickie Studio, TP. Hồ Chí Minh</p>
+            <p>&copy; 2026 Chickie Studio. Hotline: <span th:text="${hotline}">0901234567</span></p>
+            <p>Địa chỉ: <span th:text="${shopAddress}">Showroom</span></p>
         </div>
     </div>
 </body>

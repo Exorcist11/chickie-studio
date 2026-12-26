@@ -116,3 +116,12 @@ export interface ProductQueryParams {
   size?: number;
   sort?: string;
 }
+
+export type ProductAccessory = {
+  id: number;
+  name: string;
+  slug: string;
+  rentalPrice: number;
+  depositPrice: number;
+  thumbnailUrl?: string | null;
+};

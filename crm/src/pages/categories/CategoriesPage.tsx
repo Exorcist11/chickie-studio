@@ -83,6 +83,7 @@ export const CategoriesPage: React.FC = () => {
       COSTUME: categories.filter((c) => (c.type || "COSTUME") === "COSTUME").length,
       CAMERA: categories.filter((c) => c.type === "CAMERA").length,
       PHOTOGRAPHY: categories.filter((c) => c.type === "PHOTOGRAPHY").length,
+      ACCESSORY: categories.filter((c) => c.type === "ACCESSORY").length,
     };
   }, [categories]);
 
@@ -272,6 +273,7 @@ export const CategoriesPage: React.FC = () => {
           { key: "COSTUME", label: t("category.types.costume", "Thuê trang phục"), icon: Shirt, count: typeCounts.COSTUME },
           { key: "CAMERA", label: t("category.types.camera", "Thuê máy ảnh"), icon: Camera, count: typeCounts.CAMERA },
           { key: "PHOTOGRAPHY", label: t("category.types.photography", "Dịch vụ chụp ảnh"), icon: Sparkles, count: typeCounts.PHOTOGRAPHY },
+          { key: "ACCESSORY", label: t("category.types.accessory"), icon: CATEGORY_TYPE_CONFIG.ACCESSORY.icon, count: typeCounts.ACCESSORY },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = selectedType === tab.key;

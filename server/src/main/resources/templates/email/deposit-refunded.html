@@ -63,9 +63,10 @@
             <div style="text-align: center; margin-top: 24px;" th:if="${trackingUrl != null}">
                 <a class="btn" th:href="${trackingUrl}">Tra Cứu Chi Tiết Đơn Hàng</a>
             </div>
+            <p style="text-align: center; margin-top: 24px;">Bạn hài lòng với trải nghiệm vừa rồi chứ? <a th:href="${reviewUrl}" style="color: #641D2B; font-weight: 600;">Gửi đánh giá cho Chickie Studio</a></p>
         </div>
         <div class="footer">
-            <p>Hotline hỗ trợ: 0901 234 567 &bull; Showroom Chickie Studio Hà Nội</p>
+            <p>Hotline hỗ trợ: <span th:text="${hotline}">0901234567</span> &bull; Showroom Chickie Studio</p>
         </div>
     </div>
 </body>

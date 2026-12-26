@@ -192,7 +192,7 @@
             <p>Cảm ơn bạn đã lựa chọn Chickie Studio! Đơn đặt thuê của bạn đã được tiếp nhận thành công trên hệ thống.</p>
             
             <div class="notice-badge">
-                ⏳ Thời hạn giữ chỗ: 60 phút kể từ lúc đặt hàng
+                ⏳ Thời hạn giữ chỗ: <span th:text="${holdMinutes}">60</span> phút kể từ lúc đặt hàng
             </div>
 
             <div class="order-card">
@@ -210,7 +210,7 @@
                 </div>
                 <div class="order-row">
                     <span class="order-label">Phương thức nhận:</span>
-                    <span class="order-value" th:text="${deliveryMethod == 'DELIVERY' ? 'Giao tận nơi' : 'Nhận tại Showroom'}">Nhận tại Showroom</span>
+                    <span class="order-value" th:text="${deliveryMethod == 'SHIP_TO_ADDRESS' ? 'Giao tận nơi' : 'Nhận tại Showroom'}">Nhận tại Showroom</span>
                 </div>
                 <div class="order-row" th:if="${deliveryAddress != null and deliveryAddress != ''}">
                     <span class="order-label">Địa chỉ giao:</span>
@@ -245,24 +245,26 @@
                     <span th:text="${#numbers.formatDecimal(totalDepositPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">500,000 đ</span>
                 </div>
                 <div class="total-row highlight">
-                    <span>Số tiền cần chuyển khoản (Cọc giữ chỗ 50% tiền thuê):</span>
+                    <span>Tiền cọc cần thanh toán để giữ chỗ:</span>
                     <span th:text="${#numbers.formatDecimal(depositRequired, 0, 'COMMA', 0, 'POINT')} + ' đ'">175,000 đ</span>
                 </div>
             </div>
 
-            <div class="qr-section">
+            <div class="qr-section" th:if="${vietQr != null}">
                 <h3>Thanh Toán Đặt Cọc 1 Chạm Qua VietQR</h3>
                 <p style="font-size: 13px; color: #666; margin: 0;">Quét mã bên dưới bằng ứng dụng ngân hàng bất kỳ để hoàn tất giữ slot</p>
                 
-                <img class="qr-img" th:src="${vietQrUrl}" alt="Mã VietQR Thanh Toán" />
+                <img class="qr-img" th:src="${vietQr.qrImageUrl}" alt="Mã VietQR Thanh Toán" />
 
                 <div class="bank-details">
-                    <div><strong>Ngân hàng:</strong> MB Bank (Quân Đội)</div>
-                    <div><strong>Số tài khoản:</strong> 0901234567</div>
-                    <div><strong>Chủ tài khoản:</strong> CHICKIE STUDIO</div>
-                    <div><strong>Nội dung CK:</strong> <span style="color: #641D2B; font-weight: 700;" th:text="${bookingCode}">BK20261105-0001</span></div>
+                    <div><strong>Ngân hàng:</strong> <span th:text="${vietQr.bankName}">Ngân hàng</span></div>
+                    <div><strong>Số tài khoản:</strong> <span th:text="${vietQr.accountNumber}">000000</span></div>
+                    <div><strong>Chủ tài khoản:</strong> <span th:text="${vietQr.accountName}">CHICKIE STUDIO</span></div>
+                    <div><strong>Nội dung CK:</strong> <span style="color: #641D2B; font-weight: 700;" th:text="${vietQr.memo}">BK20261105-0001</span></div>
                 </div>
             </div>
+
+            <p th:if="${vietQr == null}">Vui lòng liên hệ hotline <strong th:text="${hotline}">0901234567</strong> để được hướng dẫn thanh toán tiền cọc.</p>
 
             <div style="text-align: center; margin: 30px 0 10px 0;">
                 <a class="btn-track" th:href="${trackingUrl}">Tra Cứu Chi Tiết Đơn Hàng</a>
@@ -271,8 +273,8 @@
 
         <div class="footer">
             <p><strong>CHICKIE STUDIO &bull; Tỏa Sáng Trong Mọi Khoảnh Khắc</strong><br>
-            Hotline: 0901 234 567 &bull; Email: cskh@chickiestudio.com<br>
-            Địa chỉ Showroom: 123 Đường Láng, Đống Đa, Hà Nội (Mở cửa 08:30 - 21:30)</p>
+            Hotline: <span th:text="${hotline}">0901234567</span><br>
+            Địa chỉ Showroom: <span th:text="${shopAddress}">Showroom</span> (Mở cửa <span th:text="${openHours}">08:30 - 21:30</span>)</p>
             <p>&copy; 2026 Chickie Studio. Bảo lưu mọi quyền.</p>
         </div>
     </div>

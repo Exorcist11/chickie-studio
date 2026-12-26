@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import {
   ShoppingBag,
   Clock,
@@ -15,6 +16,7 @@ import {
   RefreshCw,
   ArrowRight,
   X,
+  UsersRound,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookingService } from "../../services/booking.service";
@@ -32,7 +34,8 @@ import { DataTable, ColumnType, TablePagination } from "../../components/common/
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
-import { BookingDetailModal, UpdateStatusModal, ExtendHoldModal } from "./components";
+import { Badge } from "../../components/ui/Badge";
+import { BookingDetailModal, BulkBookingModal, UpdateStatusModal, ExtendHoldModal } from "./components";
 import styles from "./OrdersPage.module.scss";
 
 type TabFilterKey =
@@ -65,6 +68,25 @@ export const OrdersPage: React.FC = () => {
   const [bookingForStatusUpdate, setBookingForStatusUpdate] = useState<BookingResponse | null>(null);
   const [isExtendHoldModalOpen, setIsExtendHoldModalOpen] = useState(false);
   const [bookingForExtendHold, setBookingForExtendHold] = useState<BookingResponse | null>(null);
+
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Mở thẳng một đơn từ trang khác qua ?view=<id>
+  const viewId = Number(searchParams.get("view")) || undefined;
+  const detailId = selectedBooking?.id ?? viewId;
+  const { data: bookingDetail } = useQuery({
+    queryKey: bookingKeys.detail(detailId ?? 0),
+    queryFn: () => bookingService.getBookingById(detailId as number),
+    enabled: detailId !== undefined && (isDetailModalOpen || viewId !== undefined),
+  });
+  const displayedBooking = bookingDetail ?? selectedBooking;
+
+  const handleCloseDetail = () => {
+    setIsDetailModalOpen(false);
+    setSelectedBooking(null);
+    if (viewId) setSearchParams({}, { replace: true });
+  };
 
   // Debounce search input
   useEffect(() => {
@@ -344,6 +366,8 @@ export const OrdersPage: React.FC = () => {
           <div className={styles.customerCol}>
             <span className={styles.customerNameText}>{record.customerName}</span>
             <span className={styles.customerPhoneText}>{record.customerPhone}</span>
+            {record.isBlacklisted && <Badge variant="destructive">{t("customers.blacklisted")}</Badge>}
+            {record.isGroupOrder && <Badge variant="accent">{record.groupName}</Badge>}
           </div>
         ),
       },
@@ -495,6 +519,10 @@ export const OrdersPage: React.FC = () => {
         title={t("orders.title")}
         subtitle={t("orders.subtitle")}
         actions={
+          <div className="flex flex-wrap gap-2">
+          <Button leftIcon={<UsersRound className="h-4 w-4" />} onClick={() => setIsBulkModalOpen(true)}>
+            {t("orders.bulk.title")}
+          </Button>
           <Button
             variant="outline"
             className={styles.refreshBtn}
@@ -507,6 +535,7 @@ export const OrdersPage: React.FC = () => {
             />
             {t("common.loading") === "Đang tải dữ liệu..." ? "Làm mới" : "Refresh"}
           </Button>
+          </div>
         }
       />
 
@@ -685,15 +714,12 @@ export const OrdersPage: React.FC = () => {
 
       {/* Modals */}
       <BookingDetailModal
-        open={isDetailModalOpen}
-        booking={selectedBooking}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setSelectedBooking(null);
-        }}
+        open={isDetailModalOpen || (viewId !== undefined && Boolean(displayedBooking))}
+        booking={displayedBooking}
+        onClose={handleCloseDetail}
         onRequestStatusChange={(next) => {
-          if (selectedBooking) {
-            handleOpenStatusModal(selectedBooking, next);
+          if (displayedBooking) {
+            handleOpenStatusModal(displayedBooking, next);
           }
         }}
         onRequestExtendHold={handleOpenExtendHold}
@@ -722,6 +748,16 @@ export const OrdersPage: React.FC = () => {
         }}
         onConfirm={handleConfirmExtendHold}
       />
+
+      {isBulkModalOpen && (
+        <BulkBookingModal
+          onClose={() => setIsBulkModalOpen(false)}
+          onCreated={(created) => {
+            setIsBulkModalOpen(false);
+            handleOpenDetail(created);
+          }}
+        />
+      )}
     </div>
   );
 };

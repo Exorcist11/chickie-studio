@@ -11,11 +11,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -27,6 +25,7 @@ import java.util.UUID;
 public class UploadServiceImpl implements UploadService {
 
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+    private static final int MAX_BASE_NAME_LENGTH = 80;
     private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
             "image/jpeg",
             "image/jpg",
@@ -41,51 +40,43 @@ public class UploadServiceImpl implements UploadService {
     @Override
     public UploadResponse uploadImage(MultipartFile file) {
         validateImageFile(file);
+        String originalFilename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "";
+        try {
+            return storeImage(file.getBytes(), StringUtils.stripFilenameExtension(StringUtils.cleanPath(originalFilename)));
+        } catch (IOException e) {
+            log.error("Failed to read uploaded file", e);
+            throw new BadRequestException("Lỗi lưu trữ tệp tin: " + e.getMessage());
+        }
+    }
 
+    /** Đuôi file lấy từ nội dung thật, không tin tên file hay Content-Type do trình duyệt gửi lên. */
+    @Override
+    public UploadResponse storeImage(byte[] content, String baseName) {
+        ImageType imageType = ImageType.detect(content)
+                .orElseThrow(() -> new BadRequestException("Nội dung tệp không phải ảnh hợp lệ. Chỉ chấp nhận JPG, PNG, WEBP, GIF"));
         try {
             Path targetDir = Paths.get(uploadBaseDir, "images").toAbsolutePath().normalize();
-            if (!Files.exists(targetDir)) {
-                Files.createDirectories(targetDir);
-            }
-
-            String originalFilename = StringUtils.cleanPath(
-                    file.getOriginalFilename() != null ? file.getOriginalFilename() : "image.jpg"
-            );
-            String extension = "";
-            String baseName = originalFilename;
-            int dotIdx = originalFilename.lastIndexOf('.');
-            if (dotIdx > 0) {
-                extension = originalFilename.substring(dotIdx).toLowerCase();
-                baseName = originalFilename.substring(0, dotIdx);
-            }
+            Files.createDirectories(targetDir);
 
             String safeBaseName = SlugUtils.toSlug(baseName);
             if (!StringUtils.hasText(safeBaseName)) {
-                safeBaseName = "product-image";
+                safeBaseName = "image";
             }
-
-            String uniqueFilename = UUID.randomUUID() + "-" + safeBaseName + extension;
+            safeBaseName = safeBaseName.substring(0, Math.min(safeBaseName.length(), MAX_BASE_NAME_LENGTH));
+            String uniqueFilename = UUID.randomUUID() + "-" + safeBaseName + imageType.getExtension();
             Path destinationFile = targetDir.resolve(uniqueFilename).normalize();
-
-            // Security check against directory traversal
             if (!destinationFile.getParent().equals(targetDir)) {
                 throw new BadRequestException("Không thể lưu file ngoài thư mục chỉ định");
             }
+            Files.write(destinationFile, content);
+            log.info("Saved image successfully: {} (size: {} bytes)", uniqueFilename, content.length);
 
-            try (InputStream inputStream = file.getInputStream()) {
-                Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            log.info("Saved image successfully: {} (size: {} bytes)", uniqueFilename, file.getSize());
-
-            String publicUrl = "/uploads/images/" + uniqueFilename;
             return UploadResponse.builder()
-                    .url(publicUrl)
+                    .url("/uploads/images/" + uniqueFilename)
                     .filename(uniqueFilename)
-                    .size(file.getSize())
-                    .contentType(file.getContentType())
+                    .size((long) content.length)
+                    .contentType(imageType.getContentType())
                     .build();
-
         } catch (IOException e) {
             log.error("Failed to store file", e);
             throw new BadRequestException("Lỗi lưu trữ tệp tin: " + e.getMessage());

@@ -7,10 +7,10 @@
 | **Module** | BOK (Booking & Handover) |
 | **Phạm vi** | CRM |
 | **Ưu tiên** | P2 - Nâng cao trải nghiệm & Minh bạch |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `BOK-003`, `BOK-004`, `CAT-003` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -126,5 +127,11 @@ CREATE TABLE `booking_handovers` (
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Tài liệu đặc tả `BOK-009` hoàn thành.
-- [ ] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+- [x] Tài liệu đặc tả `BOK-009` hoàn thành.
+- [x] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Biên bản giao và nhận đồ có ảnh, chữ ký, ghi chú hiện trạng; khách xem lại ở trang tra cứu. Migration V23.
+  - Khác với đặc tả hoặc cần lưu ý: API công khai dùng POST để số điện thoại không nằm trong URL. Đơn vẫn chuyển sang Đã giao được khi chưa lập biên bản.

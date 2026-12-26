@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
+import { fulfillJson, mockBookingApi } from "./fixtures";
 
 test.describe("Client Order Tracking E2E Tests (BOK-005)", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockBookingApi(page);
+    await page.route(/\/api\/public\/bookings\/handover-doc/, (route) =>
+      route.fulfill(fulfillJson([]))
+    );
+  });
+
   test("điều hướng từ Header đến trang /tra-cuu-don và hiển thị form tra cứu cùng FAQ", async ({
     page,
   }) => {
@@ -94,8 +102,8 @@ test.describe("Client Order Tracking E2E Tests (BOK-005)", () => {
     await expect(page.getByText("BK20261025-ABCD").first()).toBeVisible();
     await expect(page.getByText("Nguyễn Hải Yến")).toBeVisible();
     await expect(page.getByText("Chưa thanh toán cọc")).toBeVisible();
-    await expect(page.getByText("MB Bank (Quân Đội)")).toBeVisible();
-    await expect(page.getByText("0987654321").first()).toBeVisible();
+    await expect(page.getByText("Ngân hàng Thử Nghiệm")).toBeVisible();
+    await expect(page.getByText("0000111122")).toBeVisible();
   });
 
   test("tự động tra cứu khi có query params ?code=...&phone=... trên URL", async ({
@@ -223,9 +231,9 @@ test.describe("Client Order Tracking E2E Tests (BOK-005)", () => {
     });
 
     // Check countdown timer is displayed
-    const countdown = page.getByTestId("hold-countdown-timer");
+    const countdown = page.getByRole("timer").first();
     await expect(countdown).toBeVisible();
-    await expect(page.getByText(/Thời gian giữ chỗ tạm thời còn lại/i)).toBeVisible();
-    await expect(page.getByText(/44:|45:/)).toBeVisible();
+    await expect(page.getByText(/Thời gian giữ chỗ còn lại/i).first()).toBeVisible();
+    await expect(countdown.getByText(/44|45/).first()).toBeVisible();
   });
 });

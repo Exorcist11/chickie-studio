@@ -7,10 +7,10 @@
 | **Module** | SET (System Setting & Notification) |
 | **Phạm vi** | SERVER, CRM |
 | **Ưu tiên** | P1 - Vận hành & Chăm sóc khách hàng tự động |
-| **Trạng thái** | ✅ DONE (Backend - Sẵn sàng phục vụ BOK-001) |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Backend Engineer & Fullstack Dev |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `BOK-001`, `BOK-003`, `BOK-007`, `BOK-010`, `PAY-001`, `SET-001` |
 
 ---
@@ -28,6 +28,7 @@
 10. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#10-tiêu-chí-nghiệm-thu-acceptance-criteria)
 11. [Kế Hoạch Kiểm Thử](#11-kế-hoạch-kiểm-thử)
 12. [Checklist Hoàn Thành (Definition of Done)](#12-checklist-hoàn-thành-definition-of-done)
+13. [Nhật Ký Thực Hiện](#13-nhật-ký-thực-hiện)
 
 ---
 
@@ -221,3 +222,8 @@ CREATE TABLE `notification_logs` (
 - [x] Tích hợp tự động gửi email xác nhận đặt lịch trong `BookingService.createBooking` và cập nhật trạng thái trong `BookingService.updateBookingStatus`.
 - [x] Kiểm thử tự động Backend: 239/239 tests pass, JaCoCo line & branch coverage $\ge 80\%$ (`mvn verify` PASS).
 - [x] Cập nhật `docs/FEATURES.md` và `CHANGELOG.md`.
+
+---
+
+## 13. Nhật Ký Thực Hiện
+- **2026-12-26** (REOPENED → DONE): Thử lại tối đa 3 lần (1, 5, 15 giây) khi mất kết nối máy chủ email; thêm email biên bản giao nhận và lịch thử đồ; CRM xem lịch sử và gửi lại email.

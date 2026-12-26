@@ -48,3 +48,5 @@ Thư mục này ghi nhận toàn bộ các quyết định kiến trúc quan tr�
 | Số hiệu | Tiêu đề | Trạng thái | Ngày |
 |---|---|---|---|
 | [ADR-0001](0001-chon-kien-truc-monorepo.md) | Chọn kiến trúc Monorepo cho Client, CRM và Server | `Accepted` | 2026-10-24 |
+| [ADR-0002](0002-kien-truc-component-boc-shadcn-package-ui.md) | Kiến trúc component bọc shadcn/ui | `Accepted` | 2026-10-24 |
+| [ADR-0003](0003-cau-hinh-shop-luu-trong-co-so-du-lieu.md) | Cấu hình shop lưu trong cơ sở dữ liệu | `Proposed` | 2026-12-26 |

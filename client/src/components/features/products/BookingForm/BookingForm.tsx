@@ -32,11 +32,17 @@ import {
 import { cn } from "@/lib/cn";
 import { ProductVariant } from "@/types/product";
 import { BookingResponse, BookingDeliveryMethod } from "@/types/booking";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
+import { countRentalDays, estimateDeposit, formatVnd, toIsoDate } from "@/lib/format";
 import { createBooking } from "@/lib/api/booking";
 import {
   BusinessPillar,
   PILLAR_CONFIGS,
 } from "../product-pillar.config";
+import { AccessoryPicker } from "../AccessoryPicker";
+import { DiscountSection } from "../DiscountSection";
+import { useAccessories } from "./useAccessories";
+import { useDiscount } from "./useDiscount";
 import { SizeGuideModal } from "../SizeGuideModal";
 import { AvailabilityCalendar } from "../AvailabilityCalendar";
 import { BookingSuccessModal } from "../BookingSuccessModal";
@@ -57,7 +63,7 @@ export interface BookingFormProps {
 }
 
 export const BookingForm: React.FC<BookingFormProps> = ({
-  productId: _productId,
+  productId,
   slug,
   productName,
   rentalPrice,
@@ -70,6 +76,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const pillarConfig = PILLAR_CONFIGS[activePillar].booking;
   const tProductDetail = useTranslations("productDetail");
   const tProduct = useTranslations("product");
+  const tBookingForm = useTranslations("bookingForm");
 
   // Extract Sizes & Colors from variants
   const availableSizes = React.useMemo(() => {
@@ -102,7 +109,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     t.setDate(d.getDate() + 1);
     const a = new Date(d);
     a.setDate(d.getDate() + 2);
-    const fmt = (date: Date) => date.toISOString().split("T")[0];
+    const fmt = toIsoDate;
     return {
       todayStr: fmt(d),
       defaultStartStr: fmt(t),
@@ -189,18 +196,26 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     );
   }, [variants, selectedSize, selectedColor]);
 
-  // Calculate rental duration in days
-  const rentalDays = React.useMemo(() => {
-    if (!startDate || !endDate) return 1;
-    const start = new Date(startDate).getTime();
-    const end = new Date(endDate).getTime();
-    const diffTime = end - start;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays > 0 ? diffDays : 1;
-  }, [startDate, endDate]);
-
-  const totalRentalFee = rentalPrice * rentalDays;
-  const totalAmount = totalRentalFee + depositPrice;
+  const { address, defaultDepositRatePercent, maxRentalDays } = useShopSettings();
+  const rentalDays = countRentalDays(startDate, endDate);
+  const mainRentalFee = rentalPrice * rentalDays;
+  const accessories = useAccessories({
+    productId,
+    startDate,
+    endDate,
+    rentalDays,
+    depositRatePercent: defaultDepositRatePercent,
+  });
+  const totalRentalFee = mainRentalFee + accessories.rentalFee;
+  const discount = useDiscount({
+    mainRental: mainRentalFee,
+    totalRental: totalRentalFee,
+    phone,
+  });
+  const totalDeposit =
+    estimateDeposit(depositPrice, mainRentalFee, defaultDepositRatePercent) +
+    accessories.deposit;
+  const totalAmount = totalRentalFee - discount.discountAmount + totalDeposit;
 
   const onInvalid = (fieldErrors: FieldErrors<BookingFormValues>) => {
     if (fieldErrors.fullName) {
@@ -219,9 +234,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const onSubmit = async (data: BookingFormValues) => {
     setErrorMsg("");
     const cleanPhone = data.phone.trim().replace(/\s+/g, "");
-    const variantIdToBook = selectedVariantObj?.id || 1;
+    if (!selectedVariantObj) {
+      setErrorMsg(tBookingForm("noVariant"));
+      return;
+    }
+    if (rentalDays > maxRentalDays) {
+      setErrorMsg(tBookingForm("tooLong", { days: maxRentalDays }));
+      return;
+    }
 
     try {
+      const discountFields = await discount.buildRequestFields();
       const response = await createBooking({
         customerName: data.fullName.trim(),
         customerPhone: cleanPhone,
@@ -233,24 +256,23 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             : undefined,
         rentalStartDate: data.rentalStartDate,
         rentalEndDate: data.rentalEndDate,
-        variantId: variantIdToBook,
+        variantId: selectedVariantObj.id,
         note: data.note?.trim() || undefined,
+        accessoryProductIds: accessories.selectedIds,
+        ...discountFields,
       });
 
       setCreatedBooking(response);
       setIsSuccessModalOpen(true);
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg("Đã xảy ra sự cố khi gửi đơn đặt thuê. Vui lòng thử lại!");
-      }
+      const message = err instanceof Error ? err.message : "";
+      setErrorMsg(message || tBookingForm("submitError"));
     }
   };
 
   const formattedRentalPrice = new Intl.NumberFormat("vi-VN").format(rentalPrice);
-  const formattedDepositPrice = new Intl.NumberFormat("vi-VN").format(depositPrice);
-  const formattedTotalRentalFee = new Intl.NumberFormat("vi-VN").format(totalRentalFee);
+  const formattedDepositPrice = new Intl.NumberFormat("vi-VN").format(totalDeposit);
+  const formattedTotalRentalFee = new Intl.NumberFormat("vi-VN").format(mainRentalFee);
   const formattedTotalAmount = new Intl.NumberFormat("vi-VN").format(totalAmount);
 
   return (
@@ -607,7 +629,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                           <span>Nhận tại tiệm (Miễn phí)</span>
                         </div>
                         <p className="text-[11px] text-ink-muted leading-relaxed">
-                          18 Ngõ 120 Hoàng Hoa Thám, Ba Đình, HN. Thử váy và chỉnh size vừa vặn trước khi nhận.
+                          {address}. Thử váy và chỉnh size vừa vặn trước khi nhận.
                         </p>
                       </div>
                     </button>
@@ -708,6 +730,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             />
           </div>
 
+          <AccessoryPicker
+            accessories={accessories.accessories}
+            selectedIds={accessories.selectedIds}
+            onToggle={accessories.toggle}
+          />
+          <DiscountSection discount={discount} />
+
           {/* Pricing Summary Card */}
           <div className="rounded-xl bg-ivory/50 border border-line p-4 space-y-2.5 text-sm">
             <div className="flex justify-between items-center text-ink-muted text-xs">
@@ -717,6 +746,18 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               </span>
               <span className="font-medium text-ink">{formattedTotalRentalFee}đ</span>
             </div>
+            {accessories.rentalFee > 0 && (
+              <div className="flex justify-between items-center text-ink-muted text-xs">
+                <span>{tBookingForm("accessoryFee")}</span>
+                <span className="font-medium text-ink">{formatVnd(accessories.rentalFee)}</span>
+              </div>
+            )}
+            {discount.discountAmount > 0 && (
+              <div className="flex justify-between items-center text-success text-xs">
+                <span>{tBookingForm("discountFee")}</span>
+                <span className="font-medium">-{formatVnd(discount.discountAmount)}</span>
+              </div>
+            )}
 
             <div className="flex justify-between items-center text-ink-muted text-xs">
               <span className="flex items-center gap-1">

@@ -10,12 +10,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
     Optional<Product> findBySlug(String slug);
+
+    /** Phụ kiện được thuê nhiều nhất, dùng khi sản phẩm chưa có phụ kiện liên kết (CAT-007). */
+    @Query("SELECT p FROM Product p LEFT JOIN p.variants v LEFT JOIN v.items i " +
+           "WHERE p.category.type = com.chickiestudio.category.entity.CategoryType.ACCESSORY AND p.status = :status " +
+           "GROUP BY p ORDER BY COALESCE(SUM(i.rentalCount), 0) DESC, p.id ASC")
+    List<Product> findTopAccessories(@Param("status") ProductStatus status, Pageable pageable);
 
     Optional<Product> findByProductCode(String productCode);
 

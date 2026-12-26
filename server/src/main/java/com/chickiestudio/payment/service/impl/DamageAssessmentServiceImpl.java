@@ -22,6 +22,7 @@ import com.chickiestudio.payment.service.DamageAssessmentService;
 import com.chickiestudio.product.entity.ProductItem;
 import com.chickiestudio.product.entity.ProductItemStatus;
 import com.chickiestudio.product.repository.ProductItemRepository;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class DamageAssessmentServiceImpl implements DamageAssessmentService {
     private final ProductItemRepository productItemRepository;
     private final EmailNotificationService emailNotificationService;
     private final DamageMapper damageMapper;
+    private final LaundryMaintenanceService laundryService;
 
     @Override
     @Transactional
@@ -93,6 +95,7 @@ public class DamageAssessmentServiceImpl implements DamageAssessmentService {
                     if (productItem.getStatus().canTransitionTo(ProductItemStatus.LAUNDRY)) {
                         productItem.setStatus(ProductItemStatus.LAUNDRY);
                         productItemRepository.save(productItem);
+                        laundryService.syncWithItemStatus(productItem, currentUsername);
                         log.info("Món đồ vật lý {} ({}) được chuyển sang LAUNDRY do vết ố nặng", productItem.getId(), productItem.getItemCode());
                     }
                 } else if (request.getDamageType() == DamageType.TORN_SEAM ||
@@ -101,6 +104,7 @@ public class DamageAssessmentServiceImpl implements DamageAssessmentService {
                     if (productItem.getStatus().canTransitionTo(ProductItemStatus.MAINTENANCE)) {
                         productItem.setStatus(ProductItemStatus.MAINTENANCE);
                         productItemRepository.save(productItem);
+                        laundryService.syncWithItemStatus(productItem, currentUsername);
                         log.info("Món đồ vật lý {} ({}) được chuyển sang MAINTENANCE do hư hỏng", productItem.getId(), productItem.getItemCode());
                     }
                 }

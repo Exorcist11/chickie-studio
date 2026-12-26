@@ -12,7 +12,11 @@ import {
 } from "@/components/ui";
 import { ChevronRight, CheckCircle } from "lucide-react";
 import { formatImageUrl } from "@/lib/api/product";
+import { SITE_URL, toJsonLd } from "@/lib/seo";
 import type { ProductDetail, ProductListItem } from "@/types/product";
+import type { ProductReviews } from "@/types/content";
+import { ProductReviewsSection } from "@/components/features/content/ProductReviewsSection";
+import { FittingLink } from "@/components/features/fitting/FittingLink";
 import {
   LookbookGallery,
   BookingForm,
@@ -22,16 +26,52 @@ import {
   getPillarBasePath,
 } from "@/components/features/products";
 
+const NO_REVIEWS: ProductReviews = { averageRating: 0, totalReviews: 0, reviews: [] };
+
+const buildProductJsonLd = (
+  product: ProductDetail,
+  reviews: ProductReviews,
+  url: string
+): string =>
+  toJsonLd({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    sku: product.productCode,
+    description: product.description,
+    image: product.images.map(({ imageUrl }) => formatImageUrl(imageUrl)),
+    offers: {
+      "@type": "Offer",
+      url,
+      price: product.rentalPrice,
+      priceCurrency: "VND",
+      businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+    },
+    // Google không chấp nhận điểm đánh giá khi sản phẩm chưa có đánh giá nào
+    aggregateRating:
+      reviews.totalReviews > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: reviews.averageRating,
+            reviewCount: reviews.totalReviews,
+          }
+        : undefined,
+  });
+
 export interface ProductDetailViewProps {
   product: ProductDetail;
   relatedProducts?: ProductListItem[];
   pillarBasePath?: string;
+  reviews?: ProductReviews;
+  locale?: string;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
   relatedProducts = [],
   pillarBasePath,
+  reviews = NO_REVIEWS,
+  locale = "vi",
 }) => {
   const pillar = resolveProductPillar(product.type, product.categoryName);
   const pillarConfig = PILLAR_CONFIGS[pillar];
@@ -42,6 +82,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
   return (
     <div className="min-h-screen bg-warm-white text-ink flex flex-col justify-between">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: buildProductJsonLd(
+            product,
+            reviews,
+            `${SITE_URL}/${locale}${getPillarBasePath(pillar)}/${product.slug}`
+          ),
+        }}
+      />
       <div>
         <Header favoriteCount={0} currentType={pillar.toLowerCase()} />
 
@@ -110,11 +160,14 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     {product.name}
                   </h1>
 
-                  <div className="flex items-center gap-3">
-                    <Rating score={5.0} reviewCount={48} showCount={true} size="sm" />
-                    <span className="text-ink-muted text-xs">•</span>
-                    <span className="text-xs text-ink-muted">{pillarConfig.ratingSubtitle}</span>
-                  </div>
+                  {reviews.totalReviews > 0 && (
+                    <Rating
+                      score={reviews.averageRating}
+                      reviewCount={reviews.totalReviews}
+                      showCount={true}
+                      size="sm"
+                    />
+                  )}
 
                   {/* Price Block */}
                   <div className="pt-2 flex flex-wrap items-baseline gap-3">
@@ -173,6 +226,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   />
                 </div>
 
+                {pillar === "COSTUME" && <FittingLink productId={product.id} />}
+
                 {/* Studio Guarantees */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-line text-xs">
                   {pillarConfig.guarantees.map((g, idx) => {
@@ -198,6 +253,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           </Container>
         </Section>
 
+        <ProductReviewsSection data={reviews} />
+
         {/* Similar Products Section */}
         {relatedProducts.length > 0 && (
           <Section className="bg-ivory/30 border-t border-line py-12">
@@ -221,8 +278,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       href={`${relBasePath}/${p.slug}`}
                       imageUrl={formatImageUrl(p.thumbnailUrl)}
                       price={p.rentalPrice}
-                      rating={5.0}
-                      reviewCount={32}
                       colors={[
                         { name: "Tiêu chuẩn", hex: "#641D2B" },
                         { name: "Trắng", hex: "#FFFFFF" },

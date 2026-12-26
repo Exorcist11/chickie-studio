@@ -5,15 +5,49 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { axe } from "vitest-axe";
 import { BookingForm } from "./BookingForm";
 import * as bookingApi from "@/lib/api/booking";
+import * as couponApi from "@/lib/api/coupon";
+import * as productApi from "@/lib/api/product";
+import * as uploadApi from "@/lib/api/upload";
+import { mockBooking } from "@/test/fixtures";
 
 const mockPush = vi.fn();
 
-vi.mock("next/navigation", () => ({
+vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
   }),
-  useParams: () => ({}),
 }));
+
+vi.mock("@/lib/api/payment", () => ({
+  getVietQr: () => new Promise(() => {}),
+  createVnpayUrl: vi.fn(),
+}));
+
+const ACCESSORY = {
+  id: 90,
+  name: "Vòng cổ ngọc trai",
+  slug: "vong-co",
+  rentalPrice: 50000,
+  depositPrice: 100000,
+  available: true,
+};
+
+const fillCustomer = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.type(screen.getByPlaceholderText("Ví dụ: Nguyễn Quỳnh Anh"), "Trần Hà My");
+  await user.type(screen.getByPlaceholderText("Ví dụ: 0912 345 678"), "0988776655");
+  await user.type(screen.getByPlaceholderText("Ví dụ: quynhanh@gmail.com"), "my@example.com");
+};
+
+const renderDress = (variants = mockVariants) =>
+  render(
+    <BookingForm
+      productId={1}
+      productName="Váy Dạ Hội Sparkle"
+      rentalPrice={200000}
+      depositPrice={500000}
+      variants={variants}
+    />
+  );
 
 const mockVariants = [
   { id: 1, size: "S", color: "Trắng", sku: "SKU-S" },
@@ -485,5 +519,108 @@ describe("BookingForm component", () => {
     const copyBtn = screen.getByTitle("Sao chép mã");
     await user.click(copyBtn);
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("BK20261025-COPY");
+  });
+
+  it("tính ngày thuê gồm cả ngày nhận và ngày trả như máy chủ", () => {
+    renderDress();
+    const start = screen.getByLabelText("Từ ngày") as HTMLInputElement;
+    const end = screen.getByLabelText("Đến ngày") as HTMLInputElement;
+    const days = Math.round((Date.parse(end.value) - Date.parse(start.value)) / 86400000) + 1;
+    const total = new Intl.NumberFormat("vi-VN").format(200000 * days + 500000);
+    expect(screen.getByText(`${total}đ`)).toBeInTheDocument();
+  });
+
+  it("không gửi đơn khi sản phẩm chưa có biến thể", async () => {
+    const user = userEvent.setup();
+    const createSpy = vi.spyOn(bookingApi, "createBooking");
+    renderDress([]);
+    await fillCustomer(user);
+    await user.click(screen.getByRole("button", { name: "Xác Nhận Đặt Thuê Ngay" }));
+    expect(await screen.findByText(/chưa có mẫu để đặt/)).toBeInTheDocument();
+    expect(createSpy).not.toHaveBeenCalled();
+  });
+
+  it("gửi kèm phụ kiện và mã giảm giá đã áp dụng", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(productApi, "getRecommendedAccessories").mockResolvedValue([
+      ACCESSORY,
+      { ...ACCESSORY, id: 91, name: "Túi cầm tay", available: false },
+    ]);
+    const applySpy = vi
+      .spyOn(couponApi, "applyCoupon")
+      .mockResolvedValue({ code: "WELCOME10", discountAmount: 30000, finalAmount: 0 });
+    const createSpy = vi.spyOn(bookingApi, "createBooking").mockResolvedValue(mockBooking);
+    renderDress();
+
+    await user.click(await screen.findByRole("checkbox", { name: /Vòng cổ ngọc trai/ }));
+    expect(screen.getByRole("checkbox", { name: /Túi cầm tay/ })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(screen.getByText("Vui lòng nhập mã giảm giá.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Mã giảm giá"), "welcome10{Enter}");
+    expect(screen.getByText(/số điện thoại hợp lệ trước khi áp dụng/)).toBeInTheDocument();
+
+    await fillCustomer(user);
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(await screen.findByText(/Đã áp dụng WELCOME10/)).toBeInTheDocument();
+    expect(applySpy).toHaveBeenCalledWith("WELCOME10", expect.any(Number), "0988776655");
+    expect(screen.getByText("-30.000đ")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Xác Nhận Đặt Thuê Ngay" }));
+    await waitFor(() =>
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variantId: 1,
+          accessoryProductIds: [90],
+          couponCode: "WELCOME10",
+        })
+      )
+    );
+  });
+
+  it("bỏ mã giảm giá khi tiền thuê thay đổi và báo lỗi mã không hợp lệ", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(productApi, "getRecommendedAccessories").mockResolvedValue([ACCESSORY]);
+    vi.spyOn(couponApi, "applyCoupon")
+      .mockResolvedValueOnce({ code: "WELCOME10", discountAmount: 30000, finalAmount: 0 })
+      .mockRejectedValueOnce(new Error("mất mạng"));
+    renderDress();
+    await fillCustomer(user);
+    await user.type(screen.getByLabelText("Mã giảm giá"), "WELCOME10");
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await screen.findByText(/Đã áp dụng WELCOME10/);
+
+    await user.click(screen.getByRole("checkbox", { name: /Vòng cổ ngọc trai/ }));
+    expect(await screen.findByText(/vui lòng áp dụng lại mã giảm giá/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(await screen.findByText(/Không áp dụng được mã giảm giá/)).toBeInTheDocument();
+  });
+
+  it("yêu cầu ảnh thẻ khi chọn ưu đãi học sinh, sinh viên", async () => {
+    const user = userEvent.setup();
+    URL.createObjectURL = vi.fn(() => "blob:the");
+    vi.spyOn(uploadApi, "uploadImage").mockResolvedValue("/uploads/images/the.jpg");
+    const createSpy = vi.spyOn(bookingApi, "createBooking").mockResolvedValue(mockBooking);
+    const { container } = renderDress();
+    await fillCustomer(user);
+    await user.click(screen.getByRole("checkbox", { name: /Tôi là học sinh, sinh viên/ }));
+    expect(screen.queryByLabelText("Mã giảm giá")).not.toBeInTheDocument();
+
+    const submit = screen.getByRole("button", { name: "Xác Nhận Đặt Thuê Ngay" });
+    await user.click(submit);
+    expect(await screen.findByText(/Vui lòng tải ảnh thẻ/)).toBeInTheDocument();
+    expect(createSpy).not.toHaveBeenCalled();
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(fileInput, new File(["x"], "the.jpg", { type: "image/jpeg" }));
+    await user.click(submit);
+    await waitFor(() =>
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          studentDiscount: true,
+          studentCardImageUrl: "/uploads/images/the.jpg",
+        })
+      )
+    );
   });
 });

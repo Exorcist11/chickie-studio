@@ -44,6 +44,29 @@ describe("Chickie Studio CRM - Design Tokens & Typography (P1)", () => {
   });
 
   describe("RGB Color Tokens with Alpha Channel Support", () => {
+    it("mọi màu thương hiệu đều hỗ trợ độ trong suốt (bg-warm-white/90, border-line/60...)", () => {
+      const colors = tailwindConfig.theme?.extend?.colors as Record<string, any>;
+      const values: Record<string, string> = {
+        gold: colors.gold,
+        rose: colors.rose,
+        ivory: colors.ivory,
+        "warm-white": colors["warm-white"],
+        "ink-muted": colors.ink.muted,
+        line: colors.line,
+        success: colors.success,
+        warning: colors.warning,
+        danger: colors.danger.DEFAULT,
+        info: colors.info,
+      };
+      Object.entries(values).forEach(([name, value]) => {
+        expect(value).toContain("<alpha-value>");
+        const rgb = value.match(/, ([\d ]+)\)/)?.[1];
+        [scssTokens, shadcnTheme].forEach((source) => {
+          expect(source).toContain(`--color-${name}-rgb: ${rgb};`);
+        });
+      });
+    });
+
     it("defines --color-burgundy-rgb and --color-ink-rgb in _tokens.scss", () => {
       expect(scssTokens).toContain("--color-burgundy-rgb: 100 29 43;");
       expect(scssTokens).toContain("--color-ink-rgb: 48 37 40;");
@@ -68,11 +91,11 @@ describe("Chickie Studio CRM - Design Tokens & Typography (P1)", () => {
     it("standardizes danger and destructive tokens in Tailwind configuration", () => {
       const colors = tailwindConfig.theme?.extend?.colors as Record<string, any>;
       expect(colors.danger).toBeDefined();
-      expect(colors.danger.DEFAULT).toBe("var(--color-danger, #D9383A)");
+      expect(colors.danger.DEFAULT).toBe("rgb(var(--color-danger-rgb, 217 56 58) / <alpha-value>)");
       expect(colors.danger.foreground).toBe("#FFFFFF");
 
       expect(colors.destructive).toBeDefined();
-      expect(colors.destructive.DEFAULT).toBe("var(--color-danger, #D9383A)");
+      expect(colors.destructive.DEFAULT).toBe("rgb(var(--color-danger-rgb, 217 56 58) / <alpha-value>)");
       expect(colors.destructive.foreground).toBe("#FFFFFF");
     });
 

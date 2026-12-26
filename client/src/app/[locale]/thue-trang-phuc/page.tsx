@@ -1,16 +1,26 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { Container, Section, Header, Footer } from "@/components/ui";
 import { Shirt } from "lucide-react";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
-export const metadata: Metadata = {
-  title: "Thuê Trang Phục Thiết Kế, Váy Dạ Hội & Áo Dài | Chickie Studio",
-  description:
-    "Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và phụ kiện thiết kế cao cấp cho thuê tại Hà Nội. Đồ giặt hấp thơm tho, hỗ trợ chỉnh sửa vừa vặn.",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.costume" });
+  return buildPageMetadata({
+    locale,
+    path: "/thue-trang-phuc",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 interface CostumeRentalPageProps {
   searchParams?: {

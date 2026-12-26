@@ -14,6 +14,7 @@ import com.chickiestudio.product.entity.ProductVariant;
 import com.chickiestudio.product.repository.ProductItemRepository;
 import com.chickiestudio.product.repository.ProductRepository;
 import com.chickiestudio.product.repository.ProductVariantRepository;
+import com.chickiestudio.setting.service.SystemSettingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ public class ProductAvailabilityService {
     private final ProductVariantRepository productVariantRepository;
     private final ProductItemRepository productItemRepository;
     private final BookingItemRepository bookingItemRepository;
+    private final SystemSettingService systemSettingService;
 
     @Transactional
     public ProductAvailabilityResponse checkAvailability(String idOrSlug, Long variantId, String monthStr) {
@@ -75,14 +77,9 @@ public class ProductAvailabilityService {
             }
         }
 
-        // Determine buffer days: 1 day for costume/dress to launder; 0 day for camera or photography service
-        int bufferDays = 1;
-        if (product.getCategory() != null && product.getCategory().getType() != null) {
-            CategoryType type = product.getCategory().getType();
-            if (type == CategoryType.PHOTOGRAPHY || type == CategoryType.CAMERA) {
-                bufferDays = 0;
-            }
-        }
+        // Ngày đệm theo cấu hình hệ thống (SET-001)
+        CategoryType categoryType = product.getCategory() != null ? product.getCategory().getType() : null;
+        int bufferDays = systemSettingService.getBufferDays(categoryType);
 
         // Physical item instances
         List<ProductItem> items;

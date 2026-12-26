@@ -27,5 +27,10 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
+    // Trỏ API tới cổng không có máy chủ để kết quả luôn giống nhau, không phụ thuộc dữ liệu thật
+    env: {
+      NEXT_PUBLIC_DEMO_DATA: "true",
+      NEXT_PUBLIC_API_URL: "http://localhost:59999",
+    },
   },
 });

@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { Phone, MessageCircle } from "lucide-react";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
 import { cn } from "@/lib/cn";
+import { formatPhone } from "@/lib/format";
 
 export interface FloatingContactProps {
   hotline?: string;
@@ -12,11 +14,16 @@ export interface FloatingContactProps {
 }
 
 export const FloatingContact: React.FC<FloatingContactProps> = ({
-  hotline = "0987654321",
-  hotlineDisplay = "0987.654.321",
-  zaloUrl = "https://zalo.me/0987654321",
+  hotline: hotlineProp,
+  hotlineDisplay: hotlineDisplayProp,
+  zaloUrl: zaloUrlProp,
   className,
 }) => {
+  const settings = useShopSettings();
+  const hotline = hotlineProp ?? settings.hotline;
+  const hotlineDisplay = hotlineDisplayProp ?? formatPhone(hotline);
+  const zaloUrl = zaloUrlProp ?? `https://zalo.me/${settings.zaloPhone || settings.hotline}`;
+
   return (
     <aside
       aria-label="Kênh hỗ trợ và tư vấn nhanh"

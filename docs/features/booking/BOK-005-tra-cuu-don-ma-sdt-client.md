@@ -10,7 +10,7 @@
 | **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `BOK-001`, `BOK-003` |
 
 ---
@@ -118,3 +118,4 @@ ALTER TABLE `bookings` ADD INDEX `idx_bookings_tracking` (`booking_code`, `custo
 | 2026-10-25 | Fullstack Dev | Hoàn thành toàn diện Frontend Client Next.js: trang `/tra-cuu-don`, Stepper 6 bước responsive, VietQR động cọc, Zod schema validation, touch target $\ge 44px$, i18n VI/EN, 100% pass E2E & Vitest coverage $\ge 80\%$ | ✅ DONE |
 | 2026-10-25 | Fullstack Dev | Hoàn thành toàn diện Backend API: Flyway V11 migration tạo index kép, DTO `BookingTrackingRequest`, logic chuẩn hóa đối soát SĐT `isPhoneMatching`, cơ chế bảo mật BR-01/BR-02 làm sạch thông tin nhân viên trong timeline, endpoint `POST /api/public/bookings/tracking`, 193/193 tests pass 100% | 🚧 IN_PROGRESS |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-26** (REOPENED → DONE): Trang tra cứu hiển thị VietQR theo cấu hình shop và biên bản giao nhận.

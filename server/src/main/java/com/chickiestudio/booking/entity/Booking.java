@@ -84,6 +84,36 @@ public class Booking extends BaseEntity {
     @Column(length = 500)
     private String note;
 
+    /** Hồ sơ khách hàng (CUS-001); chỉ lưu ID để hai module không phụ thuộc vòng. */
+    @Column(name = "customer_id")
+    private Long customerId;
+
+    /** Tên combo tại thời điểm đặt (CAT-004). */
+    @Column(name = "combo_name", length = 150)
+    private String comboName;
+
+    @Column(name = "is_group_order", nullable = false)
+    @Builder.Default
+    private Boolean isGroupOrder = false;
+
+    @Column(name = "group_name", length = 100)
+    private String groupName;
+
+    @Column(name = "coupon_code", length = 50)
+    private String couponCode;
+
+    /** Tổng tiền giảm; totalRentalPrice là số tiền thuê còn phải trả sau khi giảm. */
+    @Column(name = "discount_amount", nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(name = "is_student_discount", nullable = false)
+    @Builder.Default
+    private Boolean isStudentDiscount = false;
+
+    @Column(name = "student_card_image_url", length = 255)
+    private String studentCardImageUrl;
+
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<BookingItem> items = new ArrayList<>();

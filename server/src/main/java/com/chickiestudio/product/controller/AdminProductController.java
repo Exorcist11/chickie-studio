@@ -6,6 +6,9 @@ import com.chickiestudio.product.dto.ProductDetailResponse;
 import com.chickiestudio.product.dto.ProductListResponse;
 import com.chickiestudio.product.dto.UpdateProductRequest;
 import com.chickiestudio.product.entity.ProductStatus;
+import com.chickiestudio.product.dto.AccessoryResponse;
+import com.chickiestudio.product.dto.UpdateAccessoriesRequest;
+import com.chickiestudio.product.service.ProductAccessoryService;
 import com.chickiestudio.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin/products")
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminProductController {
 
     private final ProductService productService;
+    private final ProductAccessoryService accessoryService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<ProductListResponse>>> getProducts(
@@ -67,6 +73,20 @@ public class AdminProductController {
     ) {
         ProductDetailResponse updated = productService.updateProduct(id, request);
         return ResponseEntity.ok(ApiResponse.success("Cập nhật thông tin sản phẩm thành công", updated));
+    }
+
+    @GetMapping("/{id}/accessories")
+    public ResponseEntity<ApiResponse<List<AccessoryResponse>>> getAccessories(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(accessoryService.getLinkedAccessories(id)));
+    }
+
+    @PutMapping("/{id}/accessories")
+    public ResponseEntity<ApiResponse<List<AccessoryResponse>>> updateAccessories(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateAccessoriesRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật phụ kiện gợi ý thành công",
+                accessoryService.updateLinkedAccessories(id, request.accessoryIds())));
     }
 
     @DeleteMapping("/{id}")

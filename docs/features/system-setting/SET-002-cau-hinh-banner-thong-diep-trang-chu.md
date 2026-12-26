@@ -7,10 +7,10 @@
 | **Module** | SET (System Setting & CMS) |
 | **Phạm vi** | CRM, SERVER, CLIENT |
 | **Ưu tiên** | P2 - Tiếp thị & Tùy biến giao diện |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & UI/UX Specialist |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `SET-001`, `CNT-001` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -130,5 +131,10 @@ CREATE TABLE `hero_banners` (
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Tài liệu đặc tả `SET-002` hoàn thành.
-- [ ] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+- [x] Tài liệu đặc tả `SET-002` hoàn thành.
+- [x] Cập nhật `FEATURES.md` và `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Quản lý banner trang chủ và dòng thông báo trên CRM. Migration V30.

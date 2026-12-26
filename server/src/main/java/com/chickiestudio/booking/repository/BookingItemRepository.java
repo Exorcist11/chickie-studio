@@ -8,10 +8,37 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
 public interface BookingItemRepository extends JpaRepository<BookingItem, Long> {
+
+    boolean existsByVariantId(Long variantId);
+
+    @Query("SELECT bi FROM BookingItem bi JOIN FETCH bi.variant v JOIN FETCH v.product " +
+           "WHERE bi.booking.id = :bookingId ORDER BY bi.id ASC")
+    List<BookingItem> findWithProductByBookingId(@Param("bookingId") Long bookingId);
+
+    /** Các lượt thuê sắp tới của danh sách món đồ, sắp theo ngày nhận tăng dần (CAT-008). */
+    @Query("SELECT bi FROM BookingItem bi JOIN FETCH bi.booking b " +
+           "WHERE bi.productItem.id IN :itemIds AND b.status IN :statuses AND bi.rentalStartDate >= :fromDate " +
+           "ORDER BY bi.rentalStartDate ASC, bi.id ASC")
+    List<BookingItem> findUpcomingByProductItems(
+            @Param("itemIds") Collection<Long> itemIds,
+            @Param("statuses") Collection<BookingStatus> statuses,
+            @Param("fromDate") LocalDate fromDate
+    );
+
+    /** Các lượt thuê thực tế giao thoa kỳ báo cáo (RPT-003). */
+    @Query("SELECT bi FROM BookingItem bi JOIN FETCH bi.booking b " +
+           "JOIN FETCH bi.variant v JOIN FETCH v.product p JOIN FETCH p.category " +
+           "WHERE b.status IN :statuses AND bi.rentalStartDate <= :endDate AND bi.rentalEndDate >= :startDate")
+    List<BookingItem> findRentedItems(
+            @Param("statuses") Collection<BookingStatus> statuses,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 
     /**
      * Tìm tất cả booking items thuộc variant và giao thoa với khoảng ngày [rangeStart, rangeEnd],

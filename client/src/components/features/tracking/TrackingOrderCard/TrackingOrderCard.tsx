@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   AlertCircle,
   Copy,
@@ -14,9 +14,11 @@ import {
   Phone,
   MessageCircle,
   ShieldCheck,
-  QrCode,
+  Star,
   Sparkles,
 } from "lucide-react";
+import { PaymentPanel } from "@/components/features/payment";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
 import { CountdownTimer } from "@/components/common/CountdownTimer";
 import { BookingResponse } from "@/types/booking";
 
@@ -30,8 +32,8 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
   className = "",
 }) => {
   const t = useTranslations("tracking.result");
+  const { hotline, zaloPhone } = useShopSettings();
   const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedContent, setCopiedContent] = useState(false);
 
   const isDepositPaid = [
     "DEPOSITED",
@@ -45,16 +47,6 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
       await navigator.clipboard.writeText(booking.bookingCode);
       setCopiedCode(true);
       setTimeout(() => setCopiedCode(false), 2000);
-    } catch {
-      // Ignore
-    }
-  };
-
-  const handleCopyContent = async () => {
-    try {
-      await navigator.clipboard.writeText(booking.bookingCode);
-      setCopiedContent(true);
-      setTimeout(() => setCopiedContent(false), 2000);
     } catch {
       // Ignore
     }
@@ -75,12 +67,6 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
       return dateStr;
     }
   };
-
-  // VietQR Dynamic URL for Deposit
-  const depositAmount = booking.totalDepositPrice || 0;
-  const vietQrUrl = `https://img.vietqr.io/image/970422-0987654321-compact2.png?amount=${depositAmount}&addInfo=${encodeURIComponent(
-    booking.bookingCode
-  )}&accountName=${encodeURIComponent("CHICKIE STUDIO")}`;
 
   return (
     <div
@@ -255,6 +241,15 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
               {t("pricingTitle")}
             </h4>
 
+            {(booking.discountAmount ?? 0) > 0 && (
+              <div className="flex justify-between text-sm text-emerald-700">
+                <span>{t("discount")}:</span>
+                <span className="font-medium">
+                  -{formatCurrency(booking.discountAmount ?? 0)}
+                </span>
+              </div>
+            )}
+
             <div className="flex justify-between text-sm text-stone-600">
               <span>{t("rentalFee")}:</span>
               <span className="font-medium text-stone-900">
@@ -333,50 +328,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                   />
                 )}
 
-                {/* VietQR Box */}
-                <div className="flex flex-col sm:flex-row items-center gap-4 bg-amber-50/50 p-4 rounded-xl border border-amber-200/60">
-                  <div className="w-36 h-36 bg-white p-2 rounded-lg border border-amber-200 shadow-xs shrink-0 flex items-center justify-center">
-                    <Image
-                      src={vietQrUrl}
-                      alt="VietQR Chuyển cọc giữ đồ"
-                      width={128}
-                      height={128}
-                      className="w-full h-full object-contain"
-                      unoptimized
-                    />
-                  </div>
-
-                  <div className="text-xs space-y-1.5 flex-1 w-full">
-                    <div>
-                      <span className="text-stone-400">{t("bankName")}: </span>
-                      <span className="font-semibold text-stone-800">MB Bank (Quân Đội)</span>
-                    </div>
-                    <div>
-                      <span className="text-stone-400">{t("accountNumber")}: </span>
-                      <span className="font-mono font-bold text-stone-900 text-sm">
-                        0987654321
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-stone-400">{t("accountOwner")}: </span>
-                      <span className="font-semibold text-stone-800">CHICKIE STUDIO</span>
-                    </div>
-                    <div>
-                      <span className="text-stone-400">{t("transferContent")}: </span>
-                      <span className="font-mono font-bold text-[#6B1D2F]">
-                        {booking.bookingCode}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCopyContent}
-                        className="ml-2 inline-flex items-center text-[10px] text-[#6B1D2F] underline hover:no-underline cursor-pointer"
-                        title={t("copyContent")}
-                      >
-                        {copiedContent ? t("copied") : t("copyContent")}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <PaymentPanel bookingCode={booking.bookingCode} />
               </div>
             )}
           </div>
@@ -394,9 +346,18 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {booking.status === "COMPLETED" && (
+            <Link
+              href={`/danh-gia?code=${encodeURIComponent(booking.bookingCode)}`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy text-white text-xs font-semibold hover:bg-burgundy/90 transition-colors"
+            >
+              <Star className="w-4 h-4" aria-hidden="true" />
+              <span>{t("writeReview")}</span>
+            </Link>
+          )}
           <a
-            href="https://zalo.me/0987654321"
+            href={`https://zalo.me/${zaloPhone || hotline}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow transition-all cursor-pointer"
@@ -406,7 +367,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
           </a>
 
           <a
-            href="tel:0987654321"
+            href={`tel:${hotline}`}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 text-xs font-semibold border border-stone-300 shadow-2xs transition-all cursor-pointer"
           >
             <Phone className="w-4 h-4 text-[#6B1D2F]" />

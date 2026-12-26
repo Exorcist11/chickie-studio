@@ -14,6 +14,8 @@ import com.chickiestudio.product.repository.ProductItemRepository;
 import com.chickiestudio.product.repository.ProductRepository;
 import com.chickiestudio.product.repository.ProductVariantRepository;
 import com.chickiestudio.product.service.ProductItemService;
+import com.chickiestudio.common.util.SecurityUtils;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class ProductItemServiceImpl implements ProductItemService {
     private final ProductVariantRepository productVariantRepository;
     private final ProductRepository productRepository;
     private final ProductItemMapper productItemMapper;
+    private final LaundryMaintenanceService laundryService;
 
     @Override
     @Transactional(readOnly = true)
@@ -96,6 +99,7 @@ public class ProductItemServiceImpl implements ProductItemService {
                 .build();
 
         ProductItem saved = productItemRepository.save(item);
+        laundryService.syncWithItemStatus(saved, SecurityUtils.currentUsername());
         log.info("Thêm mới món đồ vật lý thành công: itemCode={}, variantId={}", saved.getItemCode(), variantId);
         return productItemMapper.toResponse(saved);
     }
@@ -128,6 +132,7 @@ public class ProductItemServiceImpl implements ProductItemService {
         }
 
         ProductItem updated = productItemRepository.save(item);
+        laundryService.syncWithItemStatus(updated, SecurityUtils.currentUsername());
         log.info("Cập nhật trạng thái món đồ {} sang {}", updated.getItemCode(), targetStatus);
         return productItemMapper.toResponse(updated);
     }

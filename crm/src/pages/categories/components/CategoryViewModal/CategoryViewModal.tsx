@@ -175,6 +175,8 @@ export const CategoryViewModal: React.FC<CategoryViewModalProps> = ({
                 ? "Dành cho váy cưới, áo dài và trang phục chụp ảnh"
                 : category.type === "CAMERA"
                 ? "Dành cho thiết bị máy ảnh, ống kính và phụ kiện"
+                : category.type === "ACCESSORY"
+                ? t("category.accessoryHint")
                 : "Dành cho các gói chụp nghệ thuật tại studio & ngoại cảnh"}
             </span>
           </div>

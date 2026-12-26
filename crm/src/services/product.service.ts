@@ -2,6 +2,7 @@ import { apiClient } from "./apiClient";
 import {
   CreateProductInput,
   PageResult,
+  ProductAccessory,
   ProductDetailResponse,
   ProductListResponse,
   ProductQueryParams,
@@ -42,5 +43,15 @@ export const productService = {
 
   async deleteProduct(id: number): Promise<void> {
     await apiClient.delete<void>(`/api/admin/products/${id}`);
+  },
+
+  async getAccessories(id: number): Promise<ProductAccessory[]> {
+    const res = await apiClient.get<ProductAccessory[]>(`/api/admin/products/${id}/accessories`);
+    return res.data;
+  },
+
+  async updateAccessories(id: number, accessoryIds: number[]): Promise<ProductAccessory[]> {
+    const res = await apiClient.put<ProductAccessory[]>(`/api/admin/products/${id}/accessories`, { accessoryIds });
+    return res.data;
   },
 };

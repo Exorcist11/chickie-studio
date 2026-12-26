@@ -1,0 +1,23 @@
+export type SystemSettings = {
+  shopName: string;
+  hotline: string;
+  complaintHotline: string;
+  zaloPhone: string;
+  facebookUrl: string;
+  address: string;
+  openHours: string;
+  clothingBufferDays: number;
+  cameraBufferDays: number;
+  maxRentalDays: number;
+  defaultDepositRatePercent: number;
+  holdDurationMinutes: number;
+  bankBin: string;
+  bankCode: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankAccountName: string;
+  mailSenderName: string;
+  mailSenderEmail: string;
+  announcementText: string;
+  announcementLink: string;
+};

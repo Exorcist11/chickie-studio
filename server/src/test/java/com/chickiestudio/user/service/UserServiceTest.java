@@ -355,6 +355,26 @@ class UserServiceTest {
                     .isInstanceOf(BadRequestException.class)
                     .hasMessageContaining("Hệ thống phải duy trì ít nhất 1 tài khoản quản trị viên hoạt động");
         }
+
+        @Test
+        @DisplayName("updateUser_whenAnotherAdminRemains_shouldChangeRole")
+        void updateUser_whenAnotherAdminRemains_shouldChangeRole() {
+            User admin = User.builder().id(3L).username("admin_temp").role(Role.ROLE_ADMIN).status(UserStatus.ACTIVE).build();
+            User locked = User.builder().id(4L).username("locked").role(Role.ROLE_ADMIN).status(UserStatus.LOCKED).build();
+            when(userRepository.findById(3L)).thenReturn(Optional.of(admin));
+            when(userRepository.findById(4L)).thenReturn(Optional.of(locked));
+            when(userRepository.countByRoleAndStatus(Role.ROLE_ADMIN, UserStatus.ACTIVE)).thenReturn(2L);
+            when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+            userService.updateUser(3L, new UpdateUserRequest("A", "a@chickiestudio.vn", null, Role.ROLE_STAFF), "boss");
+            userService.updateUser(4L, new UpdateUserRequest("B", "b@chickiestudio.vn", " ", Role.ROLE_STAFF), "boss");
+            assertThat(admin.getRole()).isEqualTo(Role.ROLE_STAFF);
+            assertThat(locked.getRole()).isEqualTo(Role.ROLE_STAFF);
+
+            userService.updateUser(3L, new UpdateUserRequest("A", "a@chickiestudio.vn", null, Role.ROLE_ADMIN), "boss");
+            userService.updateUser(3L, new UpdateUserRequest("A", "a@chickiestudio.vn", null, null), "boss");
+            assertThat(admin.getRole()).isEqualTo(Role.ROLE_ADMIN);
+        }
     }
 
     @Nested

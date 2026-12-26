@@ -19,7 +19,7 @@ import java.util.UUID;
 @Component
 public class JwtTokenProvider {
 
-    @Value("${chickie.jwt.secret:4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e}")
+    @Value("${chickie.jwt.secret}")
     private String jwtSecret;
 
     @Value("${chickie.jwt.access-token-expiration-ms:900000}")
@@ -32,6 +32,9 @@ public class JwtTokenProvider {
 
     @PostConstruct
     public void init() {
+        if (jwtSecret == null || jwtSecret.isBlank()) {
+            throw new IllegalStateException("Chưa cấu hình biến môi trường JWT_SECRET (tối thiểu 32 ký tự)");
+        }
         this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 

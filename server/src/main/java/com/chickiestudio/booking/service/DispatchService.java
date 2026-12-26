@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -55,6 +56,7 @@ public class DispatchService {
     private final ProductItemRepository productItemRepository;
     private final BookingStatusHistoryRepository bookingStatusHistoryRepository;
     private final BookingService bookingService;
+    private final BookingDiscountService discountService;
 
     /**
      * Lấy dữ liệu danh sách đơn thuê dạng Calendar lưới tháng / tuần (BOK-006).
@@ -419,25 +421,30 @@ public class DispatchService {
         int newDurationDays = (int) ChronoUnit.DAYS.between(request.getNewStartDate(), request.getNewEndDate()) + 1;
         if (newDurationDays < 1) newDurationDays = 1;
 
-        BigDecimal totalRental = BigDecimal.ZERO;
+        int oldDurationDays = BookingAllocationService.durationDays(oldStart, oldEnd);
+        BigDecimal oldGross = BigDecimal.ZERO;
+        BigDecimal newGross = BigDecimal.ZERO;
         if (booking.getItems() != null) {
             for (BookingItem bi : booking.getItems()) {
                 bi.setRentalStartDate(request.getNewStartDate());
                 bi.setRentalEndDate(request.getNewEndDate());
 
-                BigDecimal dailyPrice = (bi.getVariant() != null && bi.getVariant().getProduct() != null && bi.getVariant().getProduct().getRentalPrice() != null)
-                        ? bi.getVariant().getProduct().getRentalPrice()
-                        : BigDecimal.ZERO;
-
-                BigDecimal itemRentalPrice = dailyPrice.multiply(BigDecimal.valueOf(newDurationDays));
+                // Giữ đơn giá đã chốt lúc đặt (gồm cả giá combo), chỉ thay đổi theo số ngày
+                BigDecimal currentPrice = bi.getRentalPrice() != null ? bi.getRentalPrice() : BigDecimal.ZERO;
+                BigDecimal itemRentalPrice = currentPrice.multiply(BigDecimal.valueOf(newDurationDays))
+                        .divide(BigDecimal.valueOf(oldDurationDays), 0, RoundingMode.HALF_UP);
                 bi.setRentalPrice(itemRentalPrice);
-                totalRental = totalRental.add(itemRentalPrice);
+                oldGross = oldGross.add(currentPrice);
+                newGross = newGross.add(itemRentalPrice);
                 bookingItemRepository.save(bi);
             }
         }
 
         booking.setRentalStartDate(request.getNewStartDate());
         booking.setRentalEndDate(request.getNewEndDate());
+        BigDecimal discount = discountService.recalculateDiscount(booking, oldGross, newGross);
+        BigDecimal totalRental = newGross.subtract(discount);
+        booking.setDiscountAmount(discount);
         booking.setTotalRentalPrice(totalRental);
         bookingRepository.save(booking);
 

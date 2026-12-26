@@ -38,7 +38,7 @@ import {
 import styles from "./CategoryModal.module.scss";
 
 // Form Validation Schemas using Zod
-const typeSchema = z.enum(["COSTUME", "CAMERA", "PHOTOGRAPHY"]);
+const typeSchema = z.enum(["COSTUME", "CAMERA", "PHOTOGRAPHY", "ACCESSORY"]);
 
 const nameSchema = z
   .string()
@@ -210,7 +210,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                   <div className={styles.pillarSection}>
                     {/* Visual 3-card selector */}
                     <div className={styles.pillarCards} role="radiogroup" aria-label="Phân loại mảng">
-                      {(["COSTUME", "CAMERA", "PHOTOGRAPHY"] as CategoryType[]).map((pillKey) => {
+                      {(["COSTUME", "CAMERA", "PHOTOGRAPHY", "ACCESSORY"] as CategoryType[]).map((pillKey) => {
                         const cfg = CATEGORY_TYPE_CONFIG[pillKey];
                         const Icon = cfg.icon;
                         const isSelected = field.state.value === pillKey;
@@ -256,6 +256,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                       <option value="COSTUME">Thuê trang phục (COSTUME)</option>
                       <option value="CAMERA">Thuê máy ảnh (CAMERA)</option>
                       <option value="PHOTOGRAPHY">Dịch vụ chụp ảnh (PHOTOGRAPHY)</option>
+                      <option value="ACCESSORY">{t("category.types.accessory")} (ACCESSORY)</option>
                     </select>
                   </div>
                 </FormField>

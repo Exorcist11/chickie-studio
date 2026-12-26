@@ -32,13 +32,13 @@
                 <div class="row"><span>Mã đơn hàng:</span><strong th:text="${bookingCode}">#BK...</strong></div>
                 <div class="row"><span>Ngày bắt đầu nhận đồ:</span><strong th:text="${rentalStartDate}">01/11/2026</strong></div>
                 <div class="row"><span>Ngày hẹn trả đồ:</span><strong th:text="${rentalEndDate}">03/11/2026</strong></div>
-                <div class="row"><span>Hình thức nhận:</span><strong th:text="${deliveryMethod}">Showroom</strong></div>
+                <div class="row"><span>Hình thức nhận:</span><strong th:text="${deliveryMethod == 'SHIP_TO_ADDRESS' ? 'Giao tận nơi' : 'Nhận tại Showroom'}">Showroom</strong></div>
             </div>
 
             <p><strong>Lưu ý quan trọng khi lấy đồ:</strong></p>
             <ul>
                 <li>Quý khách vui lòng mang theo Căn cước công dân (CCCD) để đối chiếu thông tin khi nhận trang phục.</li>
-                <li>Giờ mở cửa Showroom: <strong>08:30 - 21:30</strong> hàng ngày tại <strong>123 Đường Láng, Đống Đa, Hà Nội</strong>.</li>
+                <li>Giờ mở cửa Showroom: <strong th:text="${openHours}">08:30 - 21:30</strong> tại <strong th:text="${shopAddress}">Showroom</strong>.</li>
             </ul>
 
             <div style="text-align: center; margin-top: 28px;">
@@ -46,7 +46,7 @@
             </div>
         </div>
         <div class="footer">
-            <p>Hotline hỗ trợ: 0901 234 567 &bull; Showroom Chickie Studio Hà Nội</p>
+            <p>Hotline hỗ trợ: <span th:text="${hotline}">0901234567</span> &bull; Showroom Chickie Studio</p>
         </div>
     </div>
 </body>
