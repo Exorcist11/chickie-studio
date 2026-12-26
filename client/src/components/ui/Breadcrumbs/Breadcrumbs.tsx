@@ -1,5 +1,8 @@
+"use client";
+
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -21,12 +24,14 @@ export const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(
       items,
       separator = <ChevronRight className="w-3.5 h-3.5 text-ink-muted/50 shrink-0" aria-hidden="true" />,
       homeHref = "/",
-      homeLabel = "Trang chủ",
+      homeLabel: homeLabelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const t = useTranslations("ui");
+    const homeLabel = homeLabelProp ?? t("home");
     const allItems: BreadcrumbItem[] = [
       { label: homeLabel, href: homeHref },
       ...items,

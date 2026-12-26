@@ -60,10 +60,6 @@
     "categoriesDesc": "Select designer outfits and photography gear by category",
     "featuredServicesTitle": "Featured Services",
     "featuredServicesDesc": "Premium dresses and camera equipment for your unforgettable moments",
-    "service1Title": "Designer Dresses & Ao Dai",
-    "service1Desc": "Over 200+ maxi dresses, evening gowns, and modern ao dai tailored to perfection and freshly dry-cleaned.",
-    "service2Title": "Camera Combos & Accessories",
-    "service2Desc": "Rent travel cameras from Sony, Canon, Fujifilm with high-speed memory cards, tripod, and quick tutorials.",
     "featuredProductsTitle": "Most Rented Dresses",
     "featuredProductsDesc": "Best-selling designs loved by our muses over the past week",
     "stepsTitle": "Simple Rental Process",
@@ -76,8 +72,117 @@
     "step3Desc": "Spotless and freshly steamed outfits ready for graduation and travel.",
     "step4Title": "Return & Refund",
     "step4Desc": "Return items and receive your full security deposit via bank transfer.",
-    "testimonialsTitle": "What Our Muses Say",
-    "testimonialsDesc": "Over 1,000+ radiant photoshoots created with Chickie Studio"
+    "testimonialsTitle": "What Our Customers Say",
+    "testimonialsDesc": "Honest words from customers who have rented with Chickie Studio",
+    "categoriesHeading": "Product categories",
+    "viewAllServices": "View all services",
+    "explore": "Explore",
+    "servicesBadge": "Everything You Need",
+    "servicesTitle": "Featured services",
+    "ratingLabel": "Rated {rating} stars",
+    "avatarAlt": "Photo of {name}",
+    "featured": {
+      "badge": "Customer Favourites",
+      "title": "Featured products",
+      "viewAll": "View all",
+      "viewAllProducts": "View all products",
+      "tabs": {
+        "all": "All",
+        "costume": "Outfits",
+        "camera": "Travel cameras",
+        "photography": "Photography",
+        "aoDai": "Ao dai",
+        "gown": "Evening gowns"
+      }
+    },
+    "contact": {
+      "label": "Quick help and advice",
+      "zaloLabel": "Message us on Zalo",
+      "support": "24/7 support",
+      "callLabel": "Call our hotline: {phone}",
+      "chatZalo": "Chat on Zalo"
+    },
+    "hero": {
+      "desc": "Outfit, camera and professional photography rental to help you keep your most beautiful moments, your own way.",
+      "badgeDesigns": "Handpicked designer outfits",
+      "badgeClean": "Freshly cleaned",
+      "badgeSize": "Easy size exchange",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "cta": "Explore the collection",
+      "slide1": {
+        "alt": "Model in a designer wedding dress holding flowers, Chickie Studio",
+        "caption": "Designer wedding dresses & outdoor maxi dresses"
+      },
+      "slide2": {
+        "alt": "Graceful modern lotus ao dai for graduation",
+        "caption": "Ao dai for graduation & traditional events"
+      },
+      "slide3": {
+        "alt": "Elegant satin evening gown",
+        "caption": "Premium evening gowns"
+      }
+    },
+    "spotlight": {
+      "badge": "Latest Trends",
+      "title": "New collection",
+      "desc": "This season's most-loved designs in soft silk, ready for every party and photoshoot.",
+      "imageAlt": "Model in an elegant evening gown, Chickie Studio",
+      "viewNow": "View now"
+    },
+    "steps": {
+      "title": "Renting Made Simple",
+      "desc": "Just 4 quick steps and your outfit is in your hands",
+      "step1": {
+        "title": "Pick a design & size",
+        "description": "Browse outfits and cameras, then choose your pick-up and return dates."
+      },
+      "step2": {
+        "title": "Pay the deposit",
+        "description": "Confirm your details and transfer the deposit by VietQR or pay in person."
+      },
+      "step3": {
+        "title": "Get your outfit",
+        "description": "Collect your freshly cleaned and pressed items in store or have them delivered."
+      },
+      "step4": {
+        "title": "Return & get your deposit back",
+        "description": "Send the items back after your shoot and get your deposit back quickly and safely."
+      }
+    },
+    "features": {
+      "item1": {
+        "title": "Refined design",
+        "description": "Celebrates your own style"
+      },
+      "item2": {
+        "title": "Professional service",
+        "description": "Care in every detail"
+      },
+      "item3": {
+        "title": "Modern equipment",
+        "description": "For every need"
+      },
+      "item4": {
+        "title": "Creative team",
+        "description": "With you all the way"
+      }
+    },
+    "verifiedCustomer": "Verified renter",
+    "services": {
+      "costume": {
+        "title": "Outfit rental",
+        "description": "A wide range of styles, from soft and feminine to bold and modern."
+      },
+      "camera": {
+        "title": "Camera rental",
+        "description": "Professional equipment from many brands, with full accessories."
+      },
+      "photography": {
+        "title": "Photography",
+        "description": "Varied packages, unique concepts and professional photographers."
+      }
+    }
   },
   "product": {
     "title": "Product Collection",
@@ -184,7 +289,6 @@
     "contactZalo": "Chat on Zalo",
     "contactFacebook": "Facebook Fanpage",
     "hotline": "Hotline: {phone}",
-    "address": "No. 12, Lane 80 Chua Lang, Dong Da, Hanoi",
     "copyright": "© 2026 Chickie Studio. All rights reserved.",
     "designedFor": "Designed for Chickie Studio",
     "fittingLink": "Book a fitting",
@@ -208,7 +312,13 @@
     "rentNowButton": "Rent Now",
     "slotsLeft": "{count} items left",
     "checkAvailability": "View Calendar",
-    "closeCalendar": "Collapse Calendar"
+    "closeCalendar": "Collapse Calendar",
+    "home": "Home",
+    "stickyLabel": "Quick mobile booking bar",
+    "openSizeGuide": "View size conversion chart",
+    "bookNow": "Book now",
+    "depositShort": "Deposit:",
+    "codeShort": "CODE: {code}"
   },
   "tracking": {
     "title": "Track Rental Order",
@@ -226,7 +336,8 @@
       "errorNotFound": "No matching rental booking found. Please check your booking code and phone number.",
       "codeRequired": "Please enter your booking code",
       "phoneRequired": "Please enter your phone number",
-      "phoneInvalid": "Invalid phone number (must be 10 digits starting with 0 or +84)"
+      "phoneInvalid": "Invalid phone number (must be 10 digits starting with 0 or +84)",
+      "codeShort": "Order code must be at least 5 characters"
     },
     "result": {
       "orderInfo": "Booking Details",
@@ -267,7 +378,12 @@
       "depositCancelledDesc": "The order was automatically cancelled because the deposit was not completed within the hold duration. The items are released for others.",
       "rebookButton": "Book this item again",
       "discount": "Discount",
-      "writeReview": "Review this order"
+      "writeReview": "Review this order",
+      "bookedBy": "Booked by",
+      "pickupTime": "Pick-up time: from 9:00 am at the Chickie Studio showroom",
+      "itemColor": "Colour: {color}",
+      "itemDeposit": "Deposit: {amount}",
+      "depositRefund": "refunded on return"
     },
     "timeline": {
       "PENDING": {
@@ -301,7 +417,9 @@
       "OVERDUE": {
         "title": "Overdue Return",
         "desc": "Return date passed, please contact studio immediately"
-      }
+      },
+      "title": "Order progress",
+      "subtitle": "Follow the preparation of your items and the pick-up and return schedule"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -311,7 +429,12 @@
       "a2": "Once your deposit is transferred, your status updates to 'Deposit Received' within 15-30 minutes.",
       "q3": "Can I change rental dates or dress size?",
       "a3": "Yes, please message Chickie on Zalo at least 2 days in advance for complimentary rescheduling."
-    }
+    },
+    "home": "Home",
+    "errorTitle": "We couldn't find that order",
+    "errorHelpBefore": "If you forgot your order code or phone number, please call our hotline",
+    "errorHelpAfter": "and our staff will help you.",
+    "resultLabel": "Order lookup result"
   },
   "policy": {
     "badge": "Transparent & Trusted",
@@ -374,7 +497,14 @@
       "freeChange": "Complimentary Rescheduling: Notify us at least 24 hours in advance in case of severe weather or itinerary changes.",
       "cancelBefore48h": "Cancellation prior to 48 hours: 100% security deposit refund.",
       "cancelWithin48h": "Cancellation within 48 hours: Deposit converted into a flexible store voucher valid for 60 days."
-    }
+    },
+    "moreQuestions": "Need more details?",
+    "viewFaq": "Read the FAQ",
+    "option1Badge": "Option 1",
+    "option2Badge": "Option 2",
+    "helpTitle": "Need more help with your order?",
+    "helpDesc": "Contact our team for a reply within 15 minutes",
+    "helpButton": "Get in touch"
   },
   "faqPage": {
     "badge": "Quick Help",
@@ -389,7 +519,28 @@
     "categoryPayment": "Deposit & Payment",
     "emptySearch": "No questions matched your search query.",
     "stillHaveQuestions": "Still have questions?",
-    "contactSupport": "Our customer support stylists are delighted to help via Zalo and Hotline from 08:30 - 21:30 daily."
+    "contactSupport": "Our customer support stylists are delighted to help via Zalo and Hotline from 08:30 - 21:30 daily.",
+    "items": {
+      "q1": "Do I need to wash the outfit before returning it?",
+      "a1": "Not at all! Every rental already includes professional steam cleaning and UV sanitising. Just take good care of the outfit and return it on time.",
+      "q2": "Can I try outfits on at the showroom?",
+      "q3": "How does the deposit work, and when do I get it back?",
+      "a3": "Pay a deposit of 50% to 100% of the dress value by bank transfer or cash, or show your original ID or student card in store. We refund 100% of the deposit within 1-2 working hours after checking the returned items.",
+      "q4": "What if the delivered outfit is too big or too small?",
+      "a4": "We can swap the size or switch to another available design within 4 hours of delivery in central Hanoi. You only cover any extra shipping cost.",
+      "q5": "Do you also rent accessories (bows, bags, jewellery) and cameras?",
+      "a5": "Yes, we have a full set of photoshoot accessories (hair bows, lace gloves, flower baskets, pearl necklaces) and Sony, Canon and Fujifilm travel camera kits, with up to 20% off when rented together with a dress.",
+      "q6": "Can I take the outfit to another province or on a long trip?",
+      "a6": "Of course! We offer a long-rental discount: from the second day on, the rental price is only 50% of the first day, so you can enjoy your trip.",
+      "q7": "If bad weather postpones my shoot, can I change the date?",
+      "a7": "Yes! If you tell us at least 24 hours in advance because of bad weather, we will move your rental date for free or keep your full deposit as a voucher for the next 60 days.",
+      "q8": "Do you offer express home delivery?",
+      "a8": "Yes! We use Grab/Ahamove express delivery in central Hanoi (1-2 hours) and insured express post for customers in other provinces.",
+      "a2": "Yes, you are welcome to try outfits on ({openHours}) at {address}. We have private fitting rooms, full-length mirrors and staff to help you pin and adjust the fit."
+    },
+    "clearSearch": "Clear search filters",
+    "chatZaloNow": "Chat with us on Zalo",
+    "callHotline": "Call {phone}"
   },
   "about": {
     "badge": "Our Story",
@@ -400,14 +551,6 @@
     "storyTitle": "More Than Just A Dress",
     "storyP1": "Founded with a passion for designer boutique fashion, Chickie was born to empower modern women, graduates, and travelers to look stunning on their special days without spending millions to buy a dress worn only once.",
     "storyP2": "At Chickie Studio, every design—from evening gowns to romantic picnic dresses and modern graduation Ao Dai—is curated with premium textiles, tailored silhouettes, and maintained to pristine studio standards.",
-    "stat1Number": "200+",
-    "stat1Label": "Designer Outfits",
-    "stat2Number": "5,000+",
-    "stat2Label": "Delighted Customers",
-    "stat3Number": "100%",
-    "stat3Label": "Medical-Grade UV Cleaned",
-    "stat4Number": "4.9/5",
-    "stat4Label": "Customer Trust Rating",
     "valuesTitle": "Our Core Values",
     "valuesSubtitle": "Four foundational pillars guiding Chickie Studio every day",
     "value1Title": "Uncompromising Quality",
@@ -423,7 +566,8 @@
     "ctaTitle": "Ready to Shine with Chickie Studio?",
     "ctaDesc": "Explore our newest gown collection or visit our showroom for personal fitting.",
     "ctaExplore": "Explore Gown Collection",
-    "ctaContact": "Book a Fitting Appointment"
+    "ctaContact": "Book a Fitting Appointment",
+    "directions": "Get directions to the showroom"
   },
   "contact": {
     "badge": "Connect With Us",
@@ -438,7 +582,7 @@
     "emailLabel": "Email Address",
     "emailValue": "contact@chickiestudio.vn",
     "mapTitle": "Location & Directions",
-    "mapDesc": "Located in Alley 80 Chua Lang with convenient car drop-off and dedicated motorbike parking in front.",
+    "mapDesc": "Tap directions to open our location in Google Maps.",
     "openGoogleMaps": "Open in Google Maps",
     "formTitle": "Send Chickie a Message",
     "formDesc": "Fill in your details and request. We will copy the message and open our Zalo chat for you to paste and send:",
@@ -459,7 +603,10 @@
     "successAlertTitle": "Your message is ready!",
     "successAlertDesc": "The message has been copied. Paste it into the Zalo chat that just opened and press send so we receive it.",
     "sendAnother": "Write another message",
-    "openZalo": "Open our Zalo chat"
+    "openZalo": "Open our Zalo chat",
+    "nameRequired": "Please enter your full name",
+    "phoneRequired": "Please enter your phone number",
+    "phoneInvalid": "That phone number doesn't look right"
   },
   "hold": {
     "countdownLabel": "Remaining hold time",
@@ -476,7 +623,10 @@
     "minutesUnit": "mins",
     "secondsUnit": "secs",
     "expiredStatus": "Expired",
-    "statusPendingHold": "Hold pending deposit"
+    "statusPendingHold": "Hold pending deposit",
+    "completeDeposit": "Transfer your deposit before the time runs out to lock in your booking",
+    "expiringSoon": "Expiring soon",
+    "holding": "Slot held"
   },
   "payment": {
     "notConfigured": "Online transfer is not available yet. Please call us for deposit instructions.",
@@ -645,7 +795,57 @@
     "tooLong": "A booking can last at most {days} days.",
     "submitError": "Could not submit your booking. Please try again.",
     "accessoryFee": "Accessories",
-    "discountFee": "Discount"
+    "discountFee": "Discount",
+    "defaultKit": "Standard Kit",
+    "defaultPackage": "Standard Package",
+    "errors": {
+      "fullName": "Please enter the renter's full name.",
+      "phoneFormat": "That phone number is not a valid Vietnamese number.",
+      "emailNotice": "Please enter a valid email so we can send your confirmation and VietQR code.",
+      "dates": "Please choose valid rental dates.",
+      "addressDetail": "Please enter a detailed delivery address.",
+      "datesInline": "Please choose valid rental dates"
+    },
+    "sizeGuide": "Size guide",
+    "defaultOption": "Default",
+    "duration": "Duration:",
+    "perDayHours": " (24h/day)",
+    "fullNameLabel": "Renter's full name",
+    "fullNamePlaceholder": "E.g. Anna Nguyen",
+    "phoneLabel": "Contact phone number",
+    "phonePlaceholder": "E.g. 0912 345 678",
+    "emailLabel": "Email for updates & VietQR code",
+    "emailHint": "E-receipt & tracking link",
+    "emailPlaceholder": "E.g. anna@example.com",
+    "emailNote": "Your confirmation and deposit VietQR code are sent to this inbox as soon as you book",
+    "deliveryLabel": "How would you like to receive it?",
+    "pickupTitle": "Pick up in store (Free)",
+    "shipTitle": "Home delivery",
+    "shipDesc": "Express delivery in central Hanoi, handed to you in the time slot you choose.",
+    "addressLabel": "Detailed delivery address",
+    "addressPlaceholder": "House number, street, alley, ward, district...",
+    "estimatedTotal": "Estimated total:",
+    "cannotSubmit": "Your booking could not be sent:",
+    "submitting": "Sending your booking...",
+    "pickupDesc": "{address}. Try it on and adjust the fit before you take it.",
+    "packageCost": "Package price",
+    "hideCalendar": "Hide calendar",
+    "showCalendar": "See availability",
+    "validation": {
+      "size": "Please choose a size/version",
+      "startDate": "Please choose a pick-up date",
+      "endDate": "Please choose a return date",
+      "nameRequired": "Please enter your full name",
+      "nameShort": "Full name must be at least 2 characters",
+      "phoneRequired": "Please enter a phone number so we can reach you",
+      "phoneInvalid": "Invalid phone number (e.g. 0912345678 or +84912345678)",
+      "emailRequired": "Please enter an email address for notifications",
+      "emailInvalid": "Invalid email address (e.g. name@example.com)",
+      "startPast": "The pick-up date cannot be in the past",
+      "endBeforeStart": "The return date cannot be before the pick-up date",
+      "addressRequired": "Please enter a delivery address",
+      "addressShort": "Address too short, please include the house number and street"
+    }
   },
   "combo": {
     "badge": "Money-saving combos",
@@ -786,6 +986,460 @@
       "submitError": "Could not submit your review. Please try again.",
       "successTitle": "Thank you for your review!",
       "successDesc": "Your review will appear once approved."
+    }
+  },
+  "pillar": {
+    "COSTUME": {
+      "badge": "Outfit Rental",
+      "availability": "Available to rent (freshly sanitised)",
+      "priceUnit": "/day",
+      "depositBadge": "Deposit: {amount}đ (100% refunded on return)",
+      "material": "Premium fabric:",
+      "occasion": "Perfect for:",
+      "descriptionTitle": "Design & fit",
+      "guarantees": {
+        "item1": {
+          "title": "Steam-cleaned before every rental",
+          "description": "Sanitised with fresh-scented steam"
+        },
+        "item2": {
+          "title": "Express delivery in central Hanoi",
+          "description": "On time, carefully double-wrapped"
+        },
+        "item3": {
+          "title": "Easy same-day size exchange",
+          "description": "We swap the size at your door if it doesn't fit"
+        }
+      },
+      "booking": {
+        "title": "Book a Rental & Fitting",
+        "subtitle": "Quick to reserve • Freshly cleaned • Helpful size exchange",
+        "variantLabel": "Size",
+        "colorLabel": "Colour:",
+        "dateRangeLabel": "Rental dates",
+        "durationUnitLabel": "day(s)",
+        "deliveryAddressLabel": "Delivery address",
+        "deliveryAddressPlaceholder": "Enter your address in Hanoi or another province...",
+        "noteLabel": "Notes (height, weight, preferred pick-up time)",
+        "notePlaceholder": "E.g. 162 cm, 48 kg, delivery needed before 9 am on Saturday...",
+        "depositSummaryLabel": "Security deposit (100% refundable):",
+        "depositSummaryNote": "(Includes the deposit, refunded when you return the items)",
+        "submitBtnText": "Confirm Rental",
+        "successModalTitle": "Rental Booked!",
+        "successModalSubtitle": "Chickie Studio has received your booking.",
+        "successItemLabel": "Outfit:",
+        "successVariantLabel": "Size / Colour:",
+        "successFollowupNote": "We will call or message you on Zalo within 15 minutes to confirm the dates and get your outfit ready!",
+        "successContinueBtnText": "Keep browsing outfits"
+      },
+      "related": {
+        "title": "Similar Designs",
+        "description": "More dresses and outfits in the same style"
+      }
+    },
+    "CAMERA": {
+      "badge": "Camera & Equipment Rental",
+      "availability": "Ready to rent (100% tested)",
+      "priceUnit": "/day",
+      "depositBadge": "Equipment deposit: {amount}đ (100% refunded on return)",
+      "material": "Specs & condition:",
+      "occasion": "Best for:",
+      "descriptionTitle": "Technical specs & overview",
+      "guarantees": {
+        "item1": {
+          "title": "Fully tested before handover",
+          "description": "Clean sensor, no scratches or fungus on the lens"
+        },
+        "item2": {
+          "title": "All the accessories you need",
+          "description": "Comes with a padded bag, 2 batteries, a charger and a fast memory card"
+        },
+        "item3": {
+          "title": "Colour setup & how-to guidance",
+          "description": "We show you how to shoot photos and video and tune the colours"
+        }
+      },
+      "booking": {
+        "title": "Rent a Camera & Equipment",
+        "subtitle": "Test it in person • Full accessories • Ready to shoot",
+        "variantLabel": "Version / Kit",
+        "colorLabel": "Option / Body colour:",
+        "dateRangeLabel": "Equipment rental dates",
+        "durationUnitLabel": "day(s)",
+        "deliveryAddressLabel": "Delivery address (handover & check included)",
+        "deliveryAddressPlaceholder": "Enter your address in Hanoi...",
+        "noteLabel": "Notes (memory card type, what you plan to shoot)",
+        "notePlaceholder": "E.g. Outdoor graduation shoot, need help setting film colours...",
+        "depositSummaryLabel": "Equipment deposit (100% refundable):",
+        "depositSummaryNote": "(Includes the deposit, refunded right after the return check)",
+        "submitBtnText": "Confirm Equipment Rental",
+        "successModalTitle": "Equipment Booked!",
+        "successModalSubtitle": "Chickie Studio has received your equipment booking.",
+        "successItemLabel": "Equipment:",
+        "successVariantLabel": "Kit / Option:",
+        "successFollowupNote": "A Chickie technician will contact you within 15 minutes to confirm the accessories and handover time!",
+        "successContinueBtnText": "Browse more equipment"
+      },
+      "related": {
+        "title": "Similar Equipment & Accessories",
+        "description": "More mirrorless cameras, lenses and shooting kits"
+      }
+    },
+    "PHOTOGRAPHY": {
+      "badge": "Photography Services",
+      "availability": "Open for bookings (reserve in advance)",
+      "priceUnit": "/package",
+      "depositBadge": "Booking deposit: {amount}đ (deducted from your bill)",
+      "material": "What's included:",
+      "occasion": "Location & concept:",
+      "descriptionTitle": "Package details & process",
+      "guarantees": {
+        "item1": {
+          "title": "All original files within 24 hours",
+          "description": "Every full-resolution shot delivered via Google Drive"
+        },
+        "item2": {
+          "title": "Professional, friendly photographer",
+          "description": "Experienced photographers who guide your posing from A to Z"
+        },
+        "item3": {
+          "title": "Careful skin & colour retouching",
+          "description": "Your favourite colour tone, adjusted until you are happy"
+        }
+      },
+      "booking": {
+        "title": "Book a Photoshoot",
+        "subtitle": "Reserve your photographer • Concept advice • Photos on time",
+        "variantLabel": "Package size",
+        "colorLabel": "Colour tone & concept:",
+        "dateRangeLabel": "Preferred shoot date",
+        "durationUnitLabel": "session(s)",
+        "deliveryAddressLabel": "Preferred location (outdoors / café / film studio)",
+        "deliveryAddressPlaceholder": "E.g. Hoan Kiem Lake, Train Street café, Thao Nguyen Hoa...",
+        "noteLabel": "Concept notes, number of people, what you have in mind",
+        "notePlaceholder": "E.g. Birthday shoot for 2, nostalgic vintage tones...",
+        "depositSummaryLabel": "Booking deposit (deducted from your bill):",
+        "depositSummaryNote": "(Estimated cost, the deposit is deducted from your final bill)",
+        "submitBtnText": "Confirm Photoshoot",
+        "successModalTitle": "Photoshoot Booked!",
+        "successModalSubtitle": "Chickie Studio has received your photoshoot booking.",
+        "successItemLabel": "Package:",
+        "successVariantLabel": "Size / Concept:",
+        "successFollowupNote": "Your photographer or our support team will contact you within 15 minutes to discuss the concept and exact time!",
+        "successContinueBtnText": "Browse more packages"
+      },
+      "related": {
+        "title": "Other Packages & Services",
+        "description": "More outdoor, graduation and artistic studio concepts"
+      }
+    }
+  },
+  "categoryPage": {
+    "notFoundTitle": "Category Not Found | Chickie Studio",
+    "home": "Home",
+    "collections": "Collections",
+    "badge": "Chickie Studio Category",
+    "viewAll": "View all categories",
+    "emptyTitle": "New designs are on their way",
+    "emptyDesc": "New pieces for this category are being cleaned and photographed for the lookbook.",
+    "exploreOther": "Browse other categories",
+    "metaDescription": "Rent premium {name}, camera-ready fit, at Chickie Studio Hanoi.",
+    "showing": "Showing {count} designs"
+  },
+  "productMeta": {
+    "photographyNotFound": "Package Not Found | Chickie Studio",
+    "photographyTitle": "{name} | Chickie Studio Photography",
+    "photographyDesc": "Book the all-inclusive {name} photo package with a professional photographer who guides your posing at Chickie Studio.",
+    "cameraNotFound": "Equipment Not Found | Chickie Studio",
+    "cameraTitle": "{name} | Chickie Studio Camera Rental",
+    "cameraDesc": "Rent a genuine, fully tested {name} with 2 batteries, a charger and a fast memory card at Chickie Studio.",
+    "costumeNotFound": "Outfit Not Found | Chickie Studio",
+    "costumeTitle": "{name} | Chickie Studio Outfit Rental",
+    "costumeDesc": "Rent the premium designer {name}, freshly cleaned, with fittings and size exchange at Chickie Studio.",
+    "productNotFound": "Product Not Found | Chickie Studio",
+    "productDesc": "{type}: high-quality {name} for graduation shoots, trips and events at Chickie Studio.",
+    "lookbookDesc": "Design details and real lookbook photos of {name} at Chickie Studio.",
+    "lookbookNotFound": "Lookbook Not Found | Chickie Studio"
+  },
+  "catalogBanner": {
+    "photographyTitle": "Outdoor & Studio Photography",
+    "photographyDesc": "All-inclusive graduation, outdoor muse and studio packages with a dedicated team, professional photographers and all original files within 24 hours.",
+    "cameraTitle": "Professional Travel Camera & Accessory Rental",
+    "cameraDesc": "Sony, Canon and Fujifilm travel camera kits with batteries, a padded bag and fast memory cards in Hanoi.",
+    "costumeTitle": "Premium Designer Outfit Rental",
+    "costumeDesc": "Evening gowns, graduation ao dai, wedding dresses and premium accessories for photoshoots and memorable events.",
+    "lookbookTitle": "Lookbook & Art Collections",
+    "lookbookDesc": "Discover striking designs, real lookbook photos and unique photoshoot concepts from Chickie Studio.",
+    "products": {
+      "costume": {
+        "title": "Designer Outfit Rental",
+        "desc": "Evening gowns, graduation ao dai, wedding dresses and premium designer accessories for photoshoots and events."
+      },
+      "camera": {
+        "title": "Camera & Video Equipment Rental",
+        "desc": "Professional Sony, Canon and Fujifilm travel camera kits with batteries, chargers and fast memory cards."
+      },
+      "photography": {
+        "title": "Outdoor & Studio Photography",
+        "desc": "All-inclusive graduation, outdoor muse and studio concept packages with a dedicated, professional team."
+      },
+      "all": {
+        "title": "Outfit, Camera & Photography Rental",
+        "desc": "Explore premium designer fashion, professional travel camera kits and all-inclusive outdoor and graduation photo packages."
+      }
+    }
+  },
+  "loading": {
+    "page": "Loading page...",
+    "data": "Loading data...",
+    "products": "Loading products...",
+    "short": "Loading..."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you are looking for doesn't exist, was removed or has moved.",
+    "home": "Back to home"
+  },
+  "calendar": {
+    "cameraCheck": "Equipment ready to check",
+    "exclusiveSession": "Exclusive session",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "pickUp": "Pick up",
+    "return": "Return",
+    "soldOut": "Full",
+    "reselect": "Choose again",
+    "legendAvailable": "Available",
+    "legendSelected": "Your dates",
+    "legendBooked": "Fully booked",
+    "legendPast": "Past dates",
+    "noteCamera": "Batteries are charged and lenses tested right before handover.",
+    "notePhotography": "We take only one exclusive session per time slot to guarantee the best photo quality.",
+    "noteCostume": "One cleaning day is added automatically after every return so each outfit is properly sanitised.",
+    "monthYear": "{month} / {year}",
+    "buffer": "{days}-day cleaning buffer",
+    "day": "Day {day}",
+    "dayBooked": "Day {day} - Fully booked",
+    "dayPast": "Day {day} - Past",
+    "range": "Rental dates: {start} to {end}",
+    "pickReturn": "Pick-up date: {start} (now choose the return date)",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "placeholder": "Choose a date (DD/MM/YYYY)",
+    "clearDate": "Clear selected date",
+    "dialog": "Date picker",
+    "today": "Today",
+    "close": "Close",
+    "from": "From",
+    "to": "To",
+    "chooseDate": "Choose a date",
+    "closeCalendar": "Close calendar",
+    "choosing": "Choosing:",
+    "done": "Done",
+    "openFor": "Open calendar for {field}"
+  },
+  "bookingSuccess": {
+    "defaultProduct": "Your rental",
+    "delivery": "Home delivery",
+    "code": "Order code:",
+    "copyCode": "Copy code",
+    "product": "Item:",
+    "customer": "Renter:",
+    "email": "Confirmation email:",
+    "dates": "Dates:",
+    "method": "Delivery method:",
+    "deposit": "Deposit to transfer:",
+    "emailSentTitle": "Your e-receipt and VietQR code have been emailed automatically",
+    "close": "Close",
+    "rebook": "Book this again",
+    "viewReceipt": "View full receipt",
+    "dateRange": "{start} to {end} ({days} {unit})",
+    "deliveryTo": "Home delivery: {address}",
+    "pickup": "Studio pick-up ({address})",
+    "emailSentDesc": "Please check {email} for your rental details and deposit instructions."
+  },
+  "ui": {
+    "gallery": {
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "thumbnails": "Detail photo list",
+      "productPhoto": "{name} - Photo {index}",
+      "view": "View photo {index}",
+      "label": "Photo gallery",
+      "zoom": "Enlarge photo",
+      "nextPhoto": "Next photo",
+      "zoomDialog": "Enlarged photo view",
+      "closeZoom": "Close enlarged photo",
+      "photo": "Photo {index}",
+      "zoomed": "Enlarged photo",
+      "thumbnail": "{alt} (thumbnail)"
+    },
+    "home": "Home",
+    "colorList": "Colour list",
+    "colorName": "Colour {name}",
+    "selectedColor": "Selected colour:",
+    "empty": "No data",
+    "loadingData": "Loading data...",
+    "closeDrawer": "Close panel",
+    "error": {
+      "title": "Connection error",
+      "desc": "We can't load the data right now. Please check your connection or try again.",
+      "retry": "Try again"
+    },
+    "filter": {
+      "placeholder": "Search outfits, item codes...",
+      "label": "Search filter and sorting",
+      "clear": "Clear search",
+      "sortBy": "Sort by",
+      "reset": "Reset"
+    },
+    "uploader": {
+      "badType": "Unsupported file type. Please choose JPG, PNG or WebP.",
+      "upload": "Upload photo",
+      "add": "Add photo",
+      "preview": "Photo preview",
+      "closePreview": "Close preview",
+      "previewAlt": "Uploaded photo preview",
+      "maxCount": "You can upload up to {count} photos.",
+      "tooLarge": "The photo is larger than the {size}MB limit.",
+      "count": "{current}/{max} photos",
+      "view": "View photo {name}",
+      "remove": "Remove photo {name}"
+    },
+    "chooseLanguage": "Choose language",
+    "closeDialog": "Close dialog",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "closeNotice": "Close notification",
+    "notices": "Notifications",
+    "vietnam": "Vietnam",
+    "infoBox": "Information box",
+    "perDay": "/day",
+    "availableColors": "Available colours",
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "rating": {
+      "reviews": "reviews",
+      "label": "Rated {score} out of {max} stars",
+      "labelWithCount": "Rated {score} out of {max} stars from {count} {reviews}"
+    },
+    "explore": "Explore",
+    "size": "Size",
+    "loading": "Loading...",
+    "customer": "Customer",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "clearSearch": "Clear search",
+    "search": "Search...",
+    "itemStatus": {
+      "AVAILABLE": "Available",
+      "RENTED": "Rented",
+      "CLEANING": "Being cleaned",
+      "REPAIRING": "Maintenance / Repair",
+      "INACTIVE": "Discontinued"
+    },
+    "pagination": {
+      "prevPage": "Previous page",
+      "prev": "Previous",
+      "nextPage": "Next page",
+      "next": "Next",
+      "more": "More pages",
+      "total": "Total: {count} items"
+    }
+  },
+  "sizeGuide": {
+    "badge": "Standard Size Chart",
+    "cameraTitle": "Equipment Specs & Kit Contents",
+    "photographyTitle": "Photo Package Guide",
+    "costumeTitle": "Dress & Ao Dai Size Guide",
+    "cameraDesc": "Check the included accessories to choose the right kit",
+    "photographyDesc": "Choose a package by group size and retouching needs",
+    "costumeDesc": "Measurements follow the standard Vietnamese women's fit. If you are between two sizes, we suggest the larger one.",
+    "close": "Close size guide",
+    "bust": "Bust",
+    "waist": "Waist",
+    "hips": "Hips",
+    "height": "Height",
+    "weight": "Weight",
+    "select": "Select",
+    "selectXs": "Select XS",
+    "sPopular": "S (Popular)",
+    "selectS": "Select S",
+    "selectM": "Select M",
+    "selectL": "Select L",
+    "tipsTitle": "How to Measure Accurately with a Tape",
+    "tipBust": "1. Bust:",
+    "tipBustDesc": "Measure around the fullest part of your bust, keep the tape level across your back and breathe normally.",
+    "tipWaist": "2. Waist:",
+    "tipWaistDesc": "Measure around the narrowest part of your waist (usually 2-3 cm above the navel).",
+    "tipHips": "3. Hips:",
+    "tipHipsDesc": "Measure around the fullest part of your hips while standing with your feet together.",
+    "kitTitle": "What's in the Standard Kit",
+    "kit1": "1 camera body, battery fully charged",
+    "kit2": "1 general-purpose kit lens (16-50mm or equivalent)",
+    "kit3": "1 fast SanDisk 64GB/128GB memory card",
+    "kit4": "Padded bag, neck strap and Type-C card reader",
+    "handoverTitle": "Equipment Handover Policy",
+    "handoverDesc": "We check the sensor, clean the lens and test photo and video in front of you. If you have never used a camera, we will help you set up auto mode.",
+    "photoTitle": "Chickie Studio Photo Package Perks",
+    "photo1": "All original files (high-quality JPEG) delivered the same day",
+    "photo2": "Korean-style colour grading and careful body retouching on request",
+    "photo3": "Free loan of one accessory set (bouquet, straw hat, sunglasses)",
+    "closeButton": "Close",
+    "confirm": "Got it, continue booking"
+  },
+  "catalog": {
+    "category": "Category",
+    "size": "Size",
+    "clear": "Clear",
+    "color": "Colour",
+    "cameraPerks": "Camera rental perks",
+    "cameraPerk1": "Includes a 64GB memory card, 2 batteries and a padded bag.",
+    "cameraPerk2": "Help with camera settings and film simulations.",
+    "cameraPerk3": "Flexible deposit, test the camera at the counter.",
+    "photoPerks": "Photo package perks",
+    "photoPerk1": "Professional photographer who guides your posing.",
+    "photoPerk2": "100% of the original files delivered right after the shoot.",
+    "photoPerk3": "In-depth skin and artistic colour retouching.",
+    "priceRange": "Rental price / day",
+    "priceAll": "All prices",
+    "priceUnder": "Under 200,000đ",
+    "priceAbove": "Over 300,000đ",
+    "clearAll": "Clear all filters",
+    "openFilters": "Open filters",
+    "filters": "Filters",
+    "searchPlaceholder": "Search by dress name, item code...",
+    "clearSearch": "Clear search",
+    "sort": "Sort products",
+    "sortNewest": "Newest",
+    "sortPriceAsc": "Price: Low to high",
+    "sortPriceDesc": "Price: High to low",
+    "sortNameAsc": "Name: A - Z",
+    "sortNameDesc": "Name: Z - A",
+    "searchFilters": "Search filters",
+    "reset": "Reset",
+    "emptyCameraTitle": "No matching cameras found",
+    "emptyPhotoTitle": "No matching photo packages found",
+    "emptyTitle": "No matching products found",
+    "emptyCameraDesc": "No cameras match your filters or search. Please try different criteria.",
+    "emptyPhotoDesc": "No photo packages match your filters. Please try again.",
+    "emptyDesc": "No outfits match your filters or search.",
+    "productFilters": "Product filters",
+    "closeFilters": "Close filters",
+    "allCategories": "All categories ({count})",
+    "showing": "Showing {count} products & services",
+    "apply": "Apply filters ({count})",
+    "badge": {
+      "COSTUME": "Designer outfit",
+      "CAMERA": "Camera & Equipment",
+      "PHOTOGRAPHY": "Photo package"
     }
   }
 }

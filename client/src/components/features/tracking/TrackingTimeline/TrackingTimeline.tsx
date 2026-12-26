@@ -88,10 +88,10 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({
         <div>
           <h3 className="text-lg font-serif font-bold text-stone-900 tracking-wide flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#C5A880]" aria-hidden="true" />
-            <span>Tiến trình xử lý đơn hàng</span>
+            <span>{t("title")}</span>
           </h3>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Theo dõi trạng thái chuẩn bị trang phục và lịch trình nhận - trả đồ
+            {t("subtitle")}
           </p>
         </div>
 

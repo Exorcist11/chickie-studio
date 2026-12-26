@@ -4,12 +4,6 @@ import { render, screen } from "@testing-library/react";
 import { ProductDetailView } from "./ProductDetailView";
 import type { ProductDetail, ProductListItem } from "@/types/product";
 
-// Mock next-intl
-vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
-  useLocale: () => "vi",
-}));
-
 // Mock @/i18n/navigation
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href, ...props }: any) => (

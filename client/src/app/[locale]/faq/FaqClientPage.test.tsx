@@ -89,7 +89,7 @@ describe("FaqClientPage", () => {
     await user.click(faqButton);
 
     expect(
-      screen.getByText(/Tiệm có 3 phòng thử đồ riêng tư/i)
+      screen.getByText(/Tiệm có phòng thử đồ riêng tư/i)
     ).toBeInTheDocument();
   });
 });

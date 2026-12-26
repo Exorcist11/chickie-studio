@@ -24,6 +24,7 @@ export async function generateMetadata({
 }
 
 interface CameraRentalPageProps {
+  params: Promise<{ locale: string }>;
   searchParams?: Promise<{
     category?: string;
     search?: string;
@@ -31,8 +32,10 @@ interface CameraRentalPageProps {
   }>;
 }
 
-export default async function CameraRentalPage({ searchParams }: CameraRentalPageProps) {
+export default async function CameraRentalPage({ params, searchParams }: CameraRentalPageProps) {
+  const { locale } = await params;
   const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "catalogBanner" });
   const currentCategorySlug = query?.category || "";
   const searchKeyword = query?.search || "";
 
@@ -57,11 +60,11 @@ export default async function CameraRentalPage({ searchParams }: CameraRentalPag
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              Thuê Máy Ảnh & Phụ Kiện Du Lịch Chuyên Nghiệp
+              {t("cameraTitle")}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              Dịch vụ cho thuê combo máy ảnh Sony, Canon, Fujifilm du lịch chuyên nghiệp kèm pin sạc, túi chống sốc và thẻ nhớ tốc độ cao tại Hà Nội.
+              {t("cameraDesc")}
             </p>
           </Container>
         </section>

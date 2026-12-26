@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -16,19 +17,20 @@ export async function generateMetadata({
   params,
 }: CameraDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "productMeta" });
   const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
-      title: "Thiết Bị Không Tồn Tại | Chickie Studio",
+      title: t("cameraNotFound"),
     };
   }
 
   return buildProductMetadata(
     product,
     locale,
-    `${product.name} | Thuê Máy Ảnh Chickie Studio`,
-    `Thuê máy ảnh ${product.name} chính hãng, test kỹ 100%, đầy đủ 2 pin, sạc và thẻ nhớ tốc độ cao tại Chickie Studio.`
+    t("cameraTitle", { name: product.name }),
+    t("cameraDesc", { name: product.name })
   );
 }
 

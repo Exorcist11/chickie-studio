@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -16,19 +17,20 @@ export async function generateMetadata({
   params,
 }: PhotographyDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "productMeta" });
   const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
-      title: "Gói Dịch Vụ Không Tồn Tại | Chickie Studio",
+      title: t("photographyNotFound"),
     };
   }
 
   return buildProductMetadata(
     product,
     locale,
-    `${product.name} | Dịch Vụ Chụp Ảnh Chickie Studio`,
-    `Đăng ký gói chụp ảnh ${product.name} trọn gói, photographer chuyên nghiệp hướng dẫn tạo dáng tận tình tại Chickie Studio.`
+    t("photographyTitle", { name: product.name }),
+    t("photographyDesc", { name: product.name })
   );
 }
 

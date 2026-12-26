@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ChevronLeft,
   ChevronRight,
@@ -29,7 +30,7 @@ export interface AvailabilityCalendarProps {
   className?: string;
 }
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   slug,
@@ -41,6 +42,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   initialMonth,
   className,
 }) => {
+  const t = useTranslations("calendar");
   // Current displayed Year-Month (e.g. "2026-11")
   const today = new Date();
   const currentMonthStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
@@ -148,22 +150,22 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <div className="flex items-center gap-2">
           <CalendarIcon className="w-4 h-4 text-burgundy" />
           <h4 className="font-semibold text-sm text-ink">
-            Tháng {monthNum} / {yearNum}
+            {t("monthYear", { month: monthNum, year: yearNum })}
           </h4>
           {pillar === "COSTUME" && availabilityData?.bufferDays && availabilityData.bufferDays > 0 ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted bg-ivory px-2.5 py-0.5 rounded-full border border-line">
               <Clock className="w-3 h-3 text-burgundy" />
-              Đệm giặt {availabilityData.bufferDays} ngày
+              {t("buffer", { days: availabilityData.bufferDays })}
             </span>
           ) : pillar === "CAMERA" ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
               <Sparkles className="w-3 h-3 text-emerald-600" />
-              Kiểm tra máy sẵn sàng
+              {t("cameraCheck")}
             </span>
           ) : pillar === "PHOTOGRAPHY" ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-burgundy bg-ivory px-2.5 py-0.5 rounded-full border border-line">
               <Sparkles className="w-3 h-3 text-burgundy" />
-              Ca chụp độc quyền
+              {t("exclusiveSession")}
             </span>
           ) : null}
         </div>
@@ -171,7 +173,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Tháng trước"
+            aria-label={t("prevMonth")}
             disabled={isCurrentMonth}
             onClick={handlePrevMonth}
             className={cn(
@@ -185,7 +187,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           </button>
           <button
             type="button"
-            aria-label="Tháng sau"
+            aria-label={t("nextMonth")}
             onClick={handleNextMonth}
             className="p-1.5 rounded-lg border border-line text-ink hover:bg-ivory hover:text-burgundy transition-colors"
           >
@@ -198,7 +200,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-muted border-b border-line/50 pb-2">
         {WEEKDAYS.map((w, idx) => (
           <div key={idx} className={idx >= 5 ? "text-burgundy/80 font-bold" : ""}>
-            {w}
+            {t(`weekdays.${w}`)}
           </div>
         ))}
       </div>
@@ -249,7 +251,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
               key={dateStr}
               type="button"
               data-testid={`calendar-day-${dateStr}`}
-              aria-label={`Ngày ${day}${isFullyBooked ? " - Đã kín lịch" : isPast ? " - Đã qua" : ""}`}
+              aria-label={t(isFullyBooked ? "dayBooked" : isPast ? "dayPast" : "day", { day })}
               disabled={!isAvailable || isLoading}
               onClick={() => handleDateClick(dateStr, isAvailable)}
               onMouseEnter={() => setHoveredDate(dateStr)}
@@ -291,16 +293,16 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
               )}
               {isStart && (
                 <span className="text-[9px] font-semibold text-rose-100 uppercase leading-none mt-0.5">
-                  Nhận
+                  {t("pickUp")}
                 </span>
               )}
               {isEnd && (
                 <span className="text-[9px] font-semibold text-rose-100 uppercase leading-none mt-0.5">
-                  Trả
+                  {t("return")}
                 </span>
               )}
               {isFullyBooked && (
-                <span className="text-[9px] text-danger/80 leading-none">Hết</span>
+                <span className="text-[9px] text-danger/80 leading-none">{t("soldOut")}</span>
               )}
             </button>
           );
@@ -314,13 +316,9 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             <CheckCircle2 className="w-4 h-4 text-burgundy shrink-0" />
             <span>
               {pickingEnd ? (
-                <>
-                  Khoảng thuê: <strong>{pickingStart}</strong> đến <strong>{pickingEnd}</strong>
-                </>
+                t("range", { start: pickingStart, end: pickingEnd })
               ) : (
-                <>
-                  Ngày nhận: <strong>{pickingStart}</strong> (Vui lòng click chọn ngày trả)
-                </>
+                t("pickReturn", { start: pickingStart })
               )}
             </span>
           </div>
@@ -334,7 +332,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
               setPickingEnd(null);
             }}
           >
-            Chọn lại
+            {t("reselect")}
           </Button>
         </div>
       )}
@@ -343,19 +341,19 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       <div className="pt-2 border-t border-line/60 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-ink-muted">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-          <span>Còn đồ sẵn sàng</span>
+          <span>{t("legendAvailable")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-burgundy shrink-0" />
-          <span>Ngày bạn chọn</span>
+          <span>{t("legendSelected")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-danger/50 shrink-0" />
-          <span>Đã kín lịch</span>
+          <span>{t("legendBooked")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-ink-muted/30 shrink-0" />
-          <span>Ngày đã qua</span>
+          <span>{t("legendPast")}</span>
         </div>
       </div>
 
@@ -364,10 +362,10 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <Info className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
         <span>
           {pillar === "CAMERA"
-            ? "Thiết bị được kiểm tra sạc pin và test lens ngay trước giờ bàn giao cho quý khách."
+            ? t("noteCamera")
             : pillar === "PHOTOGRAPHY"
-            ? "Mỗi khung giờ chỉ nhận 01 ca chụp độc quyền để đảm bảo chất lượng hình ảnh tốt nhất."
-            : "Hệ thống tự động cộng 01 ngày đệm giặt hấp tiệt trùng an toàn sau mỗi lượt khách trả đồ."}
+            ? t("notePhotography")
+            : t("noteCostume")}
         </span>
       </div>
     </div>

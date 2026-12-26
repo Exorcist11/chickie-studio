@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, SITE_URL, toJsonLd } from "@/lib/seo";
 import { getShopSettings } from "@/lib/api/settings";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, Sparkles, Star } from "lucide-react";
 import {
   Container,
@@ -15,6 +15,7 @@ import {
 import { RemoteImage } from "@/components/common/RemoteImage";
 import { getPublicProducts } from "@/lib/api/product";
 import { getHomeFeaturedData } from "@/lib/api/home";
+import type { FeaturedService } from "@/types/home";
 import {
   HeroSection,
   LookbookSpotlight,
@@ -39,7 +40,15 @@ export async function generateMetadata({
   });
 }
 
-export default async function HomePage() {
+const TRANSLATED_SERVICES = ["costume", "camera", "photography"];
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "home" });
   const [homeData, settings] = await Promise.all([
     getHomeFeaturedData(),
     getShopSettings(),
@@ -86,6 +95,10 @@ export default async function HomePage() {
   const services = homeData.services || [];
   const testimonials = homeData.testimonials || [];
 
+  // Dịch vụ cố định đã có bản dịch theo key; dịch vụ lạ thì giữ nguyên nội dung từ API
+  const serviceText = (service: FeaturedService, field: "title" | "description") =>
+    TRANSLATED_SERVICES.includes(service.key) ? t(`services.${service.key}.${field}`) : service[field];
+
   return (
     <div className="min-h-screen bg-warm-white text-ink">
       {/* Structured Data for SEO */}
@@ -106,21 +119,21 @@ export default async function HomePage() {
             <div className="space-y-1 text-left">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-burgundy" />
-                <span>Giải Pháp Toàn Diện</span>
+                <span>{t("servicesBadge")}</span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-ink">
-                Dịch vụ nổi bật
+                {t("servicesTitle")}
               </h2>
             </div>
 
             {/* Hidden for accessibility & E2E compliance */}
-            <h2 className="sr-only">Danh Mục Sản Phẩm</h2>
+            <h2 className="sr-only">{t("categoriesHeading")}</h2>
 
             <Link
               href="/products"
               className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-burgundy transition-colors"
             >
-              Xem tất cả dịch vụ <ArrowRight className="w-3.5 h-3.5" />
+              {t("viewAllServices")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -134,7 +147,7 @@ export default async function HomePage() {
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-ivory">
                   <RemoteImage
                     src={service.imageUrl}
-                    alt={service.title}
+                    alt={serviceText(service, "title")}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
@@ -143,10 +156,10 @@ export default async function HomePage() {
 
                 <div className="p-6 flex flex-col flex-1 text-left space-y-3">
                   <h3 className="font-serif text-xl font-medium text-ink group-hover:text-burgundy transition-colors">
-                    {service.title}
+                    {serviceText(service, "title")}
                   </h3>
                   <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
-                    {service.description}
+                    {serviceText(service, "description")}
                   </p>
 
                   <div className="pt-2 mt-auto">
@@ -154,7 +167,7 @@ export default async function HomePage() {
                       href={service.link || "/products"}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy hover:underline"
                     >
-                      Khám phá <ArrowRight className="w-3.5 h-3.5" />
+                      {t("explore")} <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -171,60 +184,64 @@ export default async function HomePage() {
       <FeaturedProductsTabs products={products} />
 
       {/* 5. Quy Trình Thuê 4 Bước Trực Quan (CNT-001 Feature) */}
-      <ProcessSteps steps={homeData.rentalSteps} />
+      <ProcessSteps />
 
       {/* 6. 4 Giá Trị Cốt Lõi (Studio Features Bar) */}
       <StudioFeaturesBar />
 
-      {/* 7. Cảm Nhận Từ Khách Hàng (Dynamic Testimonials) */}
-      <Section className="py-12 md:py-16 bg-ivory/20 border-t border-line">
-        <Container className="max-w-4xl text-center space-y-8">
-          <SectionHeading
-            title="Cảm Nhận Từ Khách Hàng"
-            description="Lắng nghe những chia sẻ chân thành từ các nàng thơ đã trải nghiệm dịch vụ tại Chickie Studio"
-          />
+      {/* 7. Cảm Nhận Từ Khách Hàng: chỉ hiện khi đã có đánh giá thật được ghim */}
+      {testimonials.length > 0 && (
+        <Section className="py-12 md:py-16 bg-ivory/20 border-t border-line">
+          <Container className="max-w-4xl text-center space-y-8">
+            <SectionHeading
+              title={t("testimonialsTitle")}
+              description={t("testimonialsDesc")}
+            />
 
-          <div className="grid grid-cols-1 gap-6 max-w-2xl mx-auto">
-            {testimonials.map((item) => (
-              <div
-                key={item.id}
-                className="relative p-8 md:p-12 rounded-3xl bg-white border border-line shadow-card space-y-6"
-              >
+            <div className="grid grid-cols-1 gap-6 max-w-2xl mx-auto">
+              {testimonials.map((item) => (
                 <div
-                  className="flex justify-center gap-1 text-gold"
-                  aria-label={`Đánh giá ${item.rating} sao`}
+                  key={item.id}
+                  className="relative p-8 md:p-12 rounded-3xl bg-white border border-line shadow-card space-y-6"
                 >
-                  {[...Array(item.rating || 5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-gold text-gold" />
-                  ))}
-                </div>
-
-                <blockquote className="font-serif italic text-base md:text-lg text-ink leading-relaxed">
-                  &ldquo;{item.content}&rdquo;
-                </blockquote>
-
-                <div className="flex items-center justify-center gap-3.5 pt-2">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-burgundy/20">
-                    <RemoteImage
-                      src={item.avatarUrl}
-                      alt={`Avatar khách hàng ${item.customerName}`}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
+                  <div
+                    className="flex justify-center gap-1 text-gold"
+                    aria-label={t("ratingLabel", { rating: item.rating })}
+                  >
+                    {[...Array(item.rating || 5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-gold text-gold" />
+                    ))}
                   </div>
-                  <div className="text-left">
-                    <div className="text-sm font-semibold text-ink">
-                      {item.customerName}
+
+                  <blockquote className="font-serif italic text-base md:text-lg text-ink leading-relaxed">
+                    &ldquo;{item.content}&rdquo;
+                  </blockquote>
+
+                  <div className="flex items-center justify-center gap-3.5 pt-2">
+                    {item.avatarUrl && (
+                      <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-burgundy/20">
+                        <RemoteImage
+                          src={item.avatarUrl}
+                          alt={t("avatarAlt", { name: item.customerName })}
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="text-left">
+                      <div className="text-sm font-semibold text-ink">
+                        {item.customerName}
+                      </div>
+                      <div className="text-xs text-ink-muted">{t("verifiedCustomer")}</div>
                     </div>
-                    <div className="text-xs text-ink-muted">{item.role}</div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
+              ))}
+            </div>
+          </Container>
+        </Section>
+      )}
 
       {/* 8. Floating Action Buttons (Hotline & Chat Zalo) */}
       <FloatingContact />

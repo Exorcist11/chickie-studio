@@ -9,45 +9,6 @@ vi.mock("@/lib/api/payment", async () => {
   return { getVietQr: vi.fn().mockResolvedValue(mockVietQr), createVnpayUrl: vi.fn() };
 });
 
-vi.mock("next-intl", () => {
-  const t = (key: string, params?: Record<string, unknown>) => {
-    const translations: Record<string, string> = {
-      orderInfo: "Thông tin đơn thuê",
-      createdAt: "Ngày đặt",
-      copyCode: "Sao chép mã",
-      copied: "Đã chép!",
-      pickupStore: "Nhận tại showroom",
-      shipAddress: "Giao tận nơi",
-      rentalTime: "Thời gian thuê đồ",
-      duration: `${params?.days || 0} ngày`,
-      itemsTitle: "Trang phục đã chọn",
-      pricingTitle: "Chi tiết thanh toán",
-      rentalFee: "Tiền thuê",
-      depositFee: "Tiền cọc",
-      totalAmount: "Tổng chi phí",
-      depositStatus: "Tình trạng cọc",
-      depositPaid: "Đã thanh toán cọc thành công",
-      depositPaidDesc: "Tiệm đã giữ đồ cho bạn",
-      depositPending: "Chưa thanh toán cọc",
-      depositPendingDesc: "Vui lòng chuyển khoản giữ đồ",
-      bankName: "Ngân hàng",
-      accountNumber: "Số tài khoản",
-      accountOwner: "Chủ tài khoản",
-      transferContent: "Nội dung",
-      copyContent: "Sao chép nội dung",
-      needHelp: "Bạn cần hỗ trợ?",
-      helpDesc: "Liên hệ ngay với tiệm",
-      chatZalo: "Nhắn tin Zalo",
-      callHotline: "Gọi hotline",
-      depositCancelled: "Đơn hàng đã hết hạn giữ chỗ",
-      depositCancelledDesc: "Đơn hàng đã bị hủy tự động do quá hạn cọc",
-      rebookButton: "Đặt lại mẫu này",
-    };
-    return translations[key] || key;
-  };
-  return { useTranslations: () => t };
-});
-
 describe("TrackingOrderCard", () => {
   const mockBooking: BookingResponse = {
     id: 1,
@@ -92,7 +53,7 @@ describe("TrackingOrderCard", () => {
     expect(screen.getAllByText("BK20261025-9999").length).toBeGreaterThan(0);
     expect(screen.getByText("Đỗ Hải Yến")).toBeInTheDocument();
     expect(screen.getByText("Váy Lụa Trắng Cổ Yếm")).toBeInTheDocument();
-    expect(screen.getByText("Nhận tại showroom")).toBeInTheDocument();
+    expect(screen.getByText("Nhận trực tiếp tại Showroom Chickie")).toBeInTheDocument();
   });
 
   it("shows VietQR transfer info when deposit is not yet paid (PENDING)", async () => {
@@ -153,7 +114,7 @@ describe("TrackingOrderCard", () => {
     render(<TrackingOrderCard booking={cancelledBooking} />);
 
     expect(screen.getByText("Đơn hàng đã hết hạn giữ chỗ")).toBeInTheDocument();
-    expect(screen.getByText("Đơn hàng đã bị hủy tự động do quá hạn cọc")).toBeInTheDocument();
+    expect(screen.getByText("Đơn hàng đã bị hủy tự động do chưa hoàn tất tiền cọc trong thời gian giữ chỗ. Đồ đã được mở lại cho khách khác.")).toBeInTheDocument();
     const rebookLink = screen.getByRole("link", { name: "Đặt lại mẫu này" });
     expect(rebookLink).toBeInTheDocument();
     expect(rebookLink).toHaveAttribute("href", "/products");
@@ -188,7 +149,7 @@ describe("TrackingOrderCard", () => {
     expect(screen.getByText("(AD-002)")).toBeInTheDocument();
     expect(screen.getByText(/Giao trước 10h sáng/i)).toBeInTheDocument();
 
-    const copyContentBtn = await screen.findByRole("button", { name: "copyMemo" });
+    const copyContentBtn = await screen.findByRole("button", { name: "Sao chép nội dung chuyển khoản" });
     fireEvent.click(copyContentBtn);
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith("CHICKIE BK20261110-8888 5678");

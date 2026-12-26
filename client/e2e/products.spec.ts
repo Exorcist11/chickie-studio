@@ -60,6 +60,7 @@ test.describe("Client Products and Booking E2E Tests", () => {
     // Kiểm tra BookingForm
     await expect(page.getByText("Đặt Lịch Thuê & Thử Váy")).toBeVisible();
 
+    await page.waitForLoadState("networkidle");
     // Điền thông tin khách hàng
     const nameInput = page.getByPlaceholder("Ví dụ: Nguyễn Quỳnh Anh");
     const phoneInput = page.getByPlaceholder("Ví dụ: 0912 345 678");
@@ -80,7 +81,7 @@ test.describe("Client Products and Booking E2E Tests", () => {
     await expect(page.getByText("Hoàng Thu Nga - 0977112233")).toBeVisible();
 
     // Đóng modal
-    const closeBtn = page.getByRole("button", { name: "Đóng" });
+    const closeBtn = page.getByRole("button", { name: "Đóng", exact: true });
     await closeBtn.click();
     await expect(
       page.getByRole("heading", { name: "Đặt Lịch Thuê Thành Công!" })
@@ -147,6 +148,9 @@ test.describe("Client Products and Booking E2E Tests", () => {
     // Kiểm tra BookingForm cho thiết bị
     await expect(page.getByText("Đặt Thuê Máy Ảnh & Thiết Bị")).toBeVisible();
     await expect(page.getByText(/Phiên bản \/ Bộ Combo:/i)).toBeVisible();
+
+    // Chờ trang gắn xong sự kiện, điền sớm hơn thì React trả ô ngày về giá trị mặc định
+    await page.waitForLoadState("networkidle");
 
     // Điền thông tin đặt thuê và chọn ngày khả dụng trong tương lai (sinh ngày động tránh trùng lịch DB)
     const randomOffset = 150 + Math.floor(Math.random() * 800);

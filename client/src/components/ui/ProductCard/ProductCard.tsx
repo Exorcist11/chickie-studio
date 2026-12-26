@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Heart } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Rating } from "../Rating";
@@ -37,7 +38,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   imageAlt,
   badge,
   price,
-  perDayLabel = "/ngày",
+  perDayLabel: perDayLabelProp,
   rating,
   reviewCount,
   colors = [],
@@ -45,6 +46,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onToggleFavorite,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const perDayLabel = perDayLabelProp ?? t("perDay");
   const [favorite, setFavorite] = React.useState(isFavorite);
 
   const targetHref = React.useMemo(() => {
@@ -95,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={handleFavoriteClick}
-          aria-label={favorite ? "Bỏ yêu thích" : "Thêm vào yêu thích"}
+          aria-label={t(favorite ? "unfavorite" : "favorite")}
           className="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-warm-white/90 backdrop-blur-xs flex items-center justify-center text-ink shadow-xs transition-colors hover:bg-warm-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
         >
           <Heart
@@ -111,7 +114,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-3.5 flex flex-col flex-1 gap-2 text-left">
         {/* Colors Swatches */}
         {colors.length > 0 && (
-          <div className="flex items-center gap-1.5" aria-label="Màu sắc sẵn có">
+          <div className="flex items-center gap-1.5" aria-label={t("availableColors")}>
             {colors.slice(0, 4).map((c) => (
               <ColorSwatch
                 key={c.hex}

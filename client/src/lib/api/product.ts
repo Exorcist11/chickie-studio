@@ -35,6 +35,12 @@ export const DEFAULT_FEATURED_PRODUCTS: ProductListItem[] = [
     thumbnailUrl:
       "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&auto=format&fit=crop",
     variantCount: 4,
+    variants: [
+      { id: 101, size: "S", color: "Trắng Ngọc Trai", sku: "VTK001-S-WHT" },
+      { id: 102, size: "M", color: "Trắng Ngọc Trai", sku: "VTK001-M-WHT" },
+      { id: 103, size: "S", color: "Đỏ Burgundy", sku: "VTK001-S-BUR" },
+      { id: 104, size: "M", color: "Đỏ Burgundy", sku: "VTK001-M-BUR" },
+    ],
   },
   {
     id: 2,

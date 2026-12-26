@@ -1,6 +1,6 @@
 # 07 - Quy Chuẩn Thư Viện UI (shadcn/ui & Phân Tầng Component) - Client
 
-Tài liệu này quy định kiến trúc thư viện giao diện thống nhất cho ứng dụng **Client (Next.js 14 App Router)** của Chickie Studio.
+Tài liệu này quy định kiến trúc thư viện giao diện thống nhất cho ứng dụng **Client (Next.js 16 App Router)** của Chickie Studio.
 
 ---
 

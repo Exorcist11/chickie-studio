@@ -2,31 +2,31 @@ import { z } from "zod";
 
 export const VIETNAM_PHONE_REGEX = /^(0|\+84)[0-9]{9,10}$/;
 
-export const createBookingSchema = (minStartDate: string) =>
+export const createBookingSchema = (minStartDate: string, t: (key: string) => string) =>
   z
     .object({
-      size: z.string().min(1, "Vui lòng chọn kích cỡ/phiên bản"),
+      size: z.string().min(1, t("validation.size")),
       color: z.string(),
-      rentalStartDate: z.string().min(1, "Vui lòng chọn ngày nhận đồ"),
-      rentalEndDate: z.string().min(1, "Vui lòng chọn ngày trả đồ"),
+      rentalStartDate: z.string().min(1, t("validation.startDate")),
+      rentalEndDate: z.string().min(1, t("validation.endDate")),
       fullName: z
         .string()
         .trim()
-        .min(1, "Vui lòng nhập họ và tên của bạn")
-        .min(2, "Họ và tên tối thiểu 2 ký tự"),
+        .min(1, t("validation.nameRequired"))
+        .min(2, t("validation.nameShort")),
       phone: z
         .string()
         .trim()
-        .min(1, "Vui lòng nhập số điện thoại để tiệm liên hệ")
+        .min(1, t("validation.phoneRequired"))
         .refine(
           (val) => VIETNAM_PHONE_REGEX.test(val.replace(/\s+/g, "")),
-          "Số điện thoại không hợp lệ (Ví dụ: 0912345678 hoặc +84912345678)"
+          t("validation.phoneInvalid")
         ),
       email: z
         .string()
         .trim()
-        .min(1, "Vui lòng nhập địa chỉ email nhận thông báo")
-        .email("Địa chỉ email không đúng định dạng (Ví dụ: name@example.com)"),
+        .min(1, t("validation.emailRequired"))
+        .email(t("validation.emailInvalid")),
       deliveryMethod: z.enum(["PICKUP_STORE", "SHIP_TO_ADDRESS"] as const),
       address: z.string(),
       note: z.string(),
@@ -37,7 +37,7 @@ export const createBookingSchema = (minStartDate: string) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["rentalStartDate"],
-          message: "Ngày nhận đồ không thể ở quá khứ",
+          message: t("validation.startPast"),
         });
       }
 
@@ -50,7 +50,7 @@ export const createBookingSchema = (minStartDate: string) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["rentalEndDate"],
-          message: "Ngày trả đồ không thể trước ngày nhận đồ",
+          message: t("validation.endBeforeStart"),
         });
       }
 
@@ -61,13 +61,13 @@ export const createBookingSchema = (minStartDate: string) =>
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["address"],
-            message: "Vui lòng nhập địa chỉ giao hàng",
+            message: t("validation.addressRequired"),
           });
         } else if (trimmedAddress.length < 5) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["address"],
-            message: "Địa chỉ quá ngắn, vui lòng nhập rõ số nhà, tên đường",
+            message: t("validation.addressShort"),
           });
         }
       }

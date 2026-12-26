@@ -13,7 +13,7 @@ import {
   HelpCircle,
   ArrowRight,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   Container,
   Breadcrumbs,
@@ -99,11 +99,11 @@ export function PolicyClientPage() {
                 <div className="mt-6 pt-4 border-t border-line/60 px-3">
                   <div className="flex items-center gap-2 text-xs text-ink-muted mb-2">
                     <HelpCircle className="w-3.5 h-3.5 text-gold" />
-                    <span>Cần giải đáp thêm?</span>
+                    <span>{t("moreQuestions")}</span>
                   </div>
                   <Link href="/faq">
                     <Button variant="secondary" size="sm" className="w-full text-xs">
-                      Xem câu hỏi thường gặp FAQ
+                      {t("viewFaq")}
                     </Button>
                   </Link>
                 </div>
@@ -133,7 +133,7 @@ export function PolicyClientPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-card bg-ivory/40 border border-line/60">
                       <span className="text-xs uppercase tracking-wider font-semibold text-burgundy block mb-1">
-                        Hình thức 1
+                        {t("option1Badge")}
                       </span>
                       <h3 className="text-sm font-semibold text-ink mb-1">
                         {t("deposit.option1Title")}
@@ -145,7 +145,7 @@ export function PolicyClientPage() {
 
                     <div className="p-4 rounded-card bg-ivory/40 border border-line/60">
                       <span className="text-xs uppercase tracking-wider font-semibold text-burgundy block mb-1">
-                        Hình thức 2
+                        {t("option2Badge")}
                       </span>
                       <h3 className="text-sm font-semibold text-ink mb-1">
                         {t("deposit.option2Title")}
@@ -357,12 +357,12 @@ export function PolicyClientPage() {
             {/* Bottom Help Banner */}
             <div className="p-6 md:p-8 rounded-card bg-gradient-to-r from-burgundy/90 to-burgundy text-warm-white flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif text-lg md:text-xl font-medium">Bạn cần trợ giúp thêm về đơn hàng?</h3>
-                <p className="text-xs md:text-sm text-rose/80 mt-1">Liên hệ chuyên viên tư vấn để nhận phản hồi ngay trong 15 phút</p>
+                <h3 className="font-serif text-lg md:text-xl font-medium">{t("helpTitle")}</h3>
+                <p className="text-xs md:text-sm text-rose/80 mt-1">{t("helpDesc")}</p>
               </div>
               <Link href="/lien-he">
                 <Button variant="secondary" size="md" className="shrink-0 group">
-                  <span>Liên hệ tư vấn</span>
+                  <span>{t("helpButton")}</span>
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" />
                 </Button>
               </Link>

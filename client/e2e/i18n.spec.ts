@@ -87,4 +87,64 @@ test.describe("Client Internationalization (i18n) E2E Tests (CNT-007)", () => {
     await expect(page).toHaveURL(/\/en\/faq/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
+
+  const VIETNAMESE = /[à-ỹ]/i;
+  const EN_PATHS = [
+    "/en",
+    "/en/products",
+    "/en/thue-may-anh",
+    "/en/lookbook",
+    "/en/gioi-thieu",
+    "/en/faq",
+    "/en/lien-he",
+    "/en/chinh-sach-thue-do",
+    "/en/tra-cuu-don",
+    "/en/products/dam-maxi-voan-xoe-tieu-thu",
+  ];
+
+  const SHOP_DATA_PATHS = [
+    "/en/products",
+    "/en/thue-may-anh",
+    "/en/lookbook",
+    "/en/products/dam-maxi-voan-xoe-tieu-thu",
+  ];
+
+  for (const path of EN_PATHS) {
+    test(`trang tiếng Anh ${path} giữ link /en và không sót tiếng Việt ở nút, tiêu đề`, async ({
+      page,
+    }) => {
+      const missing: string[] = [];
+      page.on("console", (message) => {
+        if (message.text().includes("MISSING_MESSAGE")) missing.push(message.text());
+      });
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+      const hrefs = await page
+        .locator('a[href^="/"]:not([hreflang])')
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+      const lostLocale = hrefs.filter((href) => !/^\/(en|vi)(\/|$|\?|#)/.test(href));
+      expect(lostLocale).toEqual([]);
+      const toVietnamese = await page
+        .locator('a[href^="/vi"]:not([role="radio"])')
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      expect(toVietnamese).toEqual([]);
+
+      const labels = await page
+        .locator("button, h1, h2, main a, label, input[placeholder], [aria-label]")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => !node.closest('[role="radiogroup"]'))
+            .flatMap((node) => [
+              node.getAttribute("aria-label") ?? "",
+              node.getAttribute("placeholder") ?? "",
+              node.matches("button, h1, h2, main a, label") ? (node.textContent ?? "") : "",
+            ])
+        );
+      // Tên sản phẩm, danh mục và địa chỉ là dữ liệu tiệm nhập, chỉ có tiếng Việt
+      const untranslated = labels.filter((label) => VIETNAMESE.test(label));
+      if (!SHOP_DATA_PATHS.includes(path)) expect(untranslated).toEqual([]);
+      expect(missing).toEqual([]);
+    });
+  }
 });

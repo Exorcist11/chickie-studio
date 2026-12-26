@@ -3,39 +3,12 @@ import { DEFAULT_CATEGORIES } from "./category";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
+/**
+ * Dữ liệu trang chủ khi không gọi được API. Banner và các bước thuê để trống vì component
+ * đã có nội dung mặc định theo ngôn ngữ; không bao giờ tự thêm lời cảm nhận của khách.
+ */
 export const DEFAULT_HOME_FEATURED: HomeFeaturedData = {
-  heroBanners: [
-    {
-      id: 1,
-      title: "More than just a dress",
-      subtitle: "Váy cưới thiết kế & Maxi chụp ngoại cảnh",
-      imageUrl:
-        "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop",
-      altText: "Người mẫu mặc váy cưới thiết kế cầm hoa thanh lịch Chickie Studio",
-      ctaText: "Khám phá bộ sưu tập",
-      ctaLink: "/products",
-    },
-    {
-      id: 2,
-      title: "Nét duyên truyền thống",
-      subtitle: "Áo dài kỷ yếu & sự kiện truyền thống",
-      imageUrl:
-        "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1200&auto=format&fit=crop",
-      altText: "Áo dài cách tân hoa sen kỷ yếu thướt tha",
-      ctaText: "Xem bộ sưu tập áo dài",
-      ctaLink: "/products?type=costume",
-    },
-    {
-      id: 3,
-      title: "Sang trọng & Quyến rũ",
-      subtitle: "Đầm dạ hội cao cấp sang trọng",
-      imageUrl:
-        "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=1200&auto=format&fit=crop",
-      altText: "Đầm dạ hội satin sang trọng tiệc tối",
-      ctaText: "Xem đầm dạ hội",
-      ctaLink: "/products?type=costume",
-    },
-  ],
+  heroBanners: [],
   categories: DEFAULT_CATEGORIES,
   topProducts: [],
   services: [
@@ -64,44 +37,8 @@ export const DEFAULT_HOME_FEATURED: HomeFeaturedData = {
       link: "/products?type=photography",
     },
   ],
-  rentalSteps: [
-    {
-      stepNumber: 1,
-      title: "Chọn mẫu & size",
-      description: "Khám phá bộ sưu tập váy áo, máy ảnh và chọn dải ngày nhận/trả đồ thuận tiện.",
-      icon: "sparkles",
-    },
-    {
-      stepNumber: 2,
-      title: "Đặt cọc giữ đồ",
-      description: "Xác nhận thông tin, chuyển khoản cọc nhanh qua VietQR hoặc thanh toán trực tiếp.",
-      icon: "calendar",
-    },
-    {
-      stepNumber: 3,
-      title: "Nhận đồ xinh",
-      description: "Nhận đồ đã được giặt ủi thơm tho phẳng phiu tại tiệm hoặc giao tận nơi.",
-      icon: "camera",
-    },
-    {
-      stepNumber: 4,
-      title: "Trả đồ & hoàn cọc",
-      description: "Gửi trả đồ sau buổi chụp và nhận lại tiền cọc an toàn, nhanh chóng.",
-      icon: "check-circle",
-    },
-  ],
-  testimonials: [
-    {
-      id: 1,
-      customerName: "Nguyễn Thị Mai",
-      role: "Khách hàng thân thiết",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop",
-      content:
-        "Dịch vụ tại Chickie Studio thật sự tuyệt vời! Trang phục đẹp, chất lượng, ekip chụp ảnh chuyên nghiệp và rất thân thiện. Mình chắc chắn sẽ quay lại!",
-      rating: 5,
-    },
-  ],
+  rentalSteps: [],
+  testimonials: [],
 };
 
 export async function getHomeFeaturedData(): Promise<HomeFeaturedData> {

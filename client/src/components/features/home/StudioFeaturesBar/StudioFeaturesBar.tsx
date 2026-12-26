@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Sparkles, HeartHandshake, Camera, Palette } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
@@ -9,28 +12,7 @@ export interface StudioFeatureItem {
   description: string;
 }
 
-const DEFAULT_FEATURES: StudioFeatureItem[] = [
-  {
-    icon: Sparkles,
-    title: "Thiết kế tinh tế",
-    description: "Tôn vinh cá tính riêng",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Dịch vụ chuyên nghiệp",
-    description: "Tận tâm trong từng chi tiết",
-  },
-  {
-    icon: Camera,
-    title: "Trang thiết bị hiện đại",
-    description: "Đáp ứng mọi nhu cầu",
-  },
-  {
-    icon: Palette,
-    title: "Đội ngũ sáng tạo",
-    description: "Luôn đồng hành cùng bạn",
-  },
-];
+const FEATURE_ICONS = [Sparkles, HeartHandshake, Camera, Palette];
 
 export interface StudioFeaturesBarProps {
   features?: StudioFeatureItem[];
@@ -38,9 +20,18 @@ export interface StudioFeaturesBarProps {
 }
 
 export const StudioFeaturesBar: React.FC<StudioFeaturesBarProps> = ({
-  features = DEFAULT_FEATURES,
+  features: featuresProp,
   className,
 }) => {
+  const t = useTranslations("home.features");
+  const features: StudioFeatureItem[] =
+    featuresProp ??
+    FEATURE_ICONS.map((icon, index) => ({
+      icon,
+      title: t(`item${index + 1}.title`),
+      description: t(`item${index + 1}.description`),
+    }));
+
   return (
     <section className={cn("py-8 md:py-12 bg-warm-white", className)}>
       <Container>

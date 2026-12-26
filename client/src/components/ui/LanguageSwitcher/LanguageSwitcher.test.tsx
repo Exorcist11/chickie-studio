@@ -10,6 +10,8 @@ let mockPathname = "/products";
 
 vi.mock("next-intl", () => ({
   useLocale: () => mockCurrentLocale,
+  useTranslations: () => (key: string) =>
+    key === "chooseLanguage" ? "Chọn ngôn ngữ" : key,
 }));
 
 vi.mock("@/i18n/navigation", () => ({

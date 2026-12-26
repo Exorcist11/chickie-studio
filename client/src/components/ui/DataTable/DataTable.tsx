@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -27,11 +30,13 @@ export function DataTable<T extends object = Record<string, any>>({
   data = [],
   loading = false,
   rowKey = "id",
-  emptyText = "Không có dữ liệu",
+  emptyText: emptyTextProp,
   caption,
   className,
   ...props
 }: DataTableProps<T>) {
+  const t = useTranslations("ui");
+  const emptyText = emptyTextProp ?? t("empty");
   const getRowKey = (record: T, index: number): string => {
     if (typeof rowKey === "function") return rowKey(record);
     const val = (record as Record<string, any>)[rowKey as string];
@@ -72,7 +77,7 @@ export function DataTable<T extends object = Record<string, any>>({
               <td colSpan={columns.length} className="py-12 text-center">
                 <div className="flex flex-col items-center justify-center gap-2 text-ink-muted">
                   <Spinner size="md" />
-                  <span className="text-xs">Đang tải dữ liệu...</span>
+                  <span className="text-xs">{t("loadingData")}</span>
                 </div>
               </td>
             </tr>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -69,11 +70,13 @@ PaginationLink.displayName = "PaginationLink";
 export const PaginationPrevious = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>
->(({ className, ...props }, ref) => (
+>(({ className, ...props }, ref) => {
+  const t = useTranslations("ui.pagination");
+  return (
   <button
     ref={ref}
     type="button"
-    aria-label="Trang trước"
+    aria-label={t("prevPage")}
     className={cn(
       "inline-flex items-center justify-center gap-1 h-9 px-3 rounded-btn text-xs md:text-sm font-medium text-ink-muted hover:text-ink hover:bg-sand/60 transition-colors disabled:opacity-40 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-burgundy outline-none",
       className
@@ -81,44 +84,51 @@ export const PaginationPrevious = React.forwardRef<
     {...props}
   >
     <ChevronLeft className="w-4 h-4" />
-    <span className="hidden sm:inline">Trước</span>
+    <span className="hidden sm:inline">{t("prev")}</span>
   </button>
-));
+  );
+});
 PaginationPrevious.displayName = "PaginationPrevious";
 
 export const PaginationNext = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>
->(({ className, ...props }, ref) => (
+>(({ className, ...props }, ref) => {
+  const t = useTranslations("ui.pagination");
+  return (
   <button
     ref={ref}
     type="button"
-    aria-label="Trang tiếp"
+    aria-label={t("nextPage")}
     className={cn(
       "inline-flex items-center justify-center gap-1 h-9 px-3 rounded-btn text-xs md:text-sm font-medium text-ink-muted hover:text-ink hover:bg-sand/60 transition-colors disabled:opacity-40 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-burgundy outline-none",
       className
     )}
     {...props}
   >
-    <span className="hidden sm:inline">Tiếp</span>
+    <span className="hidden sm:inline">{t("next")}</span>
     <ChevronRight className="w-4 h-4" />
   </button>
-));
+  );
+});
 PaginationNext.displayName = "PaginationNext";
 
 export const PaginationEllipsis: React.FC<React.ComponentPropsWithoutRef<"span">> = ({
   className,
   ...props
-}) => (
+}) => {
+  const t = useTranslations("ui.pagination");
+  return (
   <span
     aria-hidden
     className={cn("flex h-9 w-9 items-center justify-center text-ink-muted", className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">Nhiều trang hơn</span>
+    <span className="sr-only">{t("more")}</span>
   </span>
-);
+  );
+};
 PaginationEllipsis.displayName = "PaginationEllipsis";
 
 export interface PaginationProps extends React.ComponentPropsWithoutRef<"nav"> {
@@ -144,6 +154,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     },
     ref
   ) => {
+    const t = useTranslations("ui.pagination");
     const pages = React.useMemo(() => {
       const items: (number | "ellipsis")[] = [];
 
@@ -192,7 +203,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
       <div className={cn("flex flex-wrap items-center justify-between gap-4", className)}>
         {showTotal && totalItems !== undefined && (
           <span className="text-xs md:text-sm text-ink-muted">
-            Tổng cộng: <strong className="text-ink font-semibold">{totalItems}</strong> mục
+            {t("total", { count: totalItems })}
           </span>
         )}
 

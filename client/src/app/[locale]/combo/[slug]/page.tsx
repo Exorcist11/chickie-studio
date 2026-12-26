@@ -42,7 +42,7 @@ export default async function ComboDetailPage({ params }: ComboDetailPageProps) 
       <Header />
       <main className="flex-1 py-8 md:py-12">
         <Container className="space-y-6">
-          <Breadcrumbs items={[{ label: t("breadcrumb"), href: `/${locale}/combo` }, { label: combo.name }]} homeHref={`/${locale}`} homeLabel={t("home")} />
+          <Breadcrumbs items={[{ label: t("breadcrumb"), href: "/combo" }, { label: combo.name }]} homeLabel={t("home")} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div className="space-y-6">
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-ivory">

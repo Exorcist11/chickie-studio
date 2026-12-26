@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 import { TextField, type TextFieldProps } from "./TextField";
 
@@ -12,12 +15,15 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, "type" | "endIc
 export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(
   (
     {
-      showPasswordLabel = "Hiện mật khẩu",
-      hidePasswordLabel = "Ẩn mật khẩu",
+      showPasswordLabel: showPasswordLabelProp,
+      hidePasswordLabel: hidePasswordLabelProp,
       ...props
     },
     ref
   ) => {
+    const t = useTranslations("ui");
+    const showPasswordLabel = showPasswordLabelProp ?? t("showPassword");
+    const hidePasswordLabel = hidePasswordLabelProp ?? t("hidePassword");
     const [showPassword, setShowPassword] = React.useState(false);
 
     const toggleButton = (

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { Container } from "@/components/ui/Container";
@@ -12,17 +13,17 @@ import { resolveProductPillar } from "@/components/features/products/product-pil
 
 export interface CategoryFilterItem {
   key: string;
-  label: string;
+  labelKey: string;
   categoryKeyword?: string;
 }
 
 const FILTER_TABS: CategoryFilterItem[] = [
-  { key: "all", label: "Tất cả" },
-  { key: "trang-phuc", label: "Trang phục", categoryKeyword: "trang-phuc" },
-  { key: "may-anh", label: "Máy ảnh du lịch", categoryKeyword: "may-anh" },
-  { key: "dich-vu-chup", label: "Dịch vụ chụp", categoryKeyword: "dich-vu" },
-  { key: "ao-dai", label: "Áo dài", categoryKeyword: "áo dài" },
-  { key: "dam-da-hoi", label: "Đầm dạ hội", categoryKeyword: "dạ hội" },
+  { key: "all", labelKey: "tabs.all" },
+  { key: "trang-phuc", labelKey: "tabs.costume", categoryKeyword: "trang-phuc" },
+  { key: "may-anh", labelKey: "tabs.camera", categoryKeyword: "may-anh" },
+  { key: "dich-vu-chup", labelKey: "tabs.photography", categoryKeyword: "dich-vu" },
+  { key: "ao-dai", labelKey: "tabs.aoDai", categoryKeyword: "áo dài" },
+  { key: "dam-da-hoi", labelKey: "tabs.gown", categoryKeyword: "dạ hội" },
 ];
 
 export interface FeaturedProductsTabsProps {
@@ -34,6 +35,7 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
   products = [],
   className,
 }) => {
+  const t = useTranslations("home.featured");
   const [activeTab, setActiveTab] = React.useState<string>("all");
 
   const filteredProducts = React.useMemo(() => {
@@ -99,10 +101,10 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
           <div className="space-y-1 text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-burgundy" />
-              <span>Thiết Kế Được Yêu Thích</span>
+              <span>{t("badge")}</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-ink">
-              Sản phẩm nổi bật
+              {t("title")}
             </h2>
           </div>
 
@@ -123,7 +125,7 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
                       : "bg-white text-ink border border-line hover:border-burgundy/40 hover:bg-ivory"
                   )}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </button>
               );
             })}
@@ -134,7 +136,7 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
             href="/products"
             className="hidden md:inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-burgundy transition-colors shrink-0"
           >
-            Xem tất cả <ArrowRight className="w-3.5 h-3.5" />
+            {t("viewAll")} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -151,10 +153,6 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
                 pillar={pillar}
                 imageUrl={formatImageUrl(p.thumbnailUrl)}
                 price={p.rentalPrice}
-                colors={[
-                  { name: "Tiêu chuẩn", hex: "#641D2B" },
-                  { name: "Trắng", hex: "#FFFFFF" },
-                ]}
               />
             );
           })}
@@ -166,7 +164,7 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
             href="/products"
             className="inline-flex items-center gap-1 text-xs font-semibold text-burgundy hover:underline"
           >
-            Xem tất cả sản phẩm <ArrowRight className="w-3.5 h-3.5" />
+            {t("viewAllProducts")} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </Container>

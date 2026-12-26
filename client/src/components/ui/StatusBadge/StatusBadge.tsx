@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 import type { OrderStatus } from "../Badge/Badge";
@@ -11,25 +14,6 @@ export type ItemStatus =
   | "CLEANING"
   | "REPAIRING"
   | "INACTIVE";
-
-export const defaultOrderStatusLabels: Record<OrderStatus, string> = {
-  PENDING: "Chờ xác nhận",
-  CONFIRMED: "Đã xác nhận",
-  DEPOSITED: "Đã đặt cọc",
-  DELIVERED: "Đang cho thuê",
-  RETURNED: "Đã trả đồ",
-  COMPLETED: "Hoàn tất",
-  CANCELLED: "Đã hủy",
-  OVERDUE: "Quá hạn trả",
-};
-
-export const defaultItemStatusLabels: Record<ItemStatus, string> = {
-  AVAILABLE: "Có sẵn",
-  RENTED: "Đang được thuê",
-  CLEANING: "Đang giặt hấp",
-  REPAIRING: "Bảo dưỡng / Sửa",
-  INACTIVE: "Ngừng cung cấp",
-};
 
 export const statusBadgeVariants = cva(
   "inline-flex items-center gap-1.5 font-medium rounded-full border transition-colors select-none whitespace-nowrap shrink-0",
@@ -72,6 +56,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   showDot = true,
   className,
 }) => {
+  const t = useTranslations();
   const getTone = (): VariantProps<typeof statusBadgeVariants>["tone"] => {
     switch (status) {
       case "PENDING":
@@ -103,8 +88,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const displayText =
     label ||
     (type === "order"
-      ? defaultOrderStatusLabels[status as OrderStatus] || status
-      : defaultItemStatusLabels[status as ItemStatus] || status);
+      ? t(`order.status.${status}`)
+      : t(`ui.itemStatus.${status}`));
 
   return (
     <span

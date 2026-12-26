@@ -14,16 +14,6 @@ import PhotographyDetailPage, { generateMetadata as photoDetailMeta } from "./di
 import LookbookPage, { generateMetadata as lookbookMeta } from "./lookbook/page";
 import LookbookDetailPage, { generateMetadata as lookbookDetailMeta } from "./lookbook/[slug]/page";
 
-// Mock next-intl
-vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
-  useLocale: () => "vi",
-}));
-
-vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string) => key,
-}));
-
 vi.mock("@/lib/api/content", () => ({
   getLookbooks: vi.fn().mockResolvedValue([]),
   getLookbook: vi.fn().mockResolvedValue(null),
@@ -111,7 +101,7 @@ describe("Dedicated Business Pillar Routes", () => {
   describe("/thue-may-anh", () => {
     it("renders camera rental catalog page with banner", async () => {
       expect((await cameraMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
-      const Page = await CameraRentalPage({});
+      const Page = await CameraRentalPage({ params: Promise.resolve({ locale: "vi" }) });
       render(Page);
       expect(
         screen.getByRole("heading", { name: "Thuê Máy Ảnh & Phụ Kiện Du Lịch Chuyên Nghiệp" })
@@ -135,7 +125,7 @@ describe("Dedicated Business Pillar Routes", () => {
   describe("/thue-trang-phuc", () => {
     it("renders costume rental catalog page with banner", async () => {
       expect((await costumeMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
-      const Page = await CostumeRentalPage({});
+      const Page = await CostumeRentalPage({ params: Promise.resolve({ locale: "vi" }) });
       render(Page);
       expect(
         screen.getByRole("heading", { name: "Thuê Trang Phục Thiết Kế Cao Cấp" })
@@ -156,7 +146,7 @@ describe("Dedicated Business Pillar Routes", () => {
   describe("/dich-vu-chup", () => {
     it("renders photography services catalog page with banner", async () => {
       expect((await photoMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
-      const Page = await PhotographyServicesPage({});
+      const Page = await PhotographyServicesPage({ params: Promise.resolve({ locale: "vi" }) });
       render(Page);
       expect(
         screen.getByRole("heading", { name: "Dịch Vụ Chụp Ảnh Ngoại Cảnh & Studio" })
@@ -177,7 +167,7 @@ describe("Dedicated Business Pillar Routes", () => {
   describe("/lookbook", () => {
     it("renders lookbook page with banner", async () => {
       expect((await lookbookMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
-      const Page = await LookbookPage({});
+      const Page = await LookbookPage({ params: Promise.resolve({ locale: "vi" }) });
       render(Page);
       expect(
         screen.getByRole("heading", { name: "Lookbook & Bộ Sưu Tập Nghệ Thuật" })

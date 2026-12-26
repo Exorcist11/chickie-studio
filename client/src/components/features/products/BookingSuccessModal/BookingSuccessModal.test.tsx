@@ -104,7 +104,7 @@ describe("BookingSuccessModal Component", () => {
       />
     );
 
-    const closeBtn = screen.getByRole("button", { name: "Close" });
+    const closeBtn = screen.getByRole("button", { name: "Đóng hộp thoại" });
     await user.click(closeBtn);
     expect(handleClose).toHaveBeenCalledTimes(1);
 
@@ -236,7 +236,7 @@ describe("BookingSuccessModal Component", () => {
       />
     );
 
-    expect(screen.getAllByText("khachhang@example.com").length).toBe(2);
+    expect(screen.getAllByText(/khachhang@example\.com/).length).toBe(2);
     expect(screen.getByText(/Giao hàng tận nơi: 456 Kim Mã/i)).toBeInTheDocument();
     expect(screen.getByText(/Hóa đơn điện tử & mã VietQR đã được gửi tự động/i)).toBeInTheDocument();
   });

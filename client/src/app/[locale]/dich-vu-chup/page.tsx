@@ -24,6 +24,7 @@ export async function generateMetadata({
 }
 
 interface PhotographyServicesPageProps {
+  params: Promise<{ locale: string }>;
   searchParams?: Promise<{
     category?: string;
     search?: string;
@@ -31,8 +32,10 @@ interface PhotographyServicesPageProps {
   }>;
 }
 
-export default async function PhotographyServicesPage({ searchParams }: PhotographyServicesPageProps) {
+export default async function PhotographyServicesPage({ params, searchParams }: PhotographyServicesPageProps) {
+  const { locale } = await params;
   const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "catalogBanner" });
   const currentCategorySlug = query?.category || "";
   const searchKeyword = query?.search || "";
 
@@ -57,11 +60,11 @@ export default async function PhotographyServicesPage({ searchParams }: Photogra
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              Dịch Vụ Chụp Ảnh Ngoại Cảnh & Studio
+              {t("photographyTitle")}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              Các gói chụp ảnh kỷ yếu, concept nàng thơ ngoại cảnh và chụp studio trọn gói với ekip tận tâm, photographer chuyên nghiệp, bàn giao 100% file gốc trong 24h.
+              {t("photographyDesc")}
             </p>
           </Container>
         </section>

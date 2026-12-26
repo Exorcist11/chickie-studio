@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -16,19 +17,20 @@ export async function generateMetadata({
   params,
 }: CostumeDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "productMeta" });
   const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
-      title: "Trang Phục Không Tồn Tại | Chickie Studio",
+      title: t("costumeNotFound"),
     };
   }
 
   return buildProductMetadata(
     product,
     locale,
-    `${product.name} | Thuê Trang Phục Chickie Studio`,
-    `Thuê trang phục thiết kế ${product.name} cao cấp, giặt ủi thơm tho, hỗ trợ thử đồ và đổi size tại Chickie Studio.`
+    t("costumeTitle", { name: product.name }),
+    t("costumeDesc", { name: product.name })
   );
 }
 

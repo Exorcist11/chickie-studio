@@ -1,9 +1,12 @@
 import { describe, it, expect } from "vitest";
+import { createTranslator } from "next-intl";
+import messages from "@/i18n/messages/vi.json";
 import { createBookingSchema } from "./booking.schema";
 
 describe("createBookingSchema", () => {
+  const t = createTranslator({ locale: "vi", messages, namespace: "bookingForm" }) as (key: string) => string;
   const minDate = "2026-10-26";
-  const schema = createBookingSchema(minDate);
+  const schema = createBookingSchema(minDate, t);
 
   const validData = {
     size: "M",

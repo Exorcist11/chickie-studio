@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "../Button";
@@ -28,6 +29,7 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnBackdrop = true,
   className,
 }) => {
+  const t = useTranslations("ui");
   const modalRef = React.useRef<HTMLDivElement>(null);
   const titleId = React.useId();
   const descId = React.useId();
@@ -127,7 +129,7 @@ export const Modal: React.FC<ModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng hộp thoại"
+              aria-label={t("closeDialog")}
               className="text-ink-muted hover:text-ink p-1.5 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <X className="w-5 h-5" />
@@ -166,11 +168,14 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   title,
   content,
-  confirmText = "Xác nhận",
-  cancelText = "Hủy",
+  confirmText: confirmTextProp,
+  cancelText: cancelTextProp,
   variant = "primary",
   isLoading = false,
 }) => {
+  const t = useTranslations("ui");
+  const confirmText = confirmTextProp ?? t("confirm");
+  const cancelText = cancelTextProp ?? t("cancel");
   return (
     <Modal
       isOpen={isOpen}

@@ -17,7 +17,7 @@ describe("Pagination Component (Client)", () => {
       />
     );
 
-    expect(screen.getByText("50")).toBeInTheDocument();
+    expect(screen.getByText("Tổng cộng: 50 mục")).toBeInTheDocument();
     const page3 = screen.getByRole("button", { name: "3" });
     fireEvent.click(page3);
 

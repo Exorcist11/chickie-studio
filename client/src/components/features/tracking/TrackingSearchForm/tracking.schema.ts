@@ -2,20 +2,20 @@ import { z } from "zod";
 
 export const VIETNAM_PHONE_REGEX = /^(0|\+84)[0-9]{9,10}$/;
 
-export const trackingSearchSchema = z.object({
+export const createTrackingSearchSchema = (t: (key: string) => string) => z.object({
   bookingCode: z
     .string()
     .trim()
-    .min(1, "Vui lòng nhập mã đơn thuê")
-    .min(5, "Mã đơn thuê tối thiểu 5 ký tự"),
+    .min(1, t("codeRequired"))
+    .min(5, t("codeShort")),
   phone: z
     .string()
     .trim()
-    .min(1, "Vui lòng nhập số điện thoại")
+    .min(1, t("phoneRequired"))
     .refine(
       (val) => VIETNAM_PHONE_REGEX.test(val.replace(/\s+/g, "")),
-      "Số điện thoại không hợp lệ (Ví dụ: 0912345678 hoặc +84912345678)"
+      t("phoneInvalid")
     ),
 });
 
-export type TrackingSearchFormValues = z.infer<typeof trackingSearchSchema>;
+export type TrackingSearchFormValues = z.infer<ReturnType<typeof createTrackingSearchSchema>>;

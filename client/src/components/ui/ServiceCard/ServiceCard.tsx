@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -22,9 +25,11 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   imageAlt,
   href,
   icon,
-  actionText = "Khám phá",
+  actionText: actionTextProp,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const actionText = actionTextProp ?? t("explore");
   return (
     <div
       className={cn(

@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { SkeletonPrimitive } from "../primitives/skeleton";
 import { cn } from "@/lib/cn";
 
@@ -23,12 +26,14 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     {
       className,
       shape = "text",
-      label = "Đang tải dữ liệu...",
+      label: labelProp,
       "aria-hidden": ariaHidden,
       ...props
     },
     ref
   ) => {
+    const t = useTranslations("ui");
+    const label = labelProp ?? t("loadingData");
     return (
       <SkeletonPrimitive
         ref={ref}

@@ -59,9 +59,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <main className="flex-1 py-8 md:py-12">
         <Container className="space-y-8">
           <Breadcrumbs
-            homeHref={`/${locale}`}
             homeLabel={t("home")}
-            items={[{ label: t("breadcrumb"), href: `/${locale}/blog` }, { label: post.title }]}
+            items={[{ label: t("breadcrumb"), href: "/blog" }, { label: post.title }]}
           />
           <header className="max-w-3xl space-y-3">
             <h1 className="font-serif text-3xl md:text-5xl font-medium leading-tight">{post.title}</h1>

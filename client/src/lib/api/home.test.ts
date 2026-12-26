@@ -32,6 +32,8 @@ describe("client home api", () => {
     const result = await getHomeFeaturedData();
 
     expect(result).toEqual(DEFAULT_HOME_FEATURED);
+    // Không được hiện lời cảm nhận tự chế khi API lỗi
+    expect(result.testimonials).toEqual([]);
   });
 
   it("returns DEFAULT_HOME_FEATURED when response is not ok", async () => {

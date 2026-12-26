@@ -1,12 +1,16 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Container, Skeleton, Spinner } from "@/components/ui";
 
 export default function Loading() {
+  const t = useTranslations("loading");
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Đang tải trang..."
+      aria-label={t("page")}
       className="min-h-screen bg-warm-white text-ink flex flex-col justify-start"
       data-testid="page-loading-skeleton"
     >
@@ -14,7 +18,7 @@ export default function Loading() {
       <section className="bg-gradient-to-b from-ivory/80 via-ivory/30 to-warm-white py-12 md:py-16 border-b border-line">
         <Container className="flex flex-col items-center justify-center text-center max-w-3xl space-y-4">
           <div className="flex items-center gap-2">
-            <Spinner size="md" variant="primary" label="Đang tải dữ liệu..." />
+            <Spinner size="md" variant="primary" label={t("data")} />
             <span className="text-xs uppercase tracking-widest font-semibold text-burgundy">
               Chickie Studio
             </span>

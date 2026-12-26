@@ -113,6 +113,45 @@ describe("ProductCatalogView component", () => {
     expect(screen.queryByRole("link", { name: /Đầm maxi/i })).not.toBeInTheDocument();
   });
 
+  it("lọc size và màu theo biến thể thật của sản phẩm", async () => {
+    const user = userEvent.setup();
+    const [first, second] = DEFAULT_FEATURED_PRODUCTS;
+    render(
+      <ProductCatalogView
+        products={[
+          {
+            ...first,
+            name: "Váy A",
+            variants: [
+              { id: 1, size: "S", color: "Trắng", sku: "A-S" },
+              { id: 2, size: "M", color: "Đỏ", sku: "A-M" },
+            ],
+          },
+          { ...second, name: "Váy B", variants: [{ id: 3, size: "M", color: "Trắng", sku: "B-M" }] },
+        ]}
+        categories={DEFAULT_CATEGORIES}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "M" }));
+    expect(screen.getAllByRole("link", { name: "Váy A" }).length).toBeGreaterThan(0);
+
+    // Váy A có size M và có màu trắng nhưng không có biến thể M trắng
+    await user.click(screen.getByRole("button", { name: "Trắng" }));
+    expect(screen.queryByRole("link", { name: "Váy A" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Váy B" }).length).toBeGreaterThan(0);
+  });
+
+  it("ẩn bộ lọc size và màu khi sản phẩm không có biến thể", () => {
+    render(
+      <ProductCatalogView
+        products={DEFAULT_FEATURED_PRODUCTS.map((product) => ({ ...product, variants: undefined }))}
+        categories={DEFAULT_CATEGORIES}
+      />
+    );
+    expect(screen.queryByRole("heading", { name: "Kích cỡ (Size)" })).not.toBeInTheDocument();
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <ProductCatalogView

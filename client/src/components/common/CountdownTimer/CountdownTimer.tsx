@@ -98,22 +98,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   className,
   hideLabel = false,
 }) => {
-  let tHold: (key: string) => string;
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const t = useTranslations("hold");
-    tHold = (key: string) => t(key);
-  } catch {
-    // Graceful fallback nếu component được render ngoài context next-intl (ví dụ test cô lập)
-    const fallbacks: Record<string, string> = {
-      countdownLabel: "Thời gian giữ chỗ còn lại",
-      warningTitle: "Sắp hết hạn giữ chỗ!",
-      expiredTitle: "Đơn hàng đã hết hạn giữ chỗ",
-      expiredStatus: "Đã hết hạn",
-    };
-    tHold = (key: string) => fallbacks[key] || key;
-  }
-
+  const tHold = useTranslations("hold");
   const targetTimeMs = React.useMemo(() => parseTargetTime(expiresAt), [expiresAt]);
 
   const [timeRemaining, setTimeRemaining] = React.useState<TimeRemaining>(() =>
@@ -287,7 +272,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
                   ? tHold("expiredDescription")
                   : isWarning
                   ? tHold("warningTitle")
-                  : "Hoàn tất chuyển cọc trước thời hạn để khóa lịch giữ đồ"}
+                  : tHold("completeDeposit")}
               </p>
             </div>
           </div>
@@ -302,7 +287,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
                 : "bg-burgundy/10 text-burgundy"
             )}
           >
-            {isExpired ? tHold("expiredStatus") : isWarning ? "Sắp hết hạn" : "Đang giữ slot"}
+            {isExpired ? tHold("expiredStatus") : isWarning ? tHold("expiringSoon") : tHold("holding")}
           </span>
         </div>
 
@@ -312,7 +297,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
             <div className={cn("w-14 sm:w-16 h-12 rounded-xl border flex items-center justify-center text-xl sm:text-2xl font-bold", digitBoxBg)}>
               {formattedHours}
             </div>
-            <span className="text-[10px] text-ink-muted uppercase mt-1">Giờ</span>
+            <span className="text-[10px] text-ink-muted uppercase mt-1">{tHold("hoursUnit")}</span>
           </div>
 
           <span className="text-xl font-bold text-ink-muted -mt-3.5">:</span>
@@ -321,7 +306,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
             <div className={cn("w-14 sm:w-16 h-12 rounded-xl border flex items-center justify-center text-xl sm:text-2xl font-bold", digitBoxBg)}>
               {formattedMinutes}
             </div>
-            <span className="text-[10px] text-ink-muted uppercase mt-1">Phút</span>
+            <span className="text-[10px] text-ink-muted uppercase mt-1">{tHold("minutesUnit")}</span>
           </div>
 
           <span className="text-xl font-bold text-ink-muted -mt-3.5">:</span>
@@ -330,7 +315,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
             <div className={cn("w-14 sm:w-16 h-12 rounded-xl border flex items-center justify-center text-xl sm:text-2xl font-bold", digitBoxBg)}>
               {formattedSeconds}
             </div>
-            <span className="text-[10px] text-ink-muted uppercase mt-1">Giây</span>
+            <span className="text-[10px] text-ink-muted uppercase mt-1">{tHold("secondsUnit")}</span>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   Sparkles,
   Heart,
@@ -31,13 +31,6 @@ import {
 
 export function AboutClientPage() {
   const t = useTranslations("about");
-
-  const stats = [
-    { number: t("stat1Number"), label: t("stat1Label"), icon: Shirt },
-    { number: t("stat2Number"), label: t("stat2Label"), icon: Users },
-    { number: t("stat3Number"), label: t("stat3Label"), icon: ShieldCheck },
-    { number: t("stat4Number"), label: t("stat4Label"), icon: Star },
-  ];
 
   const coreValues = [
     {
@@ -86,8 +79,8 @@ export function AboutClientPage() {
         </div>
 
         {/* Story Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center mb-16 md:mb-20">
-          <div className="lg:col-span-7 space-y-4">
+        <div className="max-w-3xl mb-16 md:mb-20">
+          <div className="space-y-4">
             <span className="text-xs uppercase tracking-wider font-semibold text-burgundy">
               {t("storyBadge")}
             </span>
@@ -102,29 +95,6 @@ export function AboutClientPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <Card className="border border-line/80 shadow-md bg-warm-white p-6 md:p-8">
-              <h3 className="font-serif text-lg font-medium text-ink mb-6 text-center">
-                Dấu Ấn Chickie Studio
-              </h3>
-              <div className="grid grid-cols-2 gap-4 md:gap-6">
-                {stats.map((s, idx) => {
-                  const Icon = s.icon;
-                  return (
-                    <div key={idx} className="p-4 rounded-card bg-rose/10 text-center">
-                      <Icon className="w-5 h-5 text-burgundy mx-auto mb-2" aria-hidden="true" />
-                      <div className="font-serif text-2xl md:text-3xl font-bold text-burgundy">
-                        {s.number}
-                      </div>
-                      <div className="text-xs text-ink-muted mt-1 leading-snug">
-                        {s.label}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
-          </div>
         </div>
 
         {/* Core Values Section */}
@@ -181,7 +151,7 @@ export function AboutClientPage() {
             </div>
             <Link href="/lien-he">
               <Button variant="secondary" size="md" className="shrink-0 gap-2">
-                <span>Chỉ đường tới showroom</span>
+                <span>{t("directions")}</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

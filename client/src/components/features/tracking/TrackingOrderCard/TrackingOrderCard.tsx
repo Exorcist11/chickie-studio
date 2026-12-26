@@ -146,7 +146,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
       <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-white">
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
-            Khách hàng đặt thuê
+            {t("bookedBy")}
           </h4>
           <p className="text-base font-semibold text-stone-900">
             {booking.customerName}
@@ -175,7 +175,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
             </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
-            Giờ nhận đồ: Từ 09:00 sáng tại Showroom Chickie Studio
+            {t("pickupTime")}
           </p>
         </div>
       </div>
@@ -208,7 +208,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                       </span>
                     )}
                     {item.variantColor && (
-                      <span>Màu: {item.variantColor}</span>
+                      <span>{t("itemColor", { color: item.variantColor })}</span>
                     )}
                     {item.productItemCode && (
                       <span className="font-mono text-[11px] text-stone-400">
@@ -224,7 +224,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                   {formatCurrency(item.rentalPrice)}
                 </p>
                 <p className="text-xs text-stone-400">
-                  Cọc: {formatCurrency(item.depositPrice)}
+                  {t("itemDeposit", { amount: formatCurrency(item.depositPrice) })}
                 </p>
               </div>
             </div>
@@ -258,7 +258,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
             </div>
 
             <div className="flex justify-between text-sm text-stone-600">
-              <span>{t("depositFee")} (hoàn trả khi trả đồ):</span>
+              <span>{t("depositFee")} ({t("depositRefund")}):</span>
               <span className="font-medium text-amber-900">
                 {formatCurrency(booking.totalDepositPrice)}
               </span>

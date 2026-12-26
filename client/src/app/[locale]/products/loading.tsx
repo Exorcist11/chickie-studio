@@ -1,12 +1,16 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Container, Section, Skeleton, Spinner } from "@/components/ui";
 
 export default function ProductsLoading() {
+  const t = useTranslations("loading");
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Đang tải danh sách sản phẩm..."
+      aria-label={t("products")}
       className="min-h-screen bg-warm-white text-ink flex flex-col justify-between"
       data-testid="products-loading-skeleton"
     >
@@ -15,7 +19,7 @@ export default function ProductsLoading() {
         <section className="relative overflow-hidden bg-gradient-to-b from-ivory/80 via-ivory/40 to-warm-white py-10 md:py-14 border-b border-line">
           <Container className="text-center max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-semibold">
-              <Spinner size="xs" variant="primary" label="Đang tải..." />
+              <Spinner size="xs" variant="primary" label={t("short")} />
               <span>Chickie Studio Catalog</span>
             </div>
 

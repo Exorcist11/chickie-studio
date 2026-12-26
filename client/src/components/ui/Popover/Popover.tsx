@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export interface PopoverProps {
@@ -22,7 +23,7 @@ export const Popover: React.FC<PopoverProps> = ({
   trigger,
   children,
   title,
-  ariaLabel = "Hộp thông tin",
+  ariaLabel: ariaLabelProp,
   placement = "bottom",
   align = "start",
   open: controlledOpen,
@@ -32,6 +33,8 @@ export const Popover: React.FC<PopoverProps> = ({
   closeOnEsc = true,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const ariaLabel = ariaLabelProp ?? t("infoBox");
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : uncontrolledOpen;

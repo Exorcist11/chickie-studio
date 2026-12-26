@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Sparkles, Calendar, Camera, CheckCircle2, LucideIcon } from "lucide-react";
 import { Container, Section, SectionHeading } from "@/components/ui";
 import { RentalStep } from "@/types/home";
@@ -16,38 +19,24 @@ export interface ProcessStepsProps {
   description?: string;
 }
 
-const DEFAULT_STEPS: RentalStep[] = [
-  {
-    stepNumber: 1,
-    title: "Chọn mẫu & size",
-    description: "Khám phá bộ sưu tập váy áo, máy ảnh và chọn dải ngày nhận/trả đồ thuận tiện.",
-    icon: "sparkles",
-  },
-  {
-    stepNumber: 2,
-    title: "Đặt cọc giữ đồ",
-    description: "Xác nhận thông tin, chuyển khoản cọc nhanh qua VietQR hoặc thanh toán trực tiếp.",
-    icon: "calendar",
-  },
-  {
-    stepNumber: 3,
-    title: "Nhận đồ xinh",
-    description: "Nhận đồ đã được giặt ủi thơm tho phẳng phiu tại tiệm hoặc giao tận nơi.",
-    icon: "camera",
-  },
-  {
-    stepNumber: 4,
-    title: "Trả đồ & hoàn cọc",
-    description: "Gửi trả đồ sau buổi chụp và nhận lại tiền cọc an toàn, nhanh chóng.",
-    icon: "check-circle",
-  },
-];
+const STEP_ICONS = ["sparkles", "calendar", "camera", "check-circle"];
 
 export const ProcessSteps: React.FC<ProcessStepsProps> = ({
-  steps = DEFAULT_STEPS,
-  title = "Quy Trình Thuê Đồ Đơn Giản",
-  description = "Chỉ với 4 bước nhanh chóng, trang phục xinh xắn sẽ được giao tận tay bạn",
+  steps: stepsProp,
+  title: titleProp,
+  description: descriptionProp,
 }) => {
+  const t = useTranslations("home.steps");
+  const steps: RentalStep[] =
+    stepsProp ??
+    STEP_ICONS.map((icon, index) => ({
+      stepNumber: index + 1,
+      title: t(`step${index + 1}.title`),
+      description: t(`step${index + 1}.description`),
+      icon,
+    }));
+  const title = titleProp ?? t("title");
+  const description = descriptionProp ?? t("desc");
   return (
     <Section className="py-14 md:py-20 bg-gradient-to-b from-warm-white via-ivory/40 to-warm-white border-b border-line">
       <Container className="space-y-12">

@@ -44,15 +44,15 @@ describe("DatePicker component", () => {
 
     fireEvent.click(trigger);
     expect(screen.getByRole("dialog", { name: "Lịch chọn ngày" })).toBeInTheDocument();
-    expect(screen.getByText("Tháng 10, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Tháng 10 / 2026")).toBeInTheDocument();
 
     // Next month
     fireEvent.click(screen.getByRole("button", { name: "Tháng sau" }));
-    expect(screen.getByText("Tháng 11, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Tháng 11 / 2026")).toBeInTheDocument();
 
     // Prev month
     fireEvent.click(screen.getByRole("button", { name: "Tháng trước" }));
-    expect(screen.getByText("Tháng 10, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Tháng 10 / 2026")).toBeInTheDocument();
   });
 
   it("selects a date and fires onChange", () => {
