@@ -4,6 +4,7 @@ import com.chickiestudio.category.dto.CategoryResponse;
 import com.chickiestudio.category.entity.CategoryType;
 import com.chickiestudio.category.service.CategoryService;
 import com.chickiestudio.content.dto.HomeFeaturedResponse;
+import com.chickiestudio.content.dto.ReviewResponse;
 import com.chickiestudio.content.service.impl.HomeFeaturedServiceImpl;
 import com.chickiestudio.product.dto.ProductListResponse;
 import com.chickiestudio.product.entity.ProductStatus;
@@ -90,14 +91,28 @@ class HomeFeaturedServiceImplTest {
         assertThat(result.getTopProducts().get(0).getName()).isEqualTo("Váy Trắng Nàng Thơ");
 
         // Curated sections check
-        assertThat(result.getHeroBanners()).isNotEmpty();
-        assertThat(result.getHeroBanners().get(0).getTitle()).isEqualTo("More than just a dress");
+        assertThat(result.getHeroBanners()).isEmpty();
         assertThat(result.getServices()).hasSize(3);
         assertThat(result.getRentalSteps()).hasSize(4);
         assertThat(result.getRentalSteps().get(0).getStepNumber()).isEqualTo(1);
-        assertThat(result.getTestimonials()).isNotEmpty();
+        // Chưa có đánh giá thật thì không được tự chế lời cảm nhận
+        assertThat(result.getTestimonials()).isEmpty();
 
         verify(categoryService).getPublicCategories();
         verify(productService).getProducts(isNull(), isNull(), eq(ProductStatus.ACTIVE), isNull(), any(PageRequest.class));
+    }
+
+    @Test
+    @DisplayName("getHomeFeaturedData - Trả đúng các đánh giá thật đã được ghim")
+    void getHomeFeaturedData_PinnedReviews() {
+        when(productService.getProducts(isNull(), isNull(), eq(ProductStatus.ACTIVE), isNull(), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+        when(reviewService.getPinnedReviews()).thenReturn(List.of(
+                new ReviewResponse(7L, "Hà", 4, "Váy vừa vặn", List.of(), null, true, LocalDateTime.now())));
+
+        HomeFeaturedResponse result = homeFeaturedService.getHomeFeaturedData();
+
+        assertThat(result.getTestimonials()).hasSize(1);
+        assertThat(result.getTestimonials().get(0).getContent()).isEqualTo("Váy vừa vặn");
     }
 }

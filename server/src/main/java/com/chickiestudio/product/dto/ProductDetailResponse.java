@@ -1,5 +1,6 @@
 package com.chickiestudio.product.dto;
 
+import com.chickiestudio.category.entity.CategoryType;
 import com.chickiestudio.product.entity.ProductStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +21,7 @@ public class ProductDetailResponse {
     private Long id;
     private Long categoryId;
     private String categoryName;
+    private CategoryType type;
     private String productCode;
     private String name;
     private String slug;
