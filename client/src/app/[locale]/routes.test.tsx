@@ -2,22 +2,34 @@ import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 
-import CameraRentalPage, { metadata as cameraMeta } from "./thue-may-anh/page";
+import CameraRentalPage, { generateMetadata as cameraMeta } from "./thue-may-anh/page";
 import CameraDetailPage, { generateMetadata as cameraDetailMeta } from "./thue-may-anh/[slug]/page";
 
-import CostumeRentalPage, { metadata as costumeMeta } from "./thue-trang-phuc/page";
+import CostumeRentalPage, { generateMetadata as costumeMeta } from "./thue-trang-phuc/page";
 import CostumeDetailPage, { generateMetadata as costumeDetailMeta } from "./thue-trang-phuc/[slug]/page";
 
-import PhotographyServicesPage, { metadata as photoMeta } from "./dich-vu-chup/page";
+import PhotographyServicesPage, { generateMetadata as photoMeta } from "./dich-vu-chup/page";
 import PhotographyDetailPage, { generateMetadata as photoDetailMeta } from "./dich-vu-chup/[slug]/page";
 
-import LookbookPage, { metadata as lookbookMeta } from "./lookbook/page";
+import LookbookPage, { generateMetadata as lookbookMeta } from "./lookbook/page";
 import LookbookDetailPage, { generateMetadata as lookbookDetailMeta } from "./lookbook/[slug]/page";
 
 // Mock next-intl
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
   useLocale: () => "vi",
+}));
+
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
+
+vi.mock("@/lib/api/content", () => ({
+  getLookbooks: vi.fn().mockResolvedValue([]),
+  getLookbook: vi.fn().mockResolvedValue(null),
+  getProductReviews: vi
+    .fn()
+    .mockResolvedValue({ averageRating: 0, totalReviews: 0, reviews: [] }),
 }));
 
 // Mock @/i18n/navigation
@@ -90,6 +102,7 @@ vi.mock("@/lib/api/product", () => ({
       images: [{ id: 1, imageUrl: "/canon.jpg", isThumbnail: true, displayOrder: 1 }],
     });
   }),
+  getRecommendedAccessories: vi.fn().mockResolvedValue([]),
   getPublicProductAvailability: vi.fn().mockResolvedValue([]),
   formatImageUrl: (url: string) => url,
 }));
@@ -97,7 +110,7 @@ vi.mock("@/lib/api/product", () => ({
 describe("Dedicated Business Pillar Routes", () => {
   describe("/thue-may-anh", () => {
     it("renders camera rental catalog page with banner", async () => {
-      expect(cameraMeta.title).toBeDefined();
+      expect((await cameraMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await CameraRentalPage({});
       render(Page);
       expect(
@@ -107,13 +120,13 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders camera detail page with metadata", async () => {
-      const meta = await cameraDetailMeta({ params: { slug: "canon-eos-r6" } });
+      const meta = await cameraDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const notFoundMeta = await cameraDetailMeta({ params: { slug: "not-found" } });
+      const notFoundMeta = await cameraDetailMeta({ params: { locale: "vi", slug: "not-found" } });
       expect(notFoundMeta.title).toContain("Không Tồn Tại");
 
-      const Page = await CameraDetailPage({ params: { slug: "canon-eos-r6" } });
+      const Page = await CameraDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -121,7 +134,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/thue-trang-phuc", () => {
     it("renders costume rental catalog page with banner", async () => {
-      expect(costumeMeta.title).toBeDefined();
+      expect((await costumeMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await CostumeRentalPage({});
       render(Page);
       expect(
@@ -131,10 +144,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders costume detail page with metadata", async () => {
-      const meta = await costumeDetailMeta({ params: { slug: "canon-eos-r6" } });
+      const meta = await costumeDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await CostumeDetailPage({ params: { slug: "canon-eos-r6" } });
+      const Page = await CostumeDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -142,7 +155,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/dich-vu-chup", () => {
     it("renders photography services catalog page with banner", async () => {
-      expect(photoMeta.title).toBeDefined();
+      expect((await photoMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await PhotographyServicesPage({});
       render(Page);
       expect(
@@ -152,10 +165,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders photography detail page with metadata", async () => {
-      const meta = await photoDetailMeta({ params: { slug: "canon-eos-r6" } });
+      const meta = await photoDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await PhotographyDetailPage({ params: { slug: "canon-eos-r6" } });
+      const Page = await PhotographyDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -163,7 +176,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/lookbook", () => {
     it("renders lookbook page with banner", async () => {
-      expect(lookbookMeta.title).toBeDefined();
+      expect((await lookbookMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await LookbookPage({});
       render(Page);
       expect(
@@ -173,10 +186,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders lookbook detail page with metadata", async () => {
-      const meta = await lookbookDetailMeta({ params: { slug: "canon-eos-r6" } });
+      const meta = await lookbookDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await LookbookDetailPage({ params: { slug: "canon-eos-r6" } });
+      const Page = await LookbookDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });

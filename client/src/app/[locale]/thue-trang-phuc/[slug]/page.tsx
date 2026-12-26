@@ -1,11 +1,13 @@
 import * as React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPublicProductDetail, getPublicProducts } from "@/lib/api/product";
+import { getPublicProductDetail } from "@/lib/api/product";
+import { buildProductMetadata, getProductPageData } from "@/lib/api/productPage";
 import { ProductDetailView } from "@/components/features/products";
 
 interface CostumeDetailPageProps {
   params: {
+    locale: string;
     slug: string;
   };
 }
@@ -21,36 +23,20 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: `${product.name} | Thuê Trang Phục Chickie Studio`,
-    description:
-      product.description ||
-      `Thuê trang phục thiết kế ${product.name} cao cấp, giặt ủi thơm tho, hỗ trợ thử đồ và đổi size tại Chickie Studio.`,
-  };
+  return buildProductMetadata(
+    product,
+    params.locale,
+    `${product.name} | Thuê Trang Phục Chickie Studio`,
+    `Thuê trang phục thiết kế ${product.name} cao cấp, giặt ủi thơm tho, hỗ trợ thử đồ và đổi size tại Chickie Studio.`
+  );
 }
 
 export default async function CostumeDetailPage({ params }: CostumeDetailPageProps) {
-  const product = await getPublicProductDetail(params.slug);
+  const data = await getProductPageData(params.slug);
 
-  if (!product) {
+  if (!data) {
     notFound();
   }
 
-  const relatedResult = await getPublicProducts({
-    categoryId: product.categoryId,
-    type: "COSTUME",
-    size: 4,
-  });
-
-  const relatedProducts = relatedResult.content
-    .filter((p) => p.slug !== product.slug)
-    .slice(0, 3);
-
-  return (
-    <ProductDetailView
-      product={product}
-      relatedProducts={relatedProducts}
-      pillarBasePath="/thue-trang-phuc"
-    />
-  );
+  return <ProductDetailView {...data} locale={params.locale} pillarBasePath="/thue-trang-phuc" />;
 }

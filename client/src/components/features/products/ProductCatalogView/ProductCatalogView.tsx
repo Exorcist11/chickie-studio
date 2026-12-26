@@ -659,8 +659,6 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                     perDayLabel={pillarInfo.perDayLabel}
                     imageUrl={formatImageUrl(p.thumbnailUrl)}
                     price={p.rentalPrice}
-                    rating={5.0}
-                    reviewCount={24}
                     colors={[
                       { name: "Màu chuẩn", hex: "#641D2B" },
                       { name: "Trắng", hex: "#FFFFFF" },

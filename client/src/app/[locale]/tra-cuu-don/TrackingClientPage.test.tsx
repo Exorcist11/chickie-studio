@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TrackingClientPage } from "./TrackingClientPage";
 import * as bookingApi from "@/lib/api/booking";
+import { ApiError } from "@/lib/api/http";
 import { BookingResponse } from "@/types/booking";
 
 // Mock next/navigation
@@ -15,8 +16,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 // Mock next-intl
-vi.mock("next-intl", () => ({
-  useTranslations: (ns?: string) => (key: string, params?: Record<string, unknown>) => {
+vi.mock("next-intl", () => {
+  const translate = (ns: string | undefined, key: string) => {
     if (ns === "tracking.form") {
       const formTranslations: Record<string, string> = {
         bookingCodeLabel: "Mã đơn thuê",
@@ -51,11 +52,19 @@ vi.mock("next-intl", () => ({
       breadcrumb: "Tra cứu đơn hàng",
     };
     return baseTranslations[key] || key;
-  },
-}));
+  };
+  const cache = new Map<string | undefined, (key: string) => string>();
+  return {
+    useTranslations: (ns?: string) => {
+      if (!cache.has(ns)) cache.set(ns, (key) => translate(ns, key));
+      return cache.get(ns);
+    },
+  };
+});
 
 // Mock Header & Footer
-vi.mock("@/components/ui", () => ({
+vi.mock("@/components/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/ui")>()),
   Header: () => <header data-testid="mock-header">Header</header>,
   Footer: () => <footer data-testid="mock-footer">Footer</footer>,
 }));
@@ -91,6 +100,7 @@ describe("TrackingClientPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(bookingApi, "getHandovers").mockResolvedValue([]);
     mockSearchParams.clear();
   });
 
@@ -139,7 +149,7 @@ describe("TrackingClientPage", () => {
   it("displays error alert when tracking fails", async () => {
     const user = userEvent.setup();
     vi.spyOn(bookingApi, "trackBooking").mockRejectedValueOnce(
-      new Error("Không tìm thấy đơn đặt thuê phù hợp")
+      new ApiError("Không tìm thấy đơn đặt thuê phù hợp", 404)
     );
 
     render(<TrackingClientPage />);

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/common/RemoteImage";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Button, Container } from "@/components/ui";
@@ -12,6 +12,9 @@ export interface HeroSlide {
   imageUrl: string;
   alt: string;
   caption?: string;
+  mobileImageUrl?: string;
+  ctaText?: string;
+  ctaLink?: string;
 }
 
 const DEFAULT_SLIDES: HeroSlide[] = [
@@ -93,10 +96,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Action Button: Single Elegant CTA */}
             <div className="pt-2">
               <Link
-                href="/products"
+                href={currentSlide.ctaLink || "/products"}
                 className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-burgundy hover:bg-burgundy/90 text-warm-white text-sm sm:text-base font-medium shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
-                Khám phá bộ sưu tập <ArrowRight className="w-4 h-4" />
+                {currentSlide.ctaText || "Khám phá bộ sưu tập"} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -121,14 +124,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-6 flex justify-center">
             <div className="relative w-full max-w-md aspect-[3/4] rounded-3xl overflow-hidden bg-ivory border border-line shadow-raised group">
               {/* Slide Image */}
-              <Image
+              <RemoteImage
                 src={currentSlide.imageUrl}
                 alt={currentSlide.alt}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                className={cn(
+                  "object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105",
+                  currentSlide.mobileImageUrl && "hidden md:block"
+                )}
               />
+              {currentSlide.mobileImageUrl && (
+                <RemoteImage
+                  src={currentSlide.mobileImageUrl}
+                  alt={currentSlide.alt}
+                  fill
+                  sizes="100vw"
+                  className="object-cover object-top md:hidden"
+                />
+              )}
 
               {/* Subtle Gradient Shadow Overlay at bottom */}
               <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent pointer-events-none" />

@@ -30,8 +30,6 @@ export interface PillarBookingConfig {
   colorLabel: string;
   dateRangeLabel: string;
   durationUnitLabel: string;
-  studioCheckboxTitle: string;
-  studioCheckboxAddress: string;
   deliveryAddressLabel: string;
   deliveryAddressPlaceholder: string;
   noteLabel: string;
@@ -53,7 +51,6 @@ export interface PillarConfig {
   availabilityLabel: string;
   priceUnit: string;
   depositBadge: (formattedDeposit: string) => string;
-  ratingSubtitle: string;
   specs: {
     materialLabel: string;
     occasionLabel: string;
@@ -124,7 +121,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
     priceUnit: "/ngày",
     depositBadge: (formattedDeposit) =>
       `Tiền cọc: ${formattedDeposit}đ (Hoàn 100% khi trả đồ)`,
-    ratingSubtitle: "Hơn 120+ lượt thuê thành công",
     specs: {
       materialLabel: "Chất liệu cao cấp:",
       occasionLabel: "Dịp phù hợp:",
@@ -157,9 +153,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
       colorLabel: "Màu sắc:",
       dateRangeLabel: "Thời gian thuê trang phục",
       durationUnitLabel: "ngày",
-      studioCheckboxTitle: "Thử đồ trực tiếp tại Studio:",
-      studioCheckboxAddress:
-        "Số 18 Ngõ 120 Hoàng Hoa Thám, Ba Đình, Hà Nội (Mở cửa 8:30 - 21:00)",
       deliveryAddressLabel: "Địa chỉ nhận hàng (Giao tận nơi)",
       deliveryAddressPlaceholder: "Nhập địa chỉ nhận đồ tại Hà Nội hoặc tỉnh...",
       noteLabel: "Ghi chú thêm (chiều cao, cân nặng, thời gian nhận)",
@@ -188,7 +181,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
     priceUnit: "/ngày",
     depositBadge: (formattedDeposit) =>
       `Cọc thiết bị: ${formattedDeposit}đ (Hoàn 100% khi hoàn trả)`,
-    ratingSubtitle: "Hơn 85+ lượt thuê máy an tâm",
     specs: {
       materialLabel: "Thông số & Tình trạng:",
       occasionLabel: "Mục đích sử dụng:",
@@ -221,9 +213,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
       colorLabel: "Tùy chọn / Màu máy:",
       dateRangeLabel: "Thời gian thuê thiết bị",
       durationUnitLabel: "ngày",
-      studioCheckboxTitle: "Nhận & test máy trực tiếp tại Studio:",
-      studioCheckboxAddress:
-        "Số 18 Ngõ 120 Hoàng Hoa Thám, Ba Đình, Hà Nội (Mở cửa 8:30 - 21:00)",
       deliveryAddressLabel: "Địa chỉ giao máy (Hỗ trợ bàn giao & kiểm tra)",
       deliveryAddressPlaceholder: "Nhập địa chỉ nhận máy tại Hà Nội...",
       noteLabel: "Ghi chú thêm (loại thẻ nhớ cần dùng, nhu cầu chụp/quay)",
@@ -252,7 +241,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
     priceUnit: "/gói",
     depositBadge: (formattedDeposit) =>
       `Cọc giữ lịch: ${formattedDeposit}đ (Trừ trực tiếp khi thanh toán)`,
-    ratingSubtitle: "Hơn 60+ buổi chụp hài lòng",
     specs: {
       materialLabel: "Quyền lợi gói chụp:",
       occasionLabel: "Địa điểm & Concept:",
@@ -285,9 +273,6 @@ export const PILLAR_CONFIGS: Record<BusinessPillar, PillarConfig> = {
       colorLabel: "Tone màu & Concept chụp:",
       dateRangeLabel: "Ngày chụp dự kiến",
       durationUnitLabel: "buổi chụp",
-      studioCheckboxTitle: "Chụp tại Studio của Chickie:",
-      studioCheckboxAddress:
-        "Số 18 Ngõ 120 Hoàng Hoa Thám, Ba Đình, Hà Nội (Trang bị sẵn bối cảnh)",
       deliveryAddressLabel: "Địa điểm chụp mong muốn (Ngoại cảnh / Quán cafe / Phim trường)",
       deliveryAddressPlaceholder: "Ví dụ: Bờ hồ Hoàn Kiếm, Cafe đường tàu, Thảo Nguyên Hoa...",
       noteLabel: "Ghi chú concept, số lượng người, mong muốn buổi chụp",

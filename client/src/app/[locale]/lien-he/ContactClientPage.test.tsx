@@ -17,7 +17,7 @@ describe("ContactClientPage", () => {
       "Liên Hệ & Ghé Thăm Showroom"
     );
     expect(screen.getAllByText("Số 12 ngõ 80 Chùa Láng, Đống Đa, Hà Nội")[0]).toBeInTheDocument();
-    expect(screen.getByText("08:30 - 21:30 (Thứ Hai - Chủ Nhật)")).toBeInTheDocument();
+    expect(screen.getByText("08:30 - 21:30")).toBeInTheDocument();
     expect(screen.getByText("0987.654.321")).toBeInTheDocument();
     expect(screen.getByText("Mở ứng dụng Google Maps")).toBeInTheDocument();
 
@@ -35,7 +35,7 @@ describe("ContactClientPage", () => {
       </I18nProvider>
     );
 
-    const submitBtn = screen.getByRole("button", { name: "Gửi lời nhắn" });
+    const submitBtn = screen.getByRole("button", { name: "Gửi qua Zalo" });
     await user.click(submitBtn);
 
     expect(screen.getByText("Vui lòng nhập họ và tên của bạn")).toBeInTheDocument();
@@ -44,6 +44,8 @@ describe("ContactClientPage", () => {
 
   it("submits message successfully with valid input and allows resetting", async () => {
     const user = userEvent.setup();
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    const copySpy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
 
     render(
       <I18nProvider>
@@ -53,7 +55,7 @@ describe("ContactClientPage", () => {
 
     const nameInput = screen.getByPlaceholderText("Ví dụ: Nguyễn Linh Chi");
     const phoneInput = screen.getByPlaceholderText("Ví dụ: 0912345678");
-    const submitBtn = screen.getByRole("button", { name: "Gửi lời nhắn" });
+    const submitBtn = screen.getByRole("button", { name: "Gửi qua Zalo" });
 
     await user.type(nameInput, "Trần Mai Anh");
     await user.type(phoneInput, "0988776655");
@@ -61,14 +63,32 @@ describe("ContactClientPage", () => {
 
     await waitFor(
       () => {
-        expect(screen.getByText("Gửi lời nhắn thành công!")).toBeInTheDocument();
+        expect(screen.getByText("Lời nhắn đã sẵn sàng!")).toBeInTheDocument();
       },
       { timeout: 3000 }
     );
 
-    const resetBtn = screen.getByRole("button", { name: "Gửi lời nhắn khác" });
+    expect(copySpy).toHaveBeenCalledWith(expect.stringContaining("Trần Mai Anh\n0988776655"));
+    expect(openSpy.mock.calls[0][0]).toBe("https://zalo.me/0987654321");
+
+    const resetBtn = screen.getByRole("button", { name: "Soạn lời nhắn khác" });
     await user.click(resetBtn);
 
     expect(screen.getByPlaceholderText("Ví dụ: Nguyễn Linh Chi")).toBeInTheDocument();
+  });
+
+  it("hiện sẵn nội dung khi trình duyệt chặn sao chép", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "open").mockReturnValue(null);
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(
+      <I18nProvider>
+        <ContactClientPage />
+      </I18nProvider>
+    );
+    await user.type(screen.getByPlaceholderText("Ví dụ: Nguyễn Linh Chi"), "Trần Mai Anh");
+    await user.type(screen.getByPlaceholderText("Ví dụ: 0912345678"), "0988776655");
+    await user.click(screen.getByRole("button", { name: "Gửi qua Zalo" }));
+    expect(await screen.findByText(/Trần Mai Anh/)).toBeInTheDocument();
   });
 });

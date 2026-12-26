@@ -1,7 +1,9 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata, DEFAULT_OG_IMAGE, SITE_URL, toJsonLd } from "@/lib/seo";
+import { getShopSettings } from "@/lib/api/settings";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Sparkles, Star } from "lucide-react";
 import {
   Container,
@@ -10,6 +12,7 @@ import {
   Header,
   Footer,
 } from "@/components/ui";
+import { RemoteImage } from "@/components/common/RemoteImage";
 import { getPublicProducts } from "@/lib/api/product";
 import { getHomeFeaturedData } from "@/lib/api/home";
 import {
@@ -21,62 +24,41 @@ import {
   FloatingContact,
 } from "@/components/features/home";
 
-export const metadata: Metadata = {
-  title: "Chickie Studio - Cho Thuê Váy Thiết Kế & Máy Ảnh Kỷ Yếu Hà Nội",
-  description:
-    "Cho thuê trang phục váy cưới, dạ hội, áo dài kỷ yếu và combo máy ảnh du lịch Sony/Canon chuyên nghiệp tại Hà Nội. Form chuẩn, giặt ủi thơm tho, hỗ trợ đổi size tận tình.",
-  keywords: [
-    "thuê váy thiết kế hà nội",
-    "thuê áo dài kỷ yếu",
-    "thuê máy ảnh du lịch",
-    "chickie studio",
-    "cho thuê đầm dạ hội",
-  ],
-  openGraph: {
-    title: "Chickie Studio - Cho Thuê Váy Thiết Kế & Máy Ảnh Kỷ Yếu Hà Nội",
-    description:
-      "Cho thuê trang phục váy cưới, dạ hội, áo dài kỷ yếu và combo máy ảnh du lịch chuyên nghiệp tại Hà Nội.",
-    url: "https://chickiestudio.vn",
-    siteName: "Chickie Studio",
-    images: [
-      {
-        url: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop",
-        width: 1200,
-        height: 630,
-        alt: "Chickie Studio Cho Thuê Trang Phục Thiết Kế",
-      },
-    ],
-    locale: "vi_VN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Chickie Studio - Cho Thuê Váy Thiết Kế & Máy Ảnh Kỷ Yếu",
-    description: "Cho thuê trang phục váy thiết kế và máy ảnh du lịch chuyên nghiệp.",
-    images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop"],
-  },
-};
-
-const JSON_LD_DATA = {
-  "@context": "https://schema.org",
-  "@type": "ClothingStore",
-  "name": "Chickie Studio",
-  "image": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop",
-  "description": "Dịch vụ cho thuê trang phục dạ hội, áo dài kỷ yếu và máy ảnh du lịch tại Hà Nội.",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Số 123 Đường Cầu Giấy",
-    "addressLocality": "Hà Nội",
-    "addressCountry": "VN",
-  },
-  "telephone": "+84987654321",
-  "priceRange": "$$",
-  "currenciesAccepted": "VND",
-  "openingHours": "Mo-Su 08:30-21:30",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.home" });
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 export default async function HomePage() {
-  const homeData = await getHomeFeaturedData();
+  const [homeData, settings] = await Promise.all([
+    getHomeFeaturedData(),
+    getShopSettings(),
+  ]);
+  const jsonLd = toJsonLd({
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    name: "Chickie Studio",
+    url: SITE_URL,
+    image: DEFAULT_OG_IMAGE,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings.address,
+      addressCountry: "VN",
+    },
+    telephone: settings.hotline,
+    priceRange: "$$",
+    currenciesAccepted: "VND",
+    openingHours: settings.openHours,
+  });
 
   // If topProducts from home endpoint is empty, fallback to catalog products
   let products = homeData.topProducts;
@@ -95,6 +77,9 @@ export default async function HomePage() {
     imageUrl: banner.imageUrl,
     alt: banner.altText || banner.title,
     caption: banner.subtitle,
+    mobileImageUrl: banner.mobileImageUrl ?? undefined,
+    ctaText: banner.ctaText,
+    ctaLink: banner.ctaLink,
   }));
 
   const services = homeData.services || [];
@@ -105,7 +90,7 @@ export default async function HomePage() {
       {/* Structured Data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_DATA) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
 
       <Header favoriteCount={0} />
@@ -146,7 +131,7 @@ export default async function HomePage() {
               >
                 {/* 16:10 Aspect Ratio Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-ivory">
-                  <Image
+                  <RemoteImage
                     src={service.imageUrl}
                     alt={service.title}
                     fill
@@ -219,7 +204,7 @@ export default async function HomePage() {
 
                 <div className="flex items-center justify-center gap-3.5 pt-2">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-burgundy/20">
-                    <Image
+                    <RemoteImage
                       src={item.avatarUrl}
                       alt={`Avatar khách hàng ${item.customerName}`}
                       fill

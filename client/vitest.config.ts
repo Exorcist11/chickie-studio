@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     testTimeout: 15000,
+    // Dữ liệu mẫu chỉ dành cho test, bản chạy thật không bật cờ này
+    env: { NEXT_PUBLIC_DEMO_DATA: "true" },
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     coverage: {
       provider: "v8",

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
+import { formatPhone } from "@/lib/format";
 import {
   MapPin,
   Clock,
@@ -24,10 +26,16 @@ import {
   Button,
   TextField,
   Textarea,
-  notify,
   Header,
   Footer,
 } from "@/components/ui";
+
+const SERVICE_LABEL_KEYS: Record<string, string> = {
+  dress: "serviceDress",
+  camera: "serviceCamera",
+  combo: "serviceCombo",
+  other: "serviceOther",
+};
 
 export function ContactClientPage() {
   const t = useTranslations("contact");
@@ -39,9 +47,11 @@ export function ContactClientPage() {
   const [message, setMessage] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = React.useState(false);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [copyFallback, setCopyFallback] = React.useState("");
+  const { hotline, zaloPhone, address, openHours } = useShopSettings();
+  const zaloUrl = `https://zalo.me/${zaloPhone || hotline}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const newErrors: Record<string, string> = {};
@@ -61,14 +71,23 @@ export function ContactClientPage() {
     }
 
     setErrors({});
-    setIsSubmitting(true);
-
-    // Giả lập gửi thông tin liên hệ
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      notify.success("Chickie Studio đã nhận được lời nhắn của bạn!");
-    }, 400);
+    const content = [
+      fullName.trim(),
+      cleanPhone,
+      email.trim(),
+      t(SERVICE_LABEL_KEYS[service] ?? SERVICE_LABEL_KEYS.dress),
+      message.trim(),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    // Website chưa có hộp thư tiếp nhận: chép sẵn lời nhắn để khách dán vào khung chat Zalo của tiệm
+    try {
+      await navigator.clipboard.writeText(content);
+    } catch {
+      setCopyFallback(content);
+    }
+    window.open(zaloUrl, "_blank", "noopener,noreferrer");
+    setIsSubmitted(true);
   };
 
   const handleReset = () => {
@@ -77,11 +96,11 @@ export function ContactClientPage() {
     setEmail("");
     setMessage("");
     setErrors({});
+    setCopyFallback("");
     setIsSubmitted(false);
   };
 
-  const googleMapsUrl =
-    "https://maps.google.com/?q=Số+12+ngõ+80+Chùa+Láng+Láng+Thượng+Đống+Đa+Hà+Nội";
+  const googleMapsUrl = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 
   return (
     <div className="min-h-screen flex flex-col bg-sand/20 text-ink">
@@ -131,7 +150,7 @@ export function ContactClientPage() {
                       {t("addressLabel")}
                     </span>
                     <p className="text-sm text-ink font-semibold mt-0.5">
-                      {t("addressValue")}
+                      {address}
                     </p>
                   </div>
                 </div>
@@ -146,7 +165,7 @@ export function ContactClientPage() {
                       {t("hoursLabel")}
                     </span>
                     <p className="text-sm text-ink font-semibold mt-0.5">
-                      {t("hoursValue")}
+                      {openHours}
                     </p>
                   </div>
                 </div>
@@ -161,10 +180,10 @@ export function ContactClientPage() {
                       {t("hotlineLabel")}
                     </span>
                     <a
-                      href="tel:0987654321"
+                      href={`tel:${hotline}`}
                       className="text-sm font-semibold text-burgundy hover:underline mt-0.5 block"
                     >
-                      {t("hotlineValue")}
+                      {formatPhone(hotline)}
                     </a>
                   </div>
                 </div>
@@ -200,14 +219,13 @@ export function ContactClientPage() {
                 </p>
               </CardHeader>
               <CardContent className="pt-2">
-                <div className="p-4 rounded-card bg-cream/50 border border-line/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="p-4 rounded-card bg-ivory/50 border border-line/60 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-burgundy/10 text-burgundy flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-semibold text-ink">Chickie Studio Chùa Láng</div>
-                      <div className="text-xs text-ink-muted">Cách ĐH Ngoại Thương 200m</div>
+                      <div className="text-xs font-semibold text-ink">Chickie Studio</div>
                     </div>
                   </div>
                   <a
@@ -250,6 +268,19 @@ export function ContactClientPage() {
                     <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
                       {t("successAlertDesc")}
                     </p>
+                    {copyFallback && (
+                      <p className="text-sm text-ink bg-ivory border border-line rounded-card p-3 whitespace-pre-line text-left">
+                        {copyFallback}
+                      </p>
+                    )}
+                    <a
+                      href={zaloUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-sm font-semibold text-burgundy hover:underline"
+                    >
+                      {t("openZalo")}
+                    </a>
                     <Button
                       variant="secondary"
                       size="sm"
@@ -355,11 +386,10 @@ export function ContactClientPage() {
                         type="submit"
                         variant="primary"
                         size="md"
-                        disabled={isSubmitting}
-                        className="w-full sm:w-auto gap-2"
+                                                className="w-full sm:w-auto gap-2"
                       >
                         <Send className="w-4 h-4" aria-hidden="true" />
-                        <span>{isSubmitting ? t("submitting") : t("submitBtn")}</span>
+                        <span>{t("submitBtn")}</span>
                       </Button>
                     </div>
                   </form>

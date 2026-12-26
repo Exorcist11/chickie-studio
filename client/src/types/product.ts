@@ -49,6 +49,17 @@ export interface ProductDetail {
   updatedAt?: string;
 }
 
+export interface Accessory {
+  id: number;
+  name: string;
+  slug: string;
+  rentalPrice: number;
+  depositPrice: number;
+  thumbnailUrl?: string;
+  /** null khi khách chưa chọn ngày thuê */
+  available: boolean | null;
+}
+
 export interface ProductQueryParams {
   categoryId?: number | string;
   type?: string;

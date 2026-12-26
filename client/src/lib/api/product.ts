@@ -1,4 +1,5 @@
 import {
+  Accessory,
   ProductListItem,
   ProductDetail,
   ProductQueryParams,
@@ -6,7 +7,7 @@ import {
   ProductAvailabilityResponse,
 } from "@/types/product";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+import { API_BASE_URL, apiRequest, isDemoDataEnabled } from "./http";
 
 export function formatImageUrl(url?: string): string {
   if (!url) {
@@ -542,6 +543,9 @@ function filterDefaultProducts(
   params: ProductQueryParams | undefined,
   defaultResult: PageResult<ProductListItem>
 ): PageResult<ProductListItem> {
+  if (!isDemoDataEnabled()) {
+    return { ...defaultResult, content: [], totalElements: 0, totalPages: 0 };
+  }
   let list = [...DEFAULT_FEATURED_PRODUCTS];
 
   if (params?.type) {
@@ -590,6 +594,10 @@ export async function getPublicProductDetail(
     }
   } catch {
     // Fallback to default detail if available
+  }
+
+  if (!isDemoDataEnabled()) {
+    return null;
   }
 
   // Fallback by slug
@@ -711,6 +719,10 @@ export async function getPublicProductAvailability(
     // Fallback to local calculation if backend is unreachable
   }
 
+  if (!isDemoDataEnabled()) {
+    return null;
+  }
+
   // Fallback dynamic generator for offline/demo reliability
   const [yearStr, monthNumStr] = currentMonth.split("-");
   const year = parseInt(yearStr, 10);
@@ -759,3 +771,15 @@ export async function getPublicProductAvailability(
   };
 }
 
+
+/** Phụ kiện gợi ý thuê kèm; kiểm tra còn trống theo ngày khách chọn (CAT-007). */
+export function getRecommendedAccessories(
+  productId: number,
+  startDate: string,
+  endDate: string
+): Promise<Accessory[]> {
+  return apiRequest(
+    `/api/public/products/${productId}/recommended-accessories?startDate=${startDate}&endDate=${endDate}`,
+    { cache: "no-store" }
+  );
+}

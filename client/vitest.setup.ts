@@ -88,25 +88,33 @@ vi.mock("@/i18n/navigation", () => ({
 // Fallback next-intl support when component is rendered without Provider in unit tests
 vi.mock("next-intl", async (importOriginal) => {
   const actual: any = await importOriginal();
+  const getNested = (obj: any, path: string) =>
+    path.split(".").reduce((acc, part) => acc && acc[part], obj);
+  // Giữ nguyên hàm dịch giữa các lần render như next-intl thật, tránh effect phụ thuộc `t` chạy lặp vô hạn
+  const translators = new Map<string, (key: string, params?: Record<string, any>) => string>();
+
+  const getTranslator = (namespace = "") => {
+    const cached = translators.get(namespace);
+    if (cached) return cached;
+    const translate = (key: string, params?: Record<string, any>) => {
+      const text = getNested(viMessages, namespace ? `${namespace}.${key}` : key);
+      if (typeof text !== "string") return key;
+      return Object.entries(params ?? {}).reduce(
+        (result, [name, value]) => result.replaceAll(`{${name}}`, String(value)),
+        text
+      );
+    };
+    translators.set(namespace, translate);
+    return translate;
+  };
+
   return {
     ...actual,
     useTranslations: (namespace?: string) => {
       try {
         return actual.useTranslations(namespace);
       } catch {
-        const getNested = (obj: any, path: string) => {
-          return path.split(".").reduce((acc, part) => acc && acc[part], obj);
-        };
-        const nsMessages = namespace ? getNested(viMessages, namespace) || {} : viMessages;
-        return (key: string, params?: Record<string, any>) => {
-          let text = (typeof nsMessages === "object" ? nsMessages[key] : key) || key;
-          if (typeof text === "string" && params) {
-            Object.entries(params).forEach(([k, v]) => {
-              text = text.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
-            });
-          }
-          return text;
-        };
+        return getTranslator(namespace);
       }
     },
     useLocale: () => {

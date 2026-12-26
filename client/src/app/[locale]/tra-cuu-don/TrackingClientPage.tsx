@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
+import { getApiErrorMessage } from "@/lib/api/http";
+import { formatPhone } from "@/lib/format";
 import {
   Search,
   ChevronRight,
@@ -18,6 +21,7 @@ import {
   TrackingTimeline,
   TrackingOrderCard,
   TrackingSkeleton,
+  HandoverCard,
   TrackingSearchFormValues,
 } from "@/components/features/tracking";
 import { trackBooking } from "@/lib/api/booking";
@@ -27,6 +31,7 @@ export const TrackingClientPage: React.FC = () => {
   const searchParams = useSearchParams();
   const t = useTranslations("tracking");
   const tFaq = useTranslations("tracking.faq");
+  const { hotline } = useShopSettings();
 
   const initialCode =
     searchParams.get("code") || searchParams.get("bookingCode") || "";
@@ -36,13 +41,11 @@ export const TrackingClientPage: React.FC = () => {
   const [booking, setBooking] = useState<BookingResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [hasSearched, setHasSearched] = useState<boolean>(false);
 
   const handleSearch = useCallback(
     async (values: TrackingSearchFormValues) => {
       setIsLoading(true);
       setErrorMessage("");
-      setHasSearched(true);
 
       try {
         const result = await trackBooking({
@@ -54,9 +57,7 @@ export const TrackingClientPage: React.FC = () => {
       } catch (err: unknown) {
         setBooking(null);
         setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : t("form.errorNotFound")
+          getApiErrorMessage(err, t("form.errorNotFound"))
         );
       } finally {
         setIsLoading(false);
@@ -141,10 +142,10 @@ export const TrackingClientPage: React.FC = () => {
               <p className="text-xs text-stone-500 mt-2">
                 Nếu bạn lỡ quên mã đơn hoặc số điện thoại, vui lòng liên hệ hotline{" "}
                 <a
-                  href="tel:0987654321"
+                  href={`tel:${hotline}`}
                   className="font-semibold text-[#6B1D2F] underline"
                 >
-                  0987.654.321
+                  {formatPhone(hotline)}
                 </a>{" "}
                 để được nhân viên hỗ trợ trực tiếp.
               </p>
@@ -170,6 +171,11 @@ export const TrackingClientPage: React.FC = () => {
 
             {/* Detailed Order Card with VietQR */}
             <TrackingOrderCard booking={booking} />
+
+            <HandoverCard
+              bookingCode={booking.bookingCode}
+              phone={booking.customerPhone}
+            />
           </section>
         )}
 
@@ -195,7 +201,7 @@ export const TrackingClientPage: React.FC = () => {
                   {tFaq("q1")}
                 </h4>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  {tFaq("a1")}
+                  {tFaq("a1", { phone: formatPhone(hotline) })}
                 </p>
               </div>
 

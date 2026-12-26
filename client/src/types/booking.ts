@@ -20,6 +20,10 @@ export interface CreateBookingRequest {
   rentalEndDate: string; // YYYY-MM-DD
   variantId: number;
   note?: string;
+  accessoryProductIds?: number[];
+  couponCode?: string;
+  studentDiscount?: boolean;
+  studentCardImageUrl?: string;
 }
 
 export interface BookingTrackingRequest {
@@ -37,6 +41,8 @@ export interface BookingStatusHistoryResponse {
 }
 
 export interface BookingItemResponse {
+  productId?: number;
+  productSlug?: string;
   id: number;
   productItemId?: number;
   productItemCode?: string;
@@ -66,10 +72,24 @@ export interface BookingResponse {
   totalRentalPrice: number;
   totalDepositPrice: number;
   totalAmount: number;
+  discountAmount?: number;
+  couponCode?: string;
+  isStudentDiscount?: boolean;
+  comboName?: string;
   note?: string;
   holdExpiresAt?: string;
   extensionCount?: number;
   createdAt: string;
   items: BookingItemResponse[];
   statusHistories?: BookingStatusHistoryResponse[];
+}
+
+export interface Handover {
+  id: number;
+  type: "DELIVERY" | "RETURN";
+  evidenceImages: string[];
+  customerSignatureUrl?: string;
+  staffNote?: string;
+  customerConfirmedAt?: string;
+  createdAt: string;
 }

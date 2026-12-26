@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useShopSettings } from "@/components/providers/ShopSettingsProvider";
+import { formatPhone } from "@/lib/format";
 import { Search, HelpCircle, Phone, MessageCircle, Sparkles } from "lucide-react";
 import {
   Container,
@@ -30,6 +32,7 @@ interface FaqItemData {
 
 export function FaqClientPage() {
   const t = useTranslations("faqPage");
+  const { hotline, zaloPhone, address, openHours } = useShopSettings();
 
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState<FaqCategory>("all");
@@ -48,7 +51,7 @@ export function FaqClientPage() {
         category: "fitting",
         question: "Chickie Studio có hỗ trợ đến thử đồ trực tiếp tại showroom không?",
         answer:
-          "Có, tiệm luôn mở cửa đón bạn thử đồ từ 08:30 đến 21:30 hàng ngày tại số 12 ngõ 80 Chùa Láng, Đống Đa, Hà Nội. Tiệm có 3 phòng thử đồ riêng tư, gương toàn thân ánh sáng chuẩn studio và chuyên viên hỗ trợ kẹp form, chỉnh dáng.",
+          `Có, tiệm luôn mở cửa đón bạn thử đồ (${openHours}) tại ${address}. Tiệm có 3 phòng thử đồ riêng tư, gương toàn thân ánh sáng chuẩn studio và chuyên viên hỗ trợ kẹp form, chỉnh dáng.`,
       },
       {
         id: "faq-3",
@@ -93,7 +96,7 @@ export function FaqClientPage() {
           "Có! Tiệm liên kết với dịch vụ giao hàng hỏa tốc Grab/Ahamove nội thành Hà Nội (giao nhận trong 1-2 tiếng) và gửi chuyển phát nhanh bảo đảm cho các bạn ở tỉnh xa.",
       },
     ],
-    []
+    [address, openHours]
   );
 
   const categories: { key: FaqCategory; label: string }[] = [
@@ -221,13 +224,13 @@ export function FaqClientPage() {
               {t("contactSupport")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <a href="tel:0987654321">
+              <a href={`tel:${hotline}`}>
                 <Button variant="primary" size="sm" className="gap-2">
                   <Phone className="w-4 h-4" aria-hidden="true" />
-                  <span>Gọi Hotline 0987.654.321</span>
+                  <span>Gọi Hotline {formatPhone(hotline)}</span>
                 </Button>
               </a>
-              <a href="https://zalo.me" target="_blank" rel="noopener noreferrer">
+              <a href={`https://zalo.me/${zaloPhone || hotline}`} target="_blank" rel="noopener noreferrer">
                 <Button variant="secondary" size="sm" className="gap-2 bg-warm-white">
                   <MessageCircle className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                   <span>Chat Zalo tư vấn ngay</span>

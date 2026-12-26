@@ -15,7 +15,7 @@ const renderHeader = (props = {}) => {
 
 describe("Header component", () => {
   it("renders desktop nav items and action buttons including LanguageSwitcher", () => {
-    renderHeader({ onSearchClick: vi.fn(), favoriteCount: 3 });
+    renderHeader({ onSearchClick: vi.fn(), onFavoriteClick: vi.fn(), favoriteCount: 3 });
     expect(screen.getByRole("link", { name: /thuê trang phục/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tìm kiếm sản phẩm" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Danh sách yêu thích" })).toBeInTheDocument();
@@ -64,6 +64,12 @@ describe("Header component", () => {
       await user.click(link);
     }
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("ẩn nút yêu thích và tài khoản khi chưa có chức năng xử lý", () => {
+    renderHeader();
+    expect(screen.queryByRole("button", { name: "Tài khoản cá nhân" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /yêu thích/i })).toBeNull();
   });
 
   it("calls onAccountClick when account button is clicked", async () => {

@@ -36,6 +36,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: chickie_pass_2026
       JWT_SECRET: 4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e
       CHICKIE_UPLOAD_DIR: /app/uploads
+      # Hạn giữ chỗ, nhắc lịch và đơn quá hạn tính theo giờ Việt Nam
+      TZ: Asia/Ho_Chi_Minh
+      # Địa chỉ website khách, dùng cho liên kết trong email và trang quay về sau khi thanh toán VNPay
+      CLIENT_BASE_URL: ${CLIENT_BASE_URL:-http://localhost:3100}
+      SERVER_PUBLIC_URL: ${SERVER_PUBLIC_URL:-https://chickie-studio-api.donglytravel.io.vn}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
     volumes:
       - chickie_uploads_data:/app/uploads
     ports:
@@ -64,8 +72,11 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: https://chickie-studio-api.donglytravel.io.vn
+        NEXT_PUBLIC_SITE_URL: ${CLIENT_BASE_URL:-http://localhost:3100}
     container_name: chickie-client
     restart: unless-stopped
+    environment:
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "3100:3000"
     networks:

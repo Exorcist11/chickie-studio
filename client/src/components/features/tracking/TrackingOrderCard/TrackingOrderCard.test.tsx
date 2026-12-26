@@ -4,8 +4,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TrackingOrderCard } from "./TrackingOrderCard";
 import { BookingResponse } from "@/types/booking";
 
-vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string, params?: Record<string, unknown>) => {
+vi.mock("@/lib/api/payment", async () => {
+  const { mockVietQr } = await import("@/test/fixtures");
+  return { getVietQr: vi.fn().mockResolvedValue(mockVietQr), createVnpayUrl: vi.fn() };
+});
+
+vi.mock("next-intl", () => {
+  const t = (key: string, params?: Record<string, unknown>) => {
     const translations: Record<string, string> = {
       orderInfo: "Thông tin đơn thuê",
       createdAt: "Ngày đặt",
@@ -39,8 +44,9 @@ vi.mock("next-intl", () => ({
       rebookButton: "Đặt lại mẫu này",
     };
     return translations[key] || key;
-  },
-}));
+  };
+  return { useTranslations: () => t };
+});
 
 describe("TrackingOrderCard", () => {
   const mockBooking: BookingResponse = {
@@ -89,12 +95,12 @@ describe("TrackingOrderCard", () => {
     expect(screen.getByText("Nhận tại showroom")).toBeInTheDocument();
   });
 
-  it("shows VietQR transfer info when deposit is not yet paid (PENDING)", () => {
+  it("shows VietQR transfer info when deposit is not yet paid (PENDING)", async () => {
     render(<TrackingOrderCard booking={mockBooking} />);
 
     expect(screen.getByText("Chưa thanh toán cọc")).toBeInTheDocument();
-    expect(screen.getByText("0987654321")).toBeInTheDocument();
-    expect(screen.getByText("CHICKIE STUDIO")).toBeInTheDocument();
+    expect(await screen.findByText("0000111122")).toBeInTheDocument();
+    expect(screen.getByText("CHICKIE TEST")).toBeInTheDocument();
   });
 
   it("shows deposit paid badge when status is DEPOSITED", () => {
@@ -182,10 +188,10 @@ describe("TrackingOrderCard", () => {
     expect(screen.getByText("(AD-002)")).toBeInTheDocument();
     expect(screen.getByText(/Giao trước 10h sáng/i)).toBeInTheDocument();
 
-    const copyContentBtn = screen.getByTitle("Sao chép nội dung");
+    const copyContentBtn = await screen.findByRole("button", { name: "copyMemo" });
     fireEvent.click(copyContentBtn);
     await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(richBooking.bookingCode);
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith("CHICKIE BK20261110-8888 5678");
     });
   });
 });

@@ -6,9 +6,10 @@ export interface HeroBanner {
   title: string;
   subtitle: string;
   imageUrl: string;
-  altText: string;
-  ctaText: string;
-  ctaLink: string;
+  mobileImageUrl?: string | null;
+  altText?: string;
+  ctaText?: string;
+  ctaLink?: string;
 }
 
 export interface FeaturedService {

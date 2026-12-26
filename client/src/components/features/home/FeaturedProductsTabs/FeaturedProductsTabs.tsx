@@ -151,8 +151,6 @@ export const FeaturedProductsTabs: React.FC<FeaturedProductsTabsProps> = ({
                 pillar={pillar}
                 imageUrl={formatImageUrl(p.thumbnailUrl)}
                 price={p.rentalPrice}
-                rating={5.0}
-                reviewCount={28}
                 colors={[
                   { name: "Tiêu chuẩn", hex: "#641D2B" },
                   { name: "Trắng", hex: "#FFFFFF" },

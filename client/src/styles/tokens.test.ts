@@ -37,11 +37,11 @@ describe("Chickie Studio Client - Design Tokens & Button Standardization (P2)", 
     it("configures danger and destructive tokens symmetrically in Tailwind", () => {
       const colors = tailwindConfig.theme?.extend?.colors as Record<string, any>;
       expect(colors.danger).toBeDefined();
-      expect(colors.danger.DEFAULT).toBe("var(--color-danger, #D9383A)");
+      expect(colors.danger.DEFAULT).toBe("rgb(var(--color-danger-rgb, 217 56 58) / <alpha-value>)");
       expect(colors.danger.foreground).toBe("#FFFFFF");
 
       expect(colors.destructive).toBeDefined();
-      expect(colors.destructive.DEFAULT).toBe("var(--color-danger, #D9383A)");
+      expect(colors.destructive.DEFAULT).toBe("rgb(var(--color-danger-rgb, 217 56 58) / <alpha-value>)");
       expect(colors.destructive.foreground).toBe("#FFFFFF");
     });
 
@@ -53,6 +53,29 @@ describe("Chickie Studio Client - Design Tokens & Button Standardization (P2)", 
   });
 
   describe("RGB Color Tokens with Alpha Channel Support", () => {
+    it("mọi màu thương hiệu đều hỗ trợ độ trong suốt (bg-warm-white/90, border-line/60...)", () => {
+      const colors = tailwindConfig.theme?.extend?.colors as Record<string, any>;
+      const values: Record<string, string> = {
+        gold: colors.gold,
+        rose: colors.rose,
+        ivory: colors.ivory,
+        "warm-white": colors["warm-white"],
+        "ink-muted": colors.ink.muted,
+        line: colors.line,
+        success: colors.success,
+        warning: colors.warning,
+        danger: colors.danger.DEFAULT,
+        info: colors.info,
+      };
+      Object.entries(values).forEach(([name, value]) => {
+        expect(value).toContain("<alpha-value>");
+        const rgb = value.match(/, ([\d ]+)\)/)?.[1];
+        [scssTokens, shadcnTheme].forEach((source) => {
+          expect(source).toContain(`--color-${name}-rgb: ${rgb};`);
+        });
+      });
+    });
+
     it("configures burgundy and ink with <alpha-value> in Tailwind", () => {
       const colors = tailwindConfig.theme?.extend?.colors as Record<string, any>;
       expect(colors.burgundy.DEFAULT).toContain("<alpha-value>");

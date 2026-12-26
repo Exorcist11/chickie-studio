@@ -1,16 +1,26 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { Container, Section, Header, Footer } from "@/components/ui";
 import { Sparkles, Camera } from "lucide-react";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
-export const metadata: Metadata = {
-  title: "Dịch Vụ Chụp Ảnh Ngoại Cảnh, Kỷ Yếu & Studio Trọn Gói | Chickie Studio",
-  description:
-    "Các gói chụp ảnh kỷ yếu, concept nàng thơ ngoại cảnh và chụp studio trọn gói với ekip tận tâm, photographer chuyên nghiệp tại Chickie Studio Hà Nội.",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.photography" });
+  return buildPageMetadata({
+    locale,
+    path: "/dich-vu-chup",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 interface PhotographyServicesPageProps {
   searchParams?: {

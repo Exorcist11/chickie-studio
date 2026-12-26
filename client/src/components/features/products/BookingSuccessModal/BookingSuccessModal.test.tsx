@@ -7,11 +7,16 @@ import { BookingSuccessModal } from "./BookingSuccessModal";
 import { BookingResponse } from "@/types/booking";
 
 const mockPush = vi.fn();
-vi.mock("next/navigation", () => ({
+vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
   }),
 }));
+
+vi.mock("@/lib/api/payment", async () => {
+  const { mockVietQr } = await import("@/test/fixtures");
+  return { getVietQr: vi.fn().mockResolvedValue(mockVietQr), createVnpayUrl: vi.fn() };
+});
 
 const mockBooking: BookingResponse = {
   id: 1,
@@ -65,7 +70,7 @@ describe("BookingSuccessModal Component", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("renders booking details, customer, pricing and bank transfer info", () => {
+  it("renders booking details, customer, pricing and bank transfer info", async () => {
     render(
       <BookingSuccessModal
         isOpen={true}
@@ -83,8 +88,8 @@ describe("BookingSuccessModal Component", () => {
     expect(screen.getByText("BK20261025-MODAL")).toBeInTheDocument();
     expect(screen.getByText("Nguyễn Dũng - 0919362514")).toBeInTheDocument();
     expect(screen.getByText("1.800.000đ")).toBeInTheDocument();
-    expect(screen.getByText("9999 8888 6666")).toBeInTheDocument();
-    expect(screen.getByAltText("Mã QR chuyển khoản cọc giữ đồ")).toBeInTheDocument();
+    expect(await screen.findByText("0000111122")).toBeInTheDocument();
+    expect(screen.getByAltText("Mã VietQR thanh toán")).toBeInTheDocument();
   });
 
   it("calls onClose when clicking close button or pressing Escape", async () => {
@@ -146,15 +151,15 @@ describe("BookingSuccessModal Component", () => {
     await user.click(copyCodeBtn);
     expect(writeTextSpy).toHaveBeenCalledWith("BK20261025-MODAL");
 
-    const copyBankBtn = screen.getByRole("button", {
+    const copyBankBtn = await screen.findByRole("button", {
       name: "Sao chép số tài khoản",
     });
     await user.click(copyBankBtn);
-    expect(writeTextSpy).toHaveBeenCalledWith("999988886666");
+    expect(writeTextSpy).toHaveBeenCalledWith("0000111122");
 
     const copyNoteBtn = screen.getByTitle("Sao chép nội dung chuyển khoản");
     await user.click(copyNoteBtn);
-    expect(writeTextSpy).toHaveBeenCalledWith("BK20261025-MODAL 0919362514");
+    expect(writeTextSpy).toHaveBeenCalledWith("CHICKIE BK20261110-8888 5678");
   });
 
   it("has no accessibility violations", async () => {
@@ -205,7 +210,7 @@ describe("BookingSuccessModal Component", () => {
     );
 
     expect(screen.getByText("Đơn hàng đã hết hạn giữ chỗ")).toBeInTheDocument();
-    expect(screen.getByText("Mã QR thanh toán đã bị vô hiệu hóa")).toBeInTheDocument();
+    expect(screen.queryByTestId("payment-panel")).not.toBeInTheDocument();
 
     const rebookBtn = screen.getByRole("button", { name: "Đặt lại mẫu này" });
     expect(rebookBtn).toBeInTheDocument();

@@ -77,6 +77,8 @@ test.describe("Static Content Pages (CNT-002)", () => {
     page.on("console", (msg) => console.log("PAGE LOG:", msg.text()));
     page.on("pageerror", (err) => console.log("PAGE ERROR:", err.message));
 
+    // Không mở trang Zalo thật khi chạy test
+    await page.context().route(/zalo\.me/, (route) => route.abort());
     await page.goto("/lien-he");
 
     await expect(page.getByRole("banner")).toBeVisible();
@@ -84,7 +86,7 @@ test.describe("Static Content Pages (CNT-002)", () => {
       "Liên Hệ & Ghé Thăm Showroom"
     );
     await expect(page.getByRole("main").getByText("Số 12 ngõ 80 Chùa Láng, Đống Đa, Hà Nội")).toBeVisible();
-    await expect(page.getByText("08:30 - 21:30 (Thứ Hai - Chủ Nhật)")).toBeVisible();
+    await expect(page.getByText("08:30 - 21:30").first()).toBeVisible();
 
     // Kiểm tra link Google Maps
     const mapsLink = page.getByRole("link", { name: /Mở ứng dụng Google Maps/i });
@@ -101,10 +103,10 @@ test.describe("Static Content Pages (CNT-002)", () => {
     const emailInput = page.getByLabel(/Địa chỉ Email/i);
     await emailInput.fill("phuonglinh@gmail.com");
 
-    const submitBtn = page.getByRole("button", { name: "Gửi lời nhắn" });
+    const submitBtn = page.getByRole("button", { name: "Gửi qua Zalo" });
     await submitBtn.click();
 
     // Kiểm tra thông báo thành công
-    await expect(page.getByText("Gửi lời nhắn thành công!")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Lời nhắn đã sẵn sàng!")).toBeVisible({ timeout: 10000 });
   });
 });

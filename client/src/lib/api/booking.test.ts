@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createBooking, getBookingByCode, trackBooking } from "./booking";
+import {
+  confirmHandover,
+  createBooking,
+  getBookingByCode,
+  getHandovers,
+  trackBooking,
+} from "./booking";
 import { CreateBookingRequest, BookingResponse } from "@/types/booking";
 
 describe("Booking API Client", () => {
@@ -80,16 +86,9 @@ describe("Booking API Client", () => {
       );
     });
 
-    it("falls back to simulated response when network throws TypeError", async () => {
-      vi.spyOn(global, "fetch").mockRejectedValueOnce(
-        new TypeError("Failed to fetch")
-      );
-
-      const result = await createBooking(mockRequest);
-      expect(result).toBeDefined();
-      expect(result.customerName).toBe("Nguyễn Quỳnh Anh");
-      expect(result.bookingCode).toMatch(/^BK\d{8}-[A-Z0-9]{4}$/);
-      expect(result.status).toBe("PENDING");
+    it("báo lỗi thay vì tạo đơn giả khi mất kết nối", async () => {
+      vi.spyOn(global, "fetch").mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      await expect(createBooking(mockRequest)).rejects.toMatchObject({ status: 0 });
     });
   });
 
@@ -107,33 +106,20 @@ describe("Booking API Client", () => {
       expect(result.bookingCode).toBe("BK20261110-8888");
     });
 
-    it("falls back to localStorage when network error occurs", async () => {
-      localStorage.setItem(
-        "chickie_guest_bookings",
-        JSON.stringify([mockBookingResponse])
-      );
-
-      vi.spyOn(global, "fetch").mockRejectedValueOnce(
-        new TypeError("Network error")
-      );
-
-      const result = await getBookingByCode("BK20261110-8888");
-      expect(result.bookingCode).toBe("BK20261110-8888");
+    it("báo lỗi khi mất kết nối, không đọc đơn lưu trên máy", async () => {
+      vi.spyOn(global, "fetch").mockRejectedValueOnce(new TypeError("Network error"));
+      await expect(getBookingByCode("BK20261110-8888")).rejects.toMatchObject({ status: 0 });
     });
 
-    it("returns fallback booking when API returns 404 not found", async () => {
+    it("báo không tìm thấy khi máy chủ trả về 404, không hiển thị đơn giả", async () => {
       vi.spyOn(global, "fetch").mockResolvedValueOnce({
         ok: false,
         status: 404,
-        json: async () => ({
-          code: 404,
-          message: "Không tìm thấy đơn đặt thuê",
-        }),
+        json: async () => ({ code: 404, message: "Không tìm thấy đơn đặt thuê" }),
       } as Response);
-
-      const result = await getBookingByCode("BK20261025-DEMO");
-      expect(result.bookingCode).toBe("BK20261025-DEMO");
-      expect(result.status).toBe("PENDING");
+      await expect(getBookingByCode("BK20261025-DEMO")).rejects.toThrow(
+        "Không tìm thấy đơn đặt thuê"
+      );
     });
 
     it("throws error when API returns 500 server error", async () => {
@@ -188,18 +174,11 @@ describe("Booking API Client", () => {
       ).rejects.toThrow("Không tìm thấy đơn đặt thuê phù hợp");
     });
 
-    it("returns mock response on network error if code starts with BK", async () => {
-      vi.spyOn(global, "fetch").mockRejectedValueOnce(
-        new TypeError("Failed to fetch")
-      );
-
-      const result = await trackBooking({
-        bookingCode: "BK20261025-OFFLINE",
-        phone: "0912345678",
-      });
-
-      expect(result.bookingCode).toBe("BK20261025-OFFLINE");
-      expect(result.customerPhone).toBe("0912345678");
+    it("báo lỗi khi mất kết nối, không trả về đơn giả", async () => {
+      vi.spyOn(global, "fetch").mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      await expect(
+        trackBooking({ bookingCode: "BK20261025-OFFLINE", phone: "0912345678" })
+      ).rejects.toMatchObject({ status: 0 });
     });
 
     it("throws error when API returns 500 server error", async () => {
@@ -219,5 +198,21 @@ describe("Booking API Client", () => {
         })
       ).rejects.toThrow("Lỗi máy chủ");
     });
+  });
+
+  it("gọi đúng địa chỉ cho biên bản bàn giao", async () => {
+    const fetchSpy = vi.spyOn(global, "fetch").mockImplementation(
+      async () => ({ ok: true, json: async () => ({ data: [] }) }) as Response
+    );
+    const request = { bookingCode: " BK1 ", phone: " 0912345678 " };
+    await getHandovers(request);
+    await confirmHandover(request);
+    expect(fetchSpy.mock.calls.map(([url]) => String(url).split("/bookings/")[1])).toEqual([
+      "handover-doc",
+      "handover-confirm",
+    ]);
+    expect(fetchSpy.mock.calls[0][1]?.body).toBe(
+      JSON.stringify({ bookingCode: "BK1", phone: "0912345678" })
+    );
   });
 });

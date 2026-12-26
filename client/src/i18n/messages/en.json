@@ -23,7 +23,9 @@
     "closeMenu": "Close menu",
     "language": "Language",
     "vietnamese": "Vietnamese",
-    "english": "English"
+    "english": "English",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "navigation": {
     "home": "Home",
@@ -41,7 +43,10 @@
     "mobileDialogTitle": "Mobile navigation menu",
     "mainMenu": "Main Menu",
     "navigating": "Navigating...",
-    "progressBarLabel": "Page navigation progress"
+    "progressBarLabel": "Page navigation progress",
+    "combos": "Combos",
+    "blog": "Journal",
+    "fitting": "Book a fitting"
   },
   "home": {
     "badge": "Chickie Studio • More than just a dress",
@@ -118,7 +123,6 @@
     "emailInvalid": "Invalid email address format (e.g. name@example.com)",
     "deliveryMethod": "Delivery method",
     "pickupStoreTitle": "Pick up at Chickie Studio (Hanoi)",
-    "pickupStoreDesc": "No. 18 Lane 120 Hoang Hoa Tham, Ba Dinh, Hanoi (Free • Try before taking)",
     "shipAddressTitle": "Door-to-door delivery",
     "shipAddressDesc": "Express delivery within Hanoi in 2 hours or scheduled time",
     "address": "Delivery address",
@@ -179,10 +183,13 @@
     "aboutLink": "About Chickie Studio",
     "contactZalo": "Chat on Zalo",
     "contactFacebook": "Facebook Fanpage",
-    "hotline": "Hotline: 0987.654.321",
+    "hotline": "Hotline: {phone}",
     "address": "No. 12, Lane 80 Chua Lang, Dong Da, Hanoi",
     "copyright": "© 2026 Chickie Studio. All rights reserved.",
-    "designedFor": "Designed for Chickie Studio"
+    "designedFor": "Designed for Chickie Studio",
+    "fittingLink": "Book a fitting",
+    "blogLink": "Journal",
+    "reviewLink": "Write a review"
   },
   "productDetail": {
     "sizeGuide": "Size Guide & Measurements",
@@ -258,7 +265,9 @@
       "callHotline": "Call Hotline",
       "depositCancelled": "Booking hold has expired",
       "depositCancelledDesc": "The order was automatically cancelled because the deposit was not completed within the hold duration. The items are released for others.",
-      "rebookButton": "Book this item again"
+      "rebookButton": "Book this item again",
+      "discount": "Discount",
+      "writeReview": "Review this order"
     },
     "timeline": {
       "PENDING": {
@@ -297,7 +306,7 @@
     "faq": {
       "title": "Frequently Asked Questions",
       "q1": "What if I forgot my booking code?",
-      "a1": "You can check your SMS/Zalo confirmation or call our hotline 0987.654.321 to search by phone number.",
+      "a1": "You can check your SMS/Zalo confirmation or call our hotline {phone} to search by phone number.",
       "q2": "When is my reservation officially confirmed?",
       "a2": "Once your deposit is transferred, your status updates to 'Deposit Received' within 15-30 minutes.",
       "q3": "Can I change rental dates or dress size?",
@@ -424,18 +433,15 @@
     "infoTitle": "Showroom Details",
     "infoDesc": "Visit us for in-person fitting or reach out directly through our support channels:",
     "addressLabel": "Showroom Address",
-    "addressValue": "No. 12, Alley 80 Chua Lang, Dong Da District, Hanoi",
     "hoursLabel": "Opening Hours",
-    "hoursValue": "08:30 - 21:30 (Monday - Sunday)",
     "hotlineLabel": "Hotline / Zalo Support",
-    "hotlineValue": "0987.654.321",
     "emailLabel": "Email Address",
     "emailValue": "contact@chickiestudio.vn",
     "mapTitle": "Location & Directions",
     "mapDesc": "Located in Alley 80 Chua Lang with convenient car drop-off and dedicated motorbike parking in front.",
     "openGoogleMaps": "Open in Google Maps",
     "formTitle": "Send Chickie a Message",
-    "formDesc": "Share your inquiries and requirements, our team will respond within 30 minutes:",
+    "formDesc": "Fill in your details and request. We will copy the message and open our Zalo chat for you to paste and send:",
     "nameLabel": "Full Name",
     "namePlaceholder": "e.g. Linh Chi Nguyen",
     "phoneLabel": "Phone Number",
@@ -449,11 +455,11 @@
     "serviceOther": "Partnership / Other",
     "messageLabel": "Your Message",
     "messagePlaceholder": "Tell us about your event date, preferred styles, or questions...",
-    "submitBtn": "Send Message",
-    "submitting": "Sending...",
-    "successAlertTitle": "Message Sent Successfully!",
-    "successAlertDesc": "Thank you! A Chickie Studio stylist will reach out to you via phone/Zalo in a moment.",
-    "sendAnother": "Send Another Message"
+    "submitBtn": "Send via Zalo",
+    "successAlertTitle": "Your message is ready!",
+    "successAlertDesc": "The message has been copied. Paste it into the Zalo chat that just opened and press send so we receive it.",
+    "sendAnother": "Write another message",
+    "openZalo": "Open our Zalo chat"
   },
   "hold": {
     "countdownLabel": "Remaining hold time",
@@ -471,5 +477,315 @@
     "secondsUnit": "secs",
     "expiredStatus": "Expired",
     "statusPendingHold": "Hold pending deposit"
+  },
+  "payment": {
+    "notConfigured": "Online transfer is not available yet. Please call us for deposit instructions.",
+    "loadError": "Could not load the payment code. Please try again.",
+    "vnpayError": "Could not open VNPay. Please try again.",
+    "depositAmount": "Deposit to transfer",
+    "rentalAmount": "Rental fee to transfer",
+    "zoom": "Enlarge the QR code",
+    "qrAlt": "VietQR payment code",
+    "qrAltLarge": "Enlarged VietQR code",
+    "scanHint": "Open your banking app and scan the code to transfer",
+    "bank": "Bank",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "copyAccount": "Copy account number",
+    "memo": "Transfer note",
+    "copyMemo": "Copy transfer note",
+    "memoHint": "Please keep the transfer note unchanged so we can confirm quickly.",
+    "callShop": "Call us: {hotline}",
+    "payVnpay": "Pay with VNPay",
+    "zoomTitle": "Scan to pay",
+    "download": "Download QR code",
+    "confirmNote": "We will confirm once the transfer arrives."
+  },
+  "receipt": {
+    "loadError": "Could not load the order.",
+    "back": "Back to home",
+    "loading": "Loading your receipt...",
+    "notFound": "Booking Not Found",
+    "explore": "Browse products",
+    "paymentSuccess": "Payment successful. Thank you!",
+    "paymentFailed": "The payment did not go through. You can try again or transfer with the QR code.",
+    "badge": "Booking placed",
+    "title": "Chickie Studio Booking Receipt",
+    "thanks": "Thank you for choosing Chickie Studio!",
+    "code": "Booking code",
+    "copyCode": "Copy booking code",
+    "paymentTitle": "Pay to hold your items",
+    "expiredTitle": "This booking is no longer active",
+    "expiredDesc": "The booking was cancelled or its hold expired. You can place a new one.",
+    "rebook": "Book again",
+    "depositReceived": "We have received your deposit.",
+    "bringStudentCard": "Please bring your student card at pick-up to keep the discount.",
+    "support": "Need help? Call",
+    "comboTitle": "Combo: {name}",
+    "detailTitle": "Booking details",
+    "customer": "Customer",
+    "phone": "Phone",
+    "email": "Email",
+    "period": "Rental period",
+    "periodValue": "{start} - {end} ({days} days)",
+    "delivery": "Delivery method",
+    "pickup": "Pick up in store: {address}",
+    "ship": "Deliver to: {address}",
+    "note": "Note",
+    "originalRental": "Original rental fee",
+    "couponDiscount": "Coupon {code}",
+    "studentDiscount": "Student discount",
+    "rental": "Rental fee",
+    "deposit": "Deposit (refundable)",
+    "total": "Total"
+  },
+  "handover": {
+    "loadError": "Could not load the handover record.",
+    "confirmError": "Could not confirm. Please try again.",
+    "title": "Handover record",
+    "delivery": "Delivery",
+    "return": "Return",
+    "imageAlt": "Handover photo {index}",
+    "confirmedAt": "You confirmed on {date}",
+    "confirmHint": "Check the items against the photos, then confirm you received everything as shown.",
+    "confirm": "I received everything"
+  },
+  "seo": {
+    "receipt": {
+      "title": "Booking receipt | Chickie Studio"
+    },
+    "combo": {
+      "title": "Money-Saving Rental Combos | Chickie Studio",
+      "description": "Outfit, camera and accessory bundles for graduations, trips and events, priced below renting separately."
+    },
+    "fitting": {
+      "title": "Book an In-Store Fitting | Chickie Studio",
+      "description": "Pick a date, time and the styles you like so we can prepare your fitting room."
+    },
+    "cancelFitting": {
+      "title": "Cancel a fitting | Chickie Studio"
+    },
+    "review": {
+      "title": "Review Your Rental | Chickie Studio",
+      "description": "Share your thoughts and photos after renting with Chickie Studio."
+    },
+    "blog": {
+      "title": "Styling & Photo Journal | Chickie Studio",
+      "description": "Tips on choosing dresses, styling, posing and preparing for your shoot from Chickie Studio."
+    },
+    "products": {
+      "title": "All Rentals | Chickie Studio",
+      "description": "Evening gowns, graduation Ao Dai, wedding dresses and Sony/Canon camera combos for rent in Hanoi."
+    },
+    "camera": {
+      "title": "Camera & Filming Gear Rental for Travel | Chickie Studio",
+      "description": "Rent Sony, Canon and Fujifilm camera combos, lenses and accessories in Hanoi, fully tested before every handover."
+    },
+    "costume": {
+      "title": "Designer Outfit, Evening Gown & Ao Dai Rental | Chickie Studio",
+      "description": "Evening gowns, graduation Ao Dai, wedding dresses and premium accessories for rent in Hanoi, dry-cleaned and fitted for you."
+    },
+    "photography": {
+      "title": "Outdoor, Graduation & Studio Photography Packages | Chickie Studio",
+      "description": "All-in-one graduation, outdoor and studio photo packages with a dedicated professional crew in Hanoi."
+    },
+    "lookbook": {
+      "title": "Lookbook & Designer Collections | Chickie Studio",
+      "description": "Browse exclusive lookbook collections, photo concepts and styling ideas from Chickie Studio."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions | Chickie Studio",
+      "description": "Answers about renting designer outfits, in-store fittings, size changes and cleaning at Chickie Studio."
+    },
+    "about": {
+      "title": "About Us - Our Story | Chickie Studio",
+      "description": "The story of Chickie Studio - More than just a dress. Premium designer dress and graduation Ao Dai rental in Hanoi."
+    },
+    "contact": {
+      "title": "Contact & Visit Our Showroom | Chickie Studio",
+      "description": "Find the Chickie Studio showroom address, opening hours, directions and direct contact channels in Hanoi."
+    },
+    "policy": {
+      "title": "Rental & Deposit Policy | Chickie Studio",
+      "description": "Clear rules on deposits, late fees, garment care and refunds at Chickie Studio Hanoi."
+    },
+    "tracking": {
+      "title": "Track Your Rental Order | Chickie Studio",
+      "description": "Check the status of your dress, Ao Dai or camera rental with your booking code and phone number."
+    },
+    "home": {
+      "title": "Chickie Studio - Designer Dress & Camera Rental in Hanoi",
+      "description": "Wedding dresses, evening gowns, graduation Ao Dai and professional travel camera combos for rent in Hanoi. True-to-size, freshly cleaned, easy size changes."
+    }
+  },
+  "accessories": {
+    "title": "Add accessories",
+    "price": "{price}/day",
+    "unavailable": "Unavailable on your dates"
+  },
+  "discount": {
+    "title": "Discounts",
+    "codeLabel": "Coupon code",
+    "codePlaceholder": "Enter a coupon code",
+    "apply": "Apply",
+    "applied": "{code} applied: {amount} off",
+    "remove": "Remove",
+    "reapply": "Your order changed. Please apply the coupon again.",
+    "codeRequired": "Please enter a coupon code.",
+    "phoneRequired": "Please enter a valid phone number before applying a coupon.",
+    "applyError": "Could not apply the coupon. Please try again.",
+    "student": "I am a student (10% off the main item)",
+    "studentHint": "Cannot be combined with a coupon. Bring your card at pick-up.",
+    "studentCard": "Student card photo",
+    "studentCardHint": "Make sure the name and expiry date are readable",
+    "studentCardRequired": "Please upload your student card to get the discount."
+  },
+  "bookingForm": {
+    "noVariant": "This product has no bookable option right now. Please contact us.",
+    "tooLong": "A booking can last at most {days} days.",
+    "submitError": "Could not submit your booking. Please try again.",
+    "accessoryFee": "Accessories",
+    "discountFee": "Discount"
+  },
+  "combo": {
+    "badge": "Money-saving combos",
+    "title": "Rental Combos",
+    "subtitle": "Outfits, cameras and accessories together, for less than renting separately.",
+    "empty": "No combos yet",
+    "emptyDesc": "We are preparing new combos. Please check back soon!",
+    "save": "Save {amount}",
+    "perDay": "/day",
+    "home": "Home",
+    "breadcrumb": "Combos",
+    "includes": "What is included",
+    "form": {
+      "title": "Book this combo",
+      "variantOf": "Size and colour: {name}",
+      "chooseVariant": "Choose size and colour",
+      "variantRequired": "Please choose a size and colour",
+      "dates": "Rental dates",
+      "dateRequired": "Please choose your dates",
+      "datePast": "The start date cannot be in the past",
+      "dateOrder": "The return date must be on or after the start date",
+      "tooLong": "A booking can last at most {days} days",
+      "name": "Full name",
+      "nameRequired": "Please enter your name",
+      "phone": "Phone number",
+      "phoneInvalid": "Invalid phone number",
+      "email": "Email",
+      "emailInvalid": "Invalid email",
+      "delivery": "Delivery method",
+      "pickup": "Pick up in store ({address})",
+      "ship": "Deliver to my address",
+      "address": "Delivery address",
+      "addressRequired": "Please enter a delivery address",
+      "note": "Note",
+      "rental": "Rental fee ({days} days)",
+      "deposit": "Deposit (refundable)",
+      "total": "Total",
+      "submit": "Book combo",
+      "submitError": "Could not book the combo. Please try again."
+    }
+  },
+  "fitting": {
+    "badge": "In-store fitting",
+    "title": "Book a Fitting",
+    "subtitle": "Pick a time and your favourite styles. We will have everything ready.",
+    "productCta": "Try this on in store",
+    "date": "Fitting date",
+    "dateRequired": "Please choose a date",
+    "slot": "Time slot",
+    "slotRequired": "Please choose a time slot",
+    "slotsError": "Could not load time slots. Please try again.",
+    "remaining": "{count} left",
+    "full": "Full",
+    "wishlist": "Styles to try (up to {max})",
+    "wishlistPlaceholder": "Choose a style",
+    "removeWishlist": "Remove {name}",
+    "name": "Full name",
+    "nameRequired": "Please enter your name",
+    "phone": "Phone number",
+    "phoneInvalid": "Invalid phone number",
+    "email": "Email",
+    "emailHint": "To receive a confirmation email",
+    "emailInvalid": "Invalid email",
+    "note": "Note",
+    "submit": "Book fitting",
+    "submitError": "Could not book the fitting. Please try again.",
+    "successTitle": "Fitting booked!",
+    "successDetail": "See you at {slot} on {date}, {address}.",
+    "copyCode": "Copy appointment code",
+    "cancelLink": "Need to cancel?",
+    "cancelTitle": "Cancel a Fitting",
+    "cancelSubtitle": "Enter your appointment code and the phone number you used.",
+    "code": "Appointment code",
+    "codeRequired": "Please enter the appointment code",
+    "cancelSubmit": "Cancel appointment",
+    "cancelError": "Could not cancel the appointment. Please try again.",
+    "cancelled": "Your appointment has been cancelled.",
+    "rebook": "Book another time"
+  },
+  "blog": {
+    "badge": "Chickie Journal",
+    "title": "Styling & Photo Journal",
+    "subtitle": "Tips on choosing dresses, posing and preparing for a lovely shoot.",
+    "empty": "No articles yet",
+    "pagination": "Article pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {total}",
+    "home": "Home",
+    "breadcrumb": "Journal",
+    "toc": "Contents",
+    "relatedProducts": "Suggested products"
+  },
+  "lookbook": {
+    "home": "Home",
+    "breadcrumb": "Lookbook",
+    "hint": "Tap the pins on a photo to view and rent the products.",
+    "photoAlt": "Chickie Studio lookbook photo",
+    "photoCount": "{count} photos",
+    "viewProduct": "View product {name}",
+    "pricePerDay": "{price}/day",
+    "rent": "View & rent",
+    "season": {
+      "SPRING": "Spring",
+      "SUMMER": "Summer",
+      "AUTUMN": "Autumn",
+      "WINTER": "Winter",
+      "GRADUATION": "Graduation"
+    }
+  },
+  "review": {
+    "badge": "Reviews",
+    "pageTitle": "Share Your Experience",
+    "pageSubtitle": "For customers who have completed a rental with Chickie Studio.",
+    "title": "Customer reviews",
+    "empty": "No reviews yet.",
+    "write": "Write a review",
+    "count": "{count} reviews",
+    "starShare": "{star} stars: {count} reviews",
+    "photoOnly": "With photos",
+    "zoom": "Enlarge review photo",
+    "shopReply": "Reply from Chickie Studio",
+    "photoTitle": "Customer photo",
+    "form": {
+      "code": "Booking code",
+      "codeRequired": "Please enter your booking code",
+      "phone": "Phone number on the booking",
+      "phoneInvalid": "Invalid phone number",
+      "product": "Product to review",
+      "rating": "Star rating",
+      "ratingRequired": "Please choose a star rating",
+      "stars": "{count} stars",
+      "comment": "Your review",
+      "commentTooShort": "Please write at least 10 characters",
+      "images": "Photos (optional)",
+      "imagesHint": "Up to 5 photos",
+      "submit": "Submit review",
+      "submitError": "Could not submit your review. Please try again.",
+      "successTitle": "Thank you for your review!",
+      "successDesc": "Your review will appear once approved."
+    }
   }
 }

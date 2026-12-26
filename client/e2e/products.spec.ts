@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { mockBookingApi } from "./fixtures";
 
 test.describe("Client Products and Booking E2E Tests", () => {
+  test.beforeEach(({ page }) => mockBookingApi(page));
+
   test("hiển thị danh sách sản phẩm trên trang /products và lọc theo danh mục", async ({
     page,
   }) => {
@@ -45,7 +48,7 @@ test.describe("Client Products and Booking E2E Tests", () => {
     const nextBtn = page.getByRole("button", { name: "Ảnh kế tiếp" });
     if (await nextBtn.isVisible()) {
       await nextBtn.click();
-      await expect(page.getByText("2 /")).toBeVisible();
+      await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
     }
   });
 
@@ -234,25 +237,16 @@ test.describe("Client Products and Booking E2E Tests", () => {
     // Hiển thị mã đơn hàng
     await expect(page.getByText("BK20261025-DEMO", { exact: true })).toBeVisible();
 
-    // Hướng dẫn chuyển khoản ngân hàng & mã QR
-    await expect(page.getByText("Hướng Dẫn Chuyển Khoản Cọc")).toBeVisible();
-    await expect(
-      page.getByAltText("Mã QR chuyển khoản cọc VietQR Chickie Studio")
-    ).toBeVisible();
-    await expect(page.getByText("9999 8888 6666")).toBeVisible();
-    await expect(page.getByText("CHICKIE STUDIO - LE THI PHUONG ANH")).toBeVisible();
+    // Thông tin chuyển khoản lấy từ máy chủ
+    await expect(page.getByAltText("Mã VietQR thanh toán")).toBeVisible();
+    await expect(page.getByText("0000111122")).toBeVisible();
+    await expect(page.getByText("CHICKIE TEST")).toBeVisible();
 
-    // Mở modal phóng to mã QR
-    const zoomBtn = page.getByRole("button", { name: /phóng to/i });
-    await expect(zoomBtn).toBeVisible();
-    await zoomBtn.click();
-    await expect(page.getByRole("dialog", { name: "Mã QR chuyển khoản cọc phóng to" })).toBeVisible();
-    await page.getByRole("button", { name: "Đóng", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Mã QR chuyển khoản cọc phóng to" })).not.toBeVisible();
-
-    // Nút quay lại xem đồ
-    const continueBtn = page.getByRole("button", { name: "Tiếp tục xem đồ" });
-    await expect(continueBtn).toBeVisible();
+    // Phóng to rồi đóng mã QR
+    await page.getByRole("button", { name: "Phóng to mã QR" }).click();
+    await expect(page.getByAltText("Mã VietQR phóng to")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByAltText("Mã VietQR phóng to")).not.toBeVisible();
   });
 });
 

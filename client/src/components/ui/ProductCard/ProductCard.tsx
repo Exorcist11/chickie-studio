@@ -38,7 +38,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   badge,
   price,
   perDayLabel = "/ngày",
-  rating = 5.0,
+  rating,
   reviewCount,
   colors = [],
   isFavorite = false,
@@ -147,7 +147,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="text-xs text-ink-muted ml-0.5">{perDayLabel}</span>
           </div>
 
-          <Rating score={rating} reviewCount={reviewCount} showCount={false} size="sm" />
+          {rating !== undefined && (
+            <Rating score={rating} reviewCount={reviewCount} showCount={false} size="sm" />
+          )}
         </div>
       </div>
     </div>

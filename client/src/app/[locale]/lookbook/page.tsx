@@ -1,16 +1,28 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { Container, Section, Header, Footer } from "@/components/ui";
 import { Sparkles, Eye } from "lucide-react";
 import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts } from "@/lib/api/product";
+import { getLookbooks } from "@/lib/api/content";
+import { LookbookCard } from "@/components/features/content";
 import { ProductCatalogView } from "@/components/features/products";
 
-export const metadata: Metadata = {
-  title: "Lookbook & Bộ Sưu Tập Thời Trang Thiết Kế | Chickie Studio",
-  description:
-    "Chiêm ngưỡng các bộ sưu tập lookbook thời trang độc quyền, concept ảnh nàng thơ và phong cách chụp nghệ thuật tại Chickie Studio.",
-};
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "seo.lookbook" });
+  return buildPageMetadata({
+    locale,
+    path: "/lookbook",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 interface LookbookPageProps {
   searchParams?: {
@@ -24,9 +36,10 @@ export default async function LookbookPage({ searchParams }: LookbookPageProps) 
   const currentCategorySlug = searchParams?.category || "";
   const searchKeyword = searchParams?.search || "";
 
-  const [categories, productsResult] = await Promise.all([
+  const [categories, productsResult, lookbooks] = await Promise.all([
     getPublicCategories(),
     getPublicProducts({ size: 40 }),
+    getLookbooks(),
   ]);
 
   const products = productsResult.content;
@@ -53,6 +66,16 @@ export default async function LookbookPage({ searchParams }: LookbookPageProps) 
             </p>
           </Container>
         </section>
+
+        {lookbooks.length > 0 && (
+          <Section className="pt-8 md:pt-12">
+            <Container className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {lookbooks.map((lookbook) => (
+                <LookbookCard key={lookbook.id} lookbook={lookbook} />
+              ))}
+            </Container>
+          </Section>
+        )}
 
         {/* Main Catalog View */}
         <Section className="py-8 md:py-12">
