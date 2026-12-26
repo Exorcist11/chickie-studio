@@ -10,23 +10,23 @@ vi.mock("next/navigation", () => ({
 
 // Mock next-intl/server getRequestConfig
 vi.mock("next-intl/server", () => ({
-  getRequestConfig: (fn: (params: { locale: string }) => Promise<{ messages: Record<string, unknown> }>) => fn,
+  getRequestConfig: (fn: (params: { requestLocale: Promise<string> }) => Promise<{ messages: Record<string, unknown> }>) => fn,
 }));
 
 import requestConfig from "./request";
 
-type RequestConfigFn = (params: { locale: string }) => Promise<{ messages: Record<string, unknown> }>;
+type RequestConfigFn = (params: { requestLocale: Promise<string> }) => Promise<{ messages: Record<string, unknown> }>;
 
 describe("i18n request config", () => {
   it("loads messages for supported locale 'vi'", async () => {
-    const config = await (requestConfig as unknown as RequestConfigFn)({ locale: "vi" });
+    const config = await (requestConfig as unknown as RequestConfigFn)({ requestLocale: Promise.resolve("vi") });
     expect(config).toBeDefined();
     expect(config.messages).toBeDefined();
     expect(config.messages.common).toBeDefined();
   });
 
   it("loads messages for supported locale 'en'", async () => {
-    const config = await (requestConfig as unknown as RequestConfigFn)({ locale: "en" });
+    const config = await (requestConfig as unknown as RequestConfigFn)({ requestLocale: Promise.resolve("en") });
     expect(config).toBeDefined();
     expect(config.messages).toBeDefined();
     expect(config.messages.common).toBeDefined();
@@ -34,7 +34,7 @@ describe("i18n request config", () => {
 
   it("calls notFound for unsupported locale", async () => {
     await expect(
-      (requestConfig as unknown as RequestConfigFn)({ locale: "fr" })
+      (requestConfig as unknown as RequestConfigFn)({ requestLocale: Promise.resolve("fr") })
     ).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mockNotFound).toHaveBeenCalled();
   });

@@ -31,7 +31,6 @@ describe("LoginPage", () => {
     });
   });
 
-  const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true };
 
   const createTestQueryClient = () =>
     new QueryClient({
@@ -48,7 +47,7 @@ describe("LoginPage", () => {
     const queryClient = createTestQueryClient();
     return render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter future={routerFuture} initialEntries={initialEntries}>
+        <MemoryRouter initialEntries={initialEntries}>
           {ui}
         </MemoryRouter>
       </QueryClientProvider>

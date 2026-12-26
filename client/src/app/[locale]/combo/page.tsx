@@ -9,15 +9,17 @@ import { getCombos } from "@/lib/api/combo";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface ComboPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export async function generateMetadata({ params: { locale } }: ComboPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ComboPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.combo" });
   return buildPageMetadata({ locale, path: "/combo", title: t("title"), description: t("description") });
 }
 
-export default async function ComboPage({ params: { locale } }: ComboPageProps) {
+export default async function ComboPage({ params }: ComboPageProps) {
+  const { locale } = await params;
   const [t, combos] = await Promise.all([
     getTranslations({ locale, namespace: "combo" }),
     getCombos(),

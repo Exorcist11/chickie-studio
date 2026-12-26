@@ -9,10 +9,11 @@ import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.costume" });
   return buildPageMetadata({
     locale,
@@ -23,16 +24,17 @@ export async function generateMetadata({
 }
 
 interface CostumeRentalPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     category?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
 export default async function CostumeRentalPage({ searchParams }: CostumeRentalPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const searchKeyword = searchParams?.search || "";
+  const query = await searchParams;
+  const currentCategorySlug = query?.category || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult] = await Promise.all([
     getPublicCategories(),

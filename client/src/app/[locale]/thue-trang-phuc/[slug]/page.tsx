@@ -6,16 +6,17 @@ import { buildProductMetadata, getProductPageData } from "@/lib/api/productPage"
 import { ProductDetailView } from "@/components/features/products";
 
 interface CostumeDetailPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: CostumeDetailPageProps): Promise<Metadata> {
-  const product = await getPublicProductDetail(params.slug);
+  const { locale, slug } = await params;
+  const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
@@ -25,18 +26,19 @@ export async function generateMetadata({
 
   return buildProductMetadata(
     product,
-    params.locale,
+    locale,
     `${product.name} | Thuê Trang Phục Chickie Studio`,
     `Thuê trang phục thiết kế ${product.name} cao cấp, giặt ủi thơm tho, hỗ trợ thử đồ và đổi size tại Chickie Studio.`
   );
 }
 
 export default async function CostumeDetailPage({ params }: CostumeDetailPageProps) {
-  const data = await getProductPageData(params.slug);
+  const { locale, slug } = await params;
+  const data = await getProductPageData(slug);
 
   if (!data) {
     notFound();
   }
 
-  return <ProductDetailView {...data} locale={params.locale} pillarBasePath="/thue-trang-phuc" />;
+  return <ProductDetailView {...data} locale={locale} pillarBasePath="/thue-trang-phuc" />;
 }

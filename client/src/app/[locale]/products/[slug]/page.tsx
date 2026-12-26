@@ -10,16 +10,17 @@ import {
 } from "@/components/features/products";
 
 interface ProductDetailPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
-  const product = await getPublicProductDetail(params.slug);
+  const { locale, slug } = await params;
+  const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
@@ -32,18 +33,19 @@ export async function generateMetadata({
 
   return buildProductMetadata(
     product,
-    params.locale,
+    locale,
     `${product.name} | Chickie Studio`,
     `${pillarConfig.pillarBadgeLabel}: ${product.name} chất lượng cao, phục vụ chụp ảnh kỷ yếu, du lịch, sự kiện tại Chickie Studio.`
   );
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
-  const data = await getProductPageData(params.slug);
+  const { locale, slug } = await params;
+  const data = await getProductPageData(slug);
 
   if (!data) {
     notFound();
   }
 
-  return <ProductDetailView {...data} locale={params.locale} />;
+  return <ProductDetailView {...data} locale={locale} />;
 }

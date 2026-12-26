@@ -12,10 +12,11 @@ import { formatDate } from "@/lib/format";
 import { buildPageMetadata, SITE_URL, toJsonLd } from "@/lib/seo";
 
 interface BlogPostPageProps {
-  params: { locale: string; slug: string };
+  params: Promise<{ locale: string; slug: string }>;
 }
 
-export async function generateMetadata({ params: { locale, slug } }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
   const detail = await getPost(slug);
   if (!detail) return { robots: { index: false } };
   const { post } = detail;
@@ -29,7 +30,8 @@ export async function generateMetadata({ params: { locale, slug } }: BlogPostPag
   });
 }
 
-export default async function BlogPostPage({ params: { locale, slug } }: BlogPostPageProps) {
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const { locale, slug } = await params;
   const [t, detail] = await Promise.all([
     getTranslations({ locale, namespace: "blog" }),
     getPost(slug),

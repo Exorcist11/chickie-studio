@@ -6,7 +6,7 @@ export const createBookingSchema = (minStartDate: string) =>
   z
     .object({
       size: z.string().min(1, "Vui lòng chọn kích cỡ/phiên bản"),
-      color: z.string().optional().default(""),
+      color: z.string(),
       rentalStartDate: z.string().min(1, "Vui lòng chọn ngày nhận đồ"),
       rentalEndDate: z.string().min(1, "Vui lòng chọn ngày trả đồ"),
       fullName: z
@@ -28,8 +28,8 @@ export const createBookingSchema = (minStartDate: string) =>
         .min(1, "Vui lòng nhập địa chỉ email nhận thông báo")
         .email("Địa chỉ email không đúng định dạng (Ví dụ: name@example.com)"),
       deliveryMethod: z.enum(["PICKUP_STORE", "SHIP_TO_ADDRESS"] as const),
-      address: z.string().optional().default(""),
-      note: z.string().optional().default(""),
+      address: z.string(),
+      note: z.string(),
     })
     .superRefine((data, ctx) => {
       // 1. Kiểm tra ngày nhận đồ không ở quá khứ

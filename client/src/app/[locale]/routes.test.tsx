@@ -110,7 +110,7 @@ vi.mock("@/lib/api/product", () => ({
 describe("Dedicated Business Pillar Routes", () => {
   describe("/thue-may-anh", () => {
     it("renders camera rental catalog page with banner", async () => {
-      expect((await cameraMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
+      expect((await cameraMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await CameraRentalPage({});
       render(Page);
       expect(
@@ -120,13 +120,13 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders camera detail page with metadata", async () => {
-      const meta = await cameraDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const meta = await cameraDetailMeta({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const notFoundMeta = await cameraDetailMeta({ params: { locale: "vi", slug: "not-found" } });
+      const notFoundMeta = await cameraDetailMeta({ params: Promise.resolve({ locale: "vi", slug: "not-found" }) });
       expect(notFoundMeta.title).toContain("Không Tồn Tại");
 
-      const Page = await CameraDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const Page = await CameraDetailPage({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -134,7 +134,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/thue-trang-phuc", () => {
     it("renders costume rental catalog page with banner", async () => {
-      expect((await costumeMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
+      expect((await costumeMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await CostumeRentalPage({});
       render(Page);
       expect(
@@ -144,10 +144,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders costume detail page with metadata", async () => {
-      const meta = await costumeDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const meta = await costumeDetailMeta({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await CostumeDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const Page = await CostumeDetailPage({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -155,7 +155,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/dich-vu-chup", () => {
     it("renders photography services catalog page with banner", async () => {
-      expect((await photoMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
+      expect((await photoMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await PhotographyServicesPage({});
       render(Page);
       expect(
@@ -165,10 +165,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders photography detail page with metadata", async () => {
-      const meta = await photoDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const meta = await photoDetailMeta({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await PhotographyDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const Page = await PhotographyDetailPage({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });
@@ -176,7 +176,7 @@ describe("Dedicated Business Pillar Routes", () => {
 
   describe("/lookbook", () => {
     it("renders lookbook page with banner", async () => {
-      expect((await lookbookMeta({ params: { locale: "vi" } })).alternates?.canonical).toMatch(/^\/vi\//);
+      expect((await lookbookMeta({ params: Promise.resolve({ locale: "vi" }) })).alternates?.canonical).toMatch(/^\/vi\//);
       const Page = await LookbookPage({});
       render(Page);
       expect(
@@ -186,10 +186,10 @@ describe("Dedicated Business Pillar Routes", () => {
     });
 
     it("renders lookbook detail page with metadata", async () => {
-      const meta = await lookbookDetailMeta({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const meta = await lookbookDetailMeta({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       expect(meta.title).toContain("Canon EOS R6 Mark II");
 
-      const Page = await LookbookDetailPage({ params: { locale: "vi", slug: "canon-eos-r6" } });
+      const Page = await LookbookDetailPage({ params: Promise.resolve({ locale: "vi", slug: "canon-eos-r6" }) });
       render(Page);
       expect(screen.getByRole("heading", { name: "Canon EOS R6 Mark II" })).toBeInTheDocument();
     });

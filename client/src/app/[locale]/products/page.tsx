@@ -9,10 +9,11 @@ import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.products" });
   return buildPageMetadata({
     locale,
@@ -23,12 +24,12 @@ export async function generateMetadata({
 }
 
 interface ProductsPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     category?: string;
     type?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
 function getBannerInfo(type?: string) {
@@ -61,9 +62,10 @@ function getBannerInfo(type?: string) {
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const currentType = searchParams?.type || "";
-  const searchKeyword = searchParams?.search || "";
+  const query = await searchParams;
+  const currentCategorySlug = query?.category || "";
+  const currentType = query?.type || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult] = await Promise.all([
     getPublicCategories(),

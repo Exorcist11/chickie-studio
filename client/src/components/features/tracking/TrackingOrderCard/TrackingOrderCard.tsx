@@ -300,12 +300,12 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
                   {t("depositCancelledDesc")}
                 </p>
                 <div className="pt-2">
-                  <a
+                  <Link
                     href="/products"
                     className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#6B1D2F]/90 text-white text-xs font-semibold shadow-xs transition-colors"
                   >
                     {t("rebookButton")}
-                  </a>
+                  </Link>
                 </div>
               </div>
             ) : (

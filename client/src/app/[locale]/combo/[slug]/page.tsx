@@ -11,12 +11,13 @@ import { formatVnd } from "@/lib/format";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface ComboDetailPageProps {
-  params: { locale: string; slug: string };
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateMetadata({
-  params: { locale, slug },
+  params,
 }: ComboDetailPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
   const combo = await getCombo(slug);
   if (!combo) return { robots: { index: false } };
   return buildPageMetadata({
@@ -28,7 +29,8 @@ export async function generateMetadata({
   });
 }
 
-export default async function ComboDetailPage({ params: { locale, slug } }: ComboDetailPageProps) {
+export default async function ComboDetailPage({ params }: ComboDetailPageProps) {
+  const { locale, slug } = await params;
   const [t, combo] = await Promise.all([
     getTranslations({ locale, namespace: "combo" }),
     getCombo(slug),

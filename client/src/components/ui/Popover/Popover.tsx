@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 export interface PopoverProps {
-  trigger: React.ReactElement;
+  trigger: React.ReactElement<React.HTMLAttributes<HTMLElement> & React.RefAttributes<HTMLElement>>;
   children: React.ReactNode;
   title?: string;
   ariaLabel?: string;
@@ -108,7 +108,7 @@ export const Popover: React.FC<PopoverProps> = ({
   const clonedTrigger = React.cloneElement(trigger, {
     ref: (node: HTMLElement) => {
       triggerRef.current = node;
-      const originalRef = (trigger as unknown as { ref?: React.Ref<HTMLElement> }).ref;
+      const originalRef = trigger.props.ref;
       if (typeof originalRef === "function") {
         originalRef(node);
       } else if (originalRef && "current" in (originalRef as object)) {
@@ -118,7 +118,7 @@ export const Popover: React.FC<PopoverProps> = ({
     "aria-haspopup": "dialog",
     "aria-expanded": isOpen,
     "aria-controls": isOpen ? popoverId : undefined,
-    onClick: (e: React.MouseEvent) => {
+    onClick: (e: React.MouseEvent<HTMLElement>) => {
       trigger.props.onClick?.(e);
       handleToggle();
     },

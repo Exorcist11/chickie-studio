@@ -11,10 +11,11 @@ import { LookbookCard } from "@/components/features/content";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.lookbook" });
   return buildPageMetadata({
     locale,
@@ -25,16 +26,17 @@ export async function generateMetadata({
 }
 
 interface LookbookPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     category?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
 export default async function LookbookPage({ searchParams }: LookbookPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const searchKeyword = searchParams?.search || "";
+  const query = await searchParams;
+  const currentCategorySlug = query?.category || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult, lookbooks] = await Promise.all([
     getPublicCategories(),

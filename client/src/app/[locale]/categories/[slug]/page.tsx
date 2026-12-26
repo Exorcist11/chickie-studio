@@ -17,17 +17,18 @@ import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts, formatImageUrl } from "@/lib/api/product";
 
 interface CategoryPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
   const categories = await getPublicCategories();
-  const category = categories.find((c) => c.slug === params.slug);
+  const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
     return {
@@ -36,7 +37,7 @@ export async function generateMetadata({
   }
 
   return buildPageMetadata({
-    locale: params.locale,
+    locale,
     path: `/categories/${category.slug}`,
     title: `${category.name} | Chickie Studio`,
     description:
@@ -46,8 +47,9 @@ export async function generateMetadata({
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
+  const { slug } = await params;
   const categories = await getPublicCategories();
-  const category = categories.find((c) => c.slug === params.slug);
+  const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
     notFound();

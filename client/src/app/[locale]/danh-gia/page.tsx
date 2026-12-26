@@ -8,16 +8,19 @@ import { Container, Footer, Header, Section } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface ReviewPageProps {
-  params: { locale: string };
-  searchParams?: { code?: string };
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ code?: string }>;
 }
 
-export async function generateMetadata({ params: { locale } }: ReviewPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ReviewPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.review" });
   return buildPageMetadata({ locale, path: "/danh-gia", title: t("title"), description: t("description") });
 }
 
-export default async function ReviewPage({ params: { locale }, searchParams }: ReviewPageProps) {
+export default async function ReviewPage({ params, searchParams }: ReviewPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
   const t = await getTranslations({ locale, namespace: "review" });
   return (
     <div className="min-h-screen flex flex-col bg-warm-white text-ink">
@@ -26,7 +29,7 @@ export default async function ReviewPage({ params: { locale }, searchParams }: R
         <PageIntro icon={Star} badge={t("badge")} title={t("pageTitle")} description={t("pageSubtitle")} />
         <Section spacing="compact">
           <Container className="max-w-2xl">
-            <ReviewForm initialCode={searchParams?.code} />
+            <ReviewForm initialCode={query?.code} />
           </Container>
         </Section>
       </main>

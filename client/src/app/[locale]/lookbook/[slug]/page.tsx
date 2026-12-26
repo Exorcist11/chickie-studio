@@ -11,14 +11,14 @@ import { buildProductMetadata, getProductPageData } from "@/lib/api/productPage"
 import { buildPageMetadata } from "@/lib/seo";
 
 interface LookbookDetailPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: LookbookDetailPageProps): Promise<Metadata> {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
   const lookbook = await getLookbook(slug);
   if (lookbook) {
     return buildPageMetadata({
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: LookbookDetailPageProps): Pro
 
 /** Đường dẫn dùng chung: ưu tiên bộ ảnh lookbook, nếu không có thì mở sản phẩm cùng slug như trước. */
 export default async function LookbookDetailPage({ params }: LookbookDetailPageProps) {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
   const lookbook = await getLookbook(slug);
 
   if (!lookbook) {

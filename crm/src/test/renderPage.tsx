@@ -7,7 +7,7 @@ import "../i18n";
 export const renderPage = (ui: React.ReactElement, initialEntry = "/") =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[initialEntry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={[initialEntry]}>
         {ui}
       </MemoryRouter>
     </QueryClientProvider>
