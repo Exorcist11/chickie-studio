@@ -15,6 +15,7 @@ chickie-studio/
 │   ├── PROJECT_DESCRIPTION.md          # Mô tả nghiệp vụ tổng quan dự án
 │   ├── PROJECT_STRUCTURE.md            # Cấu trúc dự án hiện tại
 │   ├── FEATURES.md                     # Bảng tổng quan 50 tính năng & theo dõi tiến độ
+│   ├── DEPLOYMENT_CHECKLIST.md         # Checklist triển khai cho agent & người vận hành
 │   ├── features/                       # Hồ sơ đặc tả chi tiết từng tính năng
 │   │   ├── _TEMPLATE.md                # Biểu mẫu chuẩn cho một tính năng
 │   │   ├── auth/                       # Module Xác thực & Phân quyền (AUTH)
