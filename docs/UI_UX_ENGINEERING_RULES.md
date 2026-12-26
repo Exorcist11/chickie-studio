@@ -1,7 +1,7 @@
 # Quy Chuẩn Kỹ Thuật UI/UX Toàn Dự Án (Global UI/UX Engineering Rules)
 **Dự Án:** Chickie Studio (Boutique Cho Thuê Trang Phục Thiết Kế & Combo Máy Ảnh)  
 **Tác giả:** Senior Frontend Architect & Design System Architect  
-**Áp dụng:** Toàn bộ phân vùng Frontend (Client Next.js 14, CRM React Vite, Mobile nếu có) và mọi AI Agents/Developers tham gia phát triển.
+**Áp dụng:** Toàn bộ phân vùng Frontend (Client Next.js 16, CRM React Vite, Mobile nếu có) và mọi AI Agents/Developers tham gia phát triển.
 
 ---
 

@@ -9,7 +9,7 @@
 ## 1. Bối Cảnh (Context)
 
 Dự án **Chickie Studio** bao gồm hai ứng dụng giao diện người dùng:
-1. `client`: Website khách hàng (Next.js 14 App Router, SSR, tối ưu SEO, mobile-first).
+1. `client`: Website khách hàng (Next.js 16 App Router, SSR, tối ưu SEO, mobile-first).
 2. `crm`: Hệ thống quản trị nội bộ cửa hàng (React 18, Vite, SPA quản lý đơn hàng & sản phẩm).
 
 Cả hai ứng dụng đều thống nhất sử dụng **shadcn/ui** (dựa trên Radix UI primitives và Tailwind CSS). Tuy nhiên, nếu gọi trực tiếp component của shadcn/ui trong các trang (`pages`) và tính năng (`features`), hệ thống gặp các vấn đề lớn:

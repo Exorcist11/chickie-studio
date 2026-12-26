@@ -106,3 +106,4 @@ flowchart TD
 | 2026-10-25 | Fullstack Dev | Triển khai hoàn tất Backend: DTOs, HomeFeaturedService, PublicHomeController GET /api/public/home/featured, 195/195 tests pass | 🚧 IN_PROGRESS |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
 - **2026-12-26** (REOPENED → DONE): Trang chủ đọc banner, thông tin shop từ cấu hình.
+- **2026-12-27** (REOPENED → DONE): Bỏ lời cảm nhận và số liệu mẫu, dịch nội dung còn lại.

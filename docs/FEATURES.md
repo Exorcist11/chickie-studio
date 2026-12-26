@@ -81,7 +81,7 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 | `CAT-002` | Quản lý sản phẩm, biến thể (Size/Màu) & ảnh | CRM, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-24 | 2026-10-24 | [CAT-002](features/catalog/CAT-002-quan-ly-san-pham-bien-the-anh.md) |
 | `CAT-003` | Quản lý món đồ thực tế & trạng thái vòng đời | CRM, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-25 | 2026-10-25 | [CAT-003](features/catalog/CAT-003-quan-ly-mon-do-thuc-te-trang-thai.md) |
 | `CAT-004` | Quản lý gói combo (váy + máy ảnh) | CRM, SERVER, CLIENT | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-12-26 | 2026-12-26 | [CAT-004](features/catalog/CAT-004-quan-ly-goi-combo.md) |
-| `CAT-005` | Danh sách sản phẩm & bộ lọc đa chiều Client | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-24 | 2026-10-24 | [CAT-005](features/catalog/CAT-005-hien-thi-san-pham-bo-loc-client.md) |
+| `CAT-005` | Danh sách sản phẩm & bộ lọc đa chiều Client | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-24 | 2026-12-27 | [CAT-005](features/catalog/CAT-005-hien-thi-san-pham-bo-loc-client.md) |
 | `CAT-006` | Chi tiết sản phẩm, bảng quy đổi size & lịch trống (Availability) | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev | 2026-10-25 | 2026-12-26 | [CAT-006](features/catalog/CAT-006-chi-tiet-san-pham-lich-trong-client.md) |
 | `CAT-007` | Gợi ý sản phẩm phụ kiện đi kèm | CLIENT | P1 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-26 | [CAT-007](features/catalog/CAT-007-goi-y-phu-kien-di-kem.md) |
 | `CAT-008` | Hàng đợi giặt ủi và sửa chữa trang phục | CRM, SERVER | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-12-26 | 2026-12-26 | [CAT-008](features/catalog/CAT-008-hang-doi-giat-ui-sua-chua.md) |
@@ -137,13 +137,13 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 ### 4.7. Module CNT (Nội Dung & SEO)
 | ID | Tên tính năng | Phạm vi | Ưu tiên | Trạng thái | Người phụ trách | Bắt đầu | Hoàn thành | Link spec |
 |---|---|---|---|---|---|---|---|---|
-| `CNT-001` | Trang chủ website Client (Landing Page) | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-10-25 | 2026-12-26 | [CNT-001](features/content-seo/CNT-001-trang-chu-client.md) |
-| `CNT-002` | Các trang tĩnh: Chính sách thuê, FAQ, Liên hệ | CLIENT | P0 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-10-25 | 2026-12-26 | [CNT-002](features/content-seo/CNT-002-trang-tinh-chinh-sach-faq-lien-he.md) |
+| `CNT-001` | Trang chủ website Client (Landing Page) | CLIENT, SERVER | P0 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-10-25 | 2026-12-27 | [CNT-001](features/content-seo/CNT-001-trang-chu-client.md) |
+| `CNT-002` | Các trang tĩnh: Chính sách thuê, FAQ, Liên hệ | CLIENT | P0 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-10-25 | 2026-12-27 | [CNT-002](features/content-seo/CNT-002-trang-tinh-chinh-sach-faq-lien-he.md) |
 | `CNT-003` | Cấu hình SEO Metadata, Sitemap XML & Structured Data | CLIENT | P2 | ✅ DONE | Frontend Lead & SEO Specialist | 2026-12-26 | 2026-12-26 | [CNT-003](features/content-seo/CNT-003-seo-metadata-sitemap-structured-data.md) |
 | `CNT-004` | Blog chia sẻ kinh nghiệm chụp ảnh & chọn đồ | CLIENT, CRM | P2 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-26 | [CNT-004](features/content-seo/CNT-004-blog-chia-se-kinh-nghiem.md) |
 | `CNT-005` | Lookbook bộ sưu tập ảnh phối đồ theo mùa | CLIENT, CRM | P2 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-26 | [CNT-005](features/content-seo/CNT-005-lookbook-bo-suu-tap-theo-mua.md) |
 | `CNT-006` | Thu thập & hiển thị đánh giá của khách | CLIENT, CRM, SERVER | P2 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-26 | [CNT-006](features/content-seo/CNT-006-thu-thap-hien-thi-danh-gia-khach.md) |
-| `CNT-007` | Hạ tầng đa ngôn ngữ vi/en cho website Client | CLIENT | P0 | ✅ DONE | Frontend Lead | 2026-10-25 | 2026-10-25 | [CNT-007](features/content-seo/CNT-007-da-ngon-ngu-vi-en-client.md) |
+| `CNT-007` | Hạ tầng đa ngôn ngữ vi/en cho website Client | CLIENT | P0 | ✅ DONE | Frontend Lead | 2026-10-25 | 2026-12-27 | [CNT-007](features/content-seo/CNT-007-da-ngon-ngu-vi-en-client.md) |
 
 ---
 
@@ -151,7 +151,7 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 | ID | Tên tính năng | Phạm vi | Ưu tiên | Trạng thái | Người phụ trách | Bắt đầu | Hoàn thành | Link spec |
 |---|---|---|---|---|---|---|---|---|
 | `SET-001` | Cấu hình thông tin shop, số ngày đệm giặt ủi, tỉ lệ cọc | CRM, SERVER, CLIENT | P1 | ✅ DONE | Fullstack Dev & Tech Lead | 2026-12-26 | 2026-12-26 | [SET-001](features/system-setting/SET-001-cau-hinh-thong-tin-shop-tham-so.md) |
-| `SET-002` | Cấu hình nội dung banner & thông điệp trang chủ | CRM, SERVER, CLIENT | P2 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-26 | [SET-002](features/system-setting/SET-002-cau-hinh-banner-thong-diep-trang-chu.md) |
+| `SET-002` | Cấu hình nội dung banner & thông điệp trang chủ | CRM, SERVER, CLIENT | P2 | ✅ DONE | Fullstack Dev & UI/UX Specialist | 2026-12-26 | 2026-12-27 | [SET-002](features/system-setting/SET-002-cau-hinh-banner-thong-diep-trang-chu.md) |
 | `SET-003` | Hệ thống thông báo qua Email: Xác nhận đặt lịch, cọc & nhắc lịch thuê (Chưa triển khai Zalo/SMS) | SERVER, CRM | P1 | ✅ DONE | Backend Engineer & Tech Lead | 2026-10-25 | 2026-12-26 | [SET-003](features/system-setting/SET-003-thong-bao-email-xac-nhan-va-nhac-lich.md) |
 
 ---
@@ -160,6 +160,11 @@ Tài liệu quản lý và theo dõi tiến độ toàn bộ tính năng của d
 
 | Ngày | ID | Thay đổi | Người thực hiện | Ghi chú |
 |---|---|---|---|---|
+| 2026-12-27 | `CNT-001` | ✅ DONE $\rightarrow$ 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev | Bỏ lời cảm nhận và số liệu mẫu, dịch nội dung còn lại. |
+| 2026-12-27 | `CNT-002` | ✅ DONE $\rightarrow$ 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev | Bỏ số liệu chưa có nguồn ở trang giới thiệu, dịch FAQ. |
+| 2026-12-27 | `CNT-007` | ✅ DONE $\rightarrow$ 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev | Chuyển hết chữ viết cứng sang file dịch, sửa link làm mất ngôn ngữ, nâng next-intl 4. |
+| 2026-12-27 | `CAT-005` | ✅ DONE $\rightarrow$ 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev | Bộ lọc size và màu dùng biến thể thật; API danh sách trả thêm `type`, `variants`. |
+| 2026-12-27 | `SET-002` | ✅ DONE $\rightarrow$ 🔄 REOPENED $\rightarrow$ ✅ DONE | Fullstack Dev | Chưa có banner thì API trả rỗng, client hiện ảnh mặc định theo ngôn ngữ. |
 | 2026-12-26 | `PAY-005` | 📝 SPEC $\rightarrow$ 🚧 IN_PROGRESS | Fullstack Dev | Tạo liên kết VNPay, xử lý IPN và trang quay về, kiểm tra chữ ký, chống ghi trùng. MoMo chưa làm. |
 | 2026-12-26 | `CAT-004` | 📝 SPEC $\rightarrow$ ✅ DONE | Fullstack Dev | Quản lý combo trên CRM (`/combos`), API công khai, trang `/combo` và `/combo/[slug]` cho khách chọn biến thể rồi đặt thuê. Migration V19. |
 | 2026-12-26 | `CAT-007` | 📝 SPEC $\rightarrow$ ✅ DONE | Fullstack Dev | Gắn phụ kiện cho từng sản phẩm trên CRM, gợi ý và chọn thêm phụ kiện ngay trong form đặt thuê. Migration V21. |

@@ -77,7 +77,7 @@ src/i18n/messages/
   - **Then**: Kiểm tra cấu trúc key của `vi.json` và `en.json` khớp nhau hoàn toàn, không thiếu key nào.
 
 ## 8. Kế Hoạch Test
-- **Unit Test**: Test script so sánh đệ quy toàn bộ keys giữa 2 file JSON ngôn ngữ (`src/i18n/i18n.test.ts`), test cấu hình request (`src/i18n/request.test.ts`), test điều hướng middleware (`src/middleware.test.ts`), test component `LanguageSwitcher` (`src/components/ui/LanguageSwitcher/LanguageSwitcher.test.tsx`), test `I18nProvider` (`src/components/providers/I18nProvider.test.tsx`).
+- **Unit Test**: Test script so sánh đệ quy toàn bộ keys giữa 2 file JSON ngôn ngữ (`src/i18n/i18n.test.ts`), test cấu hình request (`src/i18n/request.test.ts`), test điều hướng middleware (`src/proxy.test.ts`), test component `LanguageSwitcher` (`src/components/ui/LanguageSwitcher/LanguageSwitcher.test.tsx`), test `I18nProvider` (`src/components/providers/I18nProvider.test.tsx`).
 - **UI Test**: Test Playwright E2E (`client/e2e/i18n.spec.ts`) kiểm tra chuyển đổi VI/EN trên Header & Footer, kiểm tra thuộc tính `html lang` và điều hướng locale không hợp lệ.
 - **Mục tiêu Coverage**: $\ge 80\%$ (Đạt: Lines 96.03%, Branches 84.69%).
 
@@ -92,3 +92,4 @@ src/i18n/messages/
 |---|---|---|---|
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
 | 2026-10-25 | Frontend Team | Triển khai next-intl, LanguageSwitcher, routing [locale], unit tests & Playwright E2E test | ✅ DONE |
+- **2026-12-27** (REOPENED → DONE): Chuyển hết chữ viết cứng sang file dịch, sửa link làm mất ngôn ngữ, nâng next-intl 4.

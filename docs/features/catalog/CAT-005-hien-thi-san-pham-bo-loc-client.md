@@ -94,7 +94,7 @@ CREATE INDEX `idx_products_filter` ON `products` (`category_id`, `status`, `rent
 ```
 
 ## 9. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
-- [ ] **Kịch bản 1 - Lọc sản phẩm theo Size**:
+- [x] **Kịch bản 1 - Lọc sản phẩm theo Size**:
   - **Given**: Khách hàng đang ở trang danh sách sản phẩm.
   - **When**: Chọn lọc theo Size "M".
   - **Then**: Danh sách cập nhật chỉ hiển thị những sản phẩm có biến thể Size M.
@@ -119,3 +119,4 @@ CREATE INDEX `idx_products_filter` ON `products` (`category_id`, `status`, `rent
 | Ngày | Người thực hiện | Nội dung thay đổi | Trạng thái mới |
 |---|---|---|---|
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-27** (REOPENED → DONE): Bộ lọc size và màu dùng biến thể thật; API danh sách trả thêm `type`, `variants`.
