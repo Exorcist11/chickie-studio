@@ -4,10 +4,10 @@ services:
     container_name: chickie-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_secret_password_2026
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Chưa đặt biến môi trường MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: chickie_db
       MYSQL_USER: chickie_user
-      MYSQL_PASSWORD: chickie_pass_2026
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Chưa đặt biến môi trường MYSQL_PASSWORD}
     ports:
       - "3307:3306"
     volumes:
@@ -15,7 +15,7 @@ services:
     networks:
       - chickie-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "chickie_user", "-pchickie_pass_2026"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysqladmin ping -h localhost -u \"$$MYSQL_USER\""]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -33,8 +33,11 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:mysql://chickie-db:3306/chickie_db?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: chickie_user
-      SPRING_DATASOURCE_PASSWORD: chickie_pass_2026
-      JWT_SECRET: 4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Chưa đặt biến môi trường MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Chưa đặt biến môi trường JWT_SECRET}
+      MAIL_USERNAME: ${MAIL_USERNAME:?Chưa đặt biến môi trường MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?Chưa đặt biến môi trường MAIL_PASSWORD}
+      MAIL_FROM: ${MAIL_USERNAME}
       CHICKIE_UPLOAD_DIR: /app/uploads
       # Hạn giữ chỗ, nhắc lịch và đơn quá hạn tính theo giờ Việt Nam
       TZ: Asia/Ho_Chi_Minh

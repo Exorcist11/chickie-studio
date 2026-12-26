@@ -20,7 +20,7 @@ spring:
 
 chickie:
   jwt:
-    secret: 4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e
+    secret: chi-dung-cho-test-tu-dong-khong-phai-khoa-that
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
   mail:

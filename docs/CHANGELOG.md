@@ -7,6 +7,12 @@ Tất cả những thay đổi quan trọng của dự án **Chickie Studio** s�
 
 ## [Unreleased]
 
+- **Chuyển Mật Khẩu Ra Biến Môi Trường (SECURITY - ✅ DONE)**:
+  - Xóa khỏi mã nguồn mật khẩu ứng dụng Gmail, khóa JWT, mật khẩu database trong `application*.yml`, `JwtTokenProvider` và `docker-compose.yml`. Các giá trị cũ vẫn nằm trong lịch sử git nên phải thay mới.
+  - `docker compose` dừng ngay ở bước build nếu thiếu `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `MAIL_USERNAME` hoặc `MAIL_PASSWORD`; server không khởi động nếu thiếu `JWT_SECRET`.
+  - `deploy.yml` lấy giá trị từ GitHub Actions secrets, `CLIENT_BASE_URL` lấy từ Actions variables. Mẫu khai báo khi chạy trên máy: `.env.example`.
+  - Profile `dev` tự sinh khóa JWT mỗi lần khởi động và mặc định không gửi email thật.
+
 - **Hoàn Thiện Các Tính Năng Còn Lại (✅ DONE, riêng PAY-005 🚧 IN_PROGRESS)**:
   - **Tính năng mới**:
     - `CAT-004`: Quản lý combo trên CRM (`/combos`), API công khai, trang `/combo` và `/combo/[slug]` cho khách chọn biến thể rồi đặt thuê. Migration V19.

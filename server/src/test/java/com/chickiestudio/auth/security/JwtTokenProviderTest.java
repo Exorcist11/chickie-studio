@@ -16,7 +16,7 @@ class JwtTokenProviderTest {
     @BeforeEach
     void setUp() {
         tokenProvider = new JwtTokenProvider();
-        ReflectionTestUtils.setField(tokenProvider, "jwtSecret", "4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e");
+        ReflectionTestUtils.setField(tokenProvider, "jwtSecret", "chi-dung-cho-test-tu-dong-khong-phai-khoa-that");
         ReflectionTestUtils.setField(tokenProvider, "accessTokenExpirationMs", 900000L);
         ReflectionTestUtils.setField(tokenProvider, "refreshTokenExpirationMs", 604800000L);
         tokenProvider.init();
@@ -38,6 +38,16 @@ class JwtTokenProviderTest {
         assertTrue(tokenProvider.validateToken(token));
         assertEquals("testadmin", tokenProvider.getUsernameFromToken(token));
         assertEquals("ROLE_ADMIN", tokenProvider.getRoleFromToken(token));
+    }
+
+    @Test
+    @DisplayName("init_whenSecretMissing_shouldFailFast")
+    void init_whenSecretMissing_shouldFailFast() {
+        for (String missing : new String[]{null, "", "  "}) {
+            ReflectionTestUtils.setField(tokenProvider, "jwtSecret", missing);
+            IllegalStateException error = assertThrows(IllegalStateException.class, tokenProvider::init);
+            assertTrue(error.getMessage().contains("JWT_SECRET"));
+        }
     }
 
     @Test

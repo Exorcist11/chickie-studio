@@ -8,6 +8,7 @@ chickie-studio/
 ├── AGENTS.md                           # Quy định bắt buộc cho AI Agent & lập trình viên
 ├── CHANGELOG.md                        # Nhật ký thay đổi theo Keep a Changelog
 ├── .gitignore
+├── .env.example                        # Mẫu biến môi trường cho docker compose
 │
 ├── docs/
 │   ├── .agent/                         # Quy tắc viết tài liệu, Mermaid, DoD

@@ -39,7 +39,7 @@ spring:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:dngngx2077@gmail.com}
-    password: ${MAIL_PASSWORD:murthzgtyhkttooc}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -54,7 +54,7 @@ spring:
 
 chickie:
   jwt:
-    secret: ${JWT_SECRET:4c6869636b696553747564696f5365637265744b657932303236466f724a575441757468656e7469636174696f6e546f6b656e}
+    secret: ${JWT_SECRET:} # Bắt buộc, tối thiểu 32 ký tự; thiếu thì server không khởi động
     access-token-expiration-ms: 900000       # 15 phút
     refresh-token-expiration-ms: 604800000   # 7 ngày
   mail:
