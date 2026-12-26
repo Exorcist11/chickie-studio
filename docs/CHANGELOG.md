@@ -7,6 +7,8 @@ Tất cả những thay đổi quan trọng của dự án **Chickie Studio** s�
 
 ## [Unreleased]
 
+- **Checklist Triển Khai Hệ Thống (DOCS - ✅ DONE)**: Thêm `docs/DEPLOYMENT_CHECKLIST.md` để agent và người vận hành kiểm tra trước, trong và sau khi triển khai.
+
 - **Chuyển Mật Khẩu Ra Biến Môi Trường (SECURITY - ✅ DONE)**:
   - Xóa khỏi mã nguồn mật khẩu ứng dụng Gmail, khóa JWT, mật khẩu database trong `application*.yml`, `JwtTokenProvider` và `docker-compose.yml`. Các giá trị cũ vẫn nằm trong lịch sử git nên phải thay mới.
   - `docker compose` dừng ngay ở bước build nếu thiếu `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `JWT_SECRET`, `ADMIN_INITIAL_PASSWORD`, `MAIL_USERNAME` hoặc `MAIL_PASSWORD`; server không khởi động nếu thiếu `JWT_SECRET`.
