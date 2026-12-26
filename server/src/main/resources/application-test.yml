@@ -19,6 +19,8 @@ spring:
     port: 3025
 
 chickie:
+  security:
+    allow-default-accounts: true
   jwt:
     secret: chi-dung-cho-test-tu-dong-khong-phai-khoa-that
     access-token-expiration-ms: 900000

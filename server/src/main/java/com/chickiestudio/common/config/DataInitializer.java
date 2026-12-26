@@ -8,6 +8,7 @@ import com.chickiestudio.user.entity.UserStatus;
 import com.chickiestudio.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -20,15 +21,21 @@ public class DataInitializer implements CommandLineRunner {
 
     public static final String DEFAULT_ADMIN_PASSWORD_HASH = "$2a$10$muv62T7cd5EtJs86TvX..u10.hdrCpD3DW/La8BNDRgjRW6/DYePq";
     public static final String DEFAULT_STAFF_PASSWORD_HASH = "$2a$10$9xV7Vs2XV7G15hf8JhkJ.uSJ5X4b9KYUPScPpPnnZz8gIZuCplIey";
-    private static final String LEGACY_INVALID_ADMIN_HASH = "$2a$10$w09b4vM2j5O8L4q7i3d7OuhX8yC0y8a7m2y6T4o1s3e5r7u9i1a2C";
+    static final String LEGACY_INVALID_ADMIN_HASH = "$2a$10$w09b4vM2j5O8L4q7i3d7OuhX8yC0y8a7m2y6T4o1s3e5r7u9i1a2C";
 
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final com.chickiestudio.product.repository.ProductRepository productRepository;
 
+    /** Chỉ bật ở profile dev và test; môi trường thật do {@link DefaultAccountGuard} xử lý. */
+    @Value("${chickie.security.allow-default-accounts:false}")
+    private boolean allowDefaultAccounts;
+
     @Override
     public void run(String... args) {
-        initUsers();
+        if (allowDefaultAccounts) {
+            initUsers();
+        }
         initCategories();
         initProducts();
     }
@@ -42,7 +49,7 @@ public class DataInitializer implements CommandLineRunner {
                         admin.setFailedAttempts(0);
                         admin.setLockedUntil(null);
                         userRepository.save(admin);
-                        log.info("Synchronized legacy admin password hash to standard Admin@123456");
+                        log.info("Synchronized legacy admin password hash to the default dev password");
                     }
                 },
                 () -> {
@@ -56,7 +63,7 @@ public class DataInitializer implements CommandLineRunner {
                             .status(UserStatus.ACTIVE)
                             .build();
                     userRepository.save(admin);
-                    log.info("Default admin account created with standard credentials (admin / Admin@123456)");
+                    log.info("Default admin account created with standard credentials (dev only)");
                 }
         );
 
@@ -71,7 +78,7 @@ public class DataInitializer implements CommandLineRunner {
                     .status(UserStatus.ACTIVE)
                     .build();
             userRepository.save(staff);
-            log.info("Default staff account created with standard credentials (staff / Staff@123456)");
+            log.info("Default staff account created with standard credentials (dev only)");
         }
     }
 

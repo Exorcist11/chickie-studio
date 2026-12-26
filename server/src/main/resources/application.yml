@@ -53,6 +53,8 @@ spring:
     cache: false
 
 chickie:
+  security:
+    admin-initial-password: ${ADMIN_INITIAL_PASSWORD:} # Thay mật khẩu mặc định của admin ở lần chạy đầu
   jwt:
     secret: ${JWT_SECRET:} # Bắt buộc, tối thiểu 32 ký tự; thiếu thì server không khởi động
     access-token-expiration-ms: 900000       # 15 phút
