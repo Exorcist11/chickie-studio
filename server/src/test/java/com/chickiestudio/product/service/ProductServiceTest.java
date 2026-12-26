@@ -1,5 +1,6 @@
 package com.chickiestudio.product.service;
 
+import com.chickiestudio.booking.repository.BookingItemRepository;
 import com.chickiestudio.category.entity.Category;
 import com.chickiestudio.category.repository.CategoryRepository;
 import com.chickiestudio.common.exception.BadRequestException;
@@ -40,6 +41,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,6 +67,9 @@ class ProductServiceTest {
 
     @Mock
     private ProductMapper productMapper;
+
+    @Mock
+    private BookingItemRepository bookingItemRepository;
 
     @InjectMocks
     private ProductServiceImpl productService;
@@ -281,7 +286,7 @@ class ProductServiceTest {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
         when(productRepository.existsByProductCodeAndIdNot("PRD-LUA-TRANG", 10L)).thenReturn(false);
         when(productRepository.existsBySlugAndIdNot("vay-lua-trang-co-yem-cao-cap", 10L)).thenReturn(false);
-        when(productVariantRepository.existsBySkuAndIdNot(anyString(), anyLong())).thenReturn(false);
+        when(productVariantRepository.existsBySku(anyString())).thenReturn(false);
         when(productRepository.save(any(Product.class))).thenReturn(sampleProduct);
         when(productMapper.toDetailResponse(any(Product.class))).thenReturn(sampleDetailResponse);
 
@@ -416,5 +421,34 @@ class ProductServiceTest {
 
         assertThrows(ResourceNotFoundException.class, () -> productService.deleteProduct(999L));
         verify(productRepository, never()).delete(any(Product.class));
+    }
+
+    @Test
+    @DisplayName("Cập nhật sản phẩm giữ nguyên biến thể cũ để không mất món đồ và barcode")
+    void updateProduct_existingVariant_shouldKeepSameVariantInstance() {
+        ProductVariant existing = ProductVariant.builder().id(7L).size("S").color("Trắng").sku("KEEP-S").build();
+        ProductVariant booked = ProductVariant.builder().id(8L).size("M").color("Trắng").sku("BOOKED-M").build();
+        sampleProduct.getVariants().clear();
+        sampleProduct.addVariant(existing);
+        UpdateProductRequest request = UpdateProductRequest.builder()
+                .categoryId(1L).productCode("PRD-LUA-TRANG").name("Váy").slug("vay")
+                .rentalPrice(BigDecimal.TEN).depositPrice(BigDecimal.TEN).status(ProductStatus.ACTIVE)
+                .variants(List.of(ProductVariantRequest.builder().id(7L).size("S").color("Kem").sku("KEEP-S").build()))
+                .images(List.of(ProductImageRequest.builder().imageUrl("/a.jpg").build()))
+                .build();
+        when(productRepository.findById(10L)).thenReturn(Optional.of(sampleProduct));
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+        when(productRepository.save(any(Product.class))).thenReturn(sampleProduct);
+
+        productService.updateProduct(10L, request);
+
+        assertEquals(1, sampleProduct.getVariants().size());
+        assertSame(existing, sampleProduct.getVariants().get(0));
+        assertEquals("Kem", existing.getColor());
+
+        // Biến thể đã có đơn thuê không được xóa khỏi sản phẩm
+        sampleProduct.addVariant(booked);
+        when(bookingItemRepository.existsByVariantId(8L)).thenReturn(true);
+        assertThrows(ConflictException.class, () -> productService.updateProduct(10L, request));
     }
 }

@@ -26,4 +26,8 @@ public class BookingItemResponse {
     private LocalDate rentalEndDate;
     private BigDecimal rentalPrice;
     private BigDecimal depositPrice;
+    private Long productId;
+    private String productSlug;
+    private String memberName;
+    private String memberPhone;
 }

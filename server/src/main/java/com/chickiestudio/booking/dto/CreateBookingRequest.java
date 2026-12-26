@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -53,4 +55,18 @@ public class CreateBookingRequest {
 
     @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
     private String note;
+
+    /** Phụ kiện thuê kèm (CAT-007). */
+    @Size(max = 10, message = "Chỉ được thuê kèm tối đa 10 phụ kiện")
+    @Builder.Default
+    private List<@NotNull Long> accessoryProductIds = new ArrayList<>();
+
+    @Size(max = 50, message = "Mã giảm giá tối đa 50 ký tự")
+    private String couponCode;
+
+    /** Ưu đãi học sinh - sinh viên (CUS-004). */
+    private boolean studentDiscount;
+
+    @Size(max = 255, message = "Đường dẫn ảnh thẻ tối đa 255 ký tự")
+    private String studentCardImageUrl;
 }

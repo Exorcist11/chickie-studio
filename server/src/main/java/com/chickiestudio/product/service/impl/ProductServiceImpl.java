@@ -1,5 +1,6 @@
 package com.chickiestudio.product.service.impl;
 
+import com.chickiestudio.booking.repository.BookingItemRepository;
 import com.chickiestudio.category.entity.Category;
 import com.chickiestudio.category.repository.CategoryRepository;
 import com.chickiestudio.common.exception.BadRequestException;
@@ -27,9 +28,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,6 +47,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+    private final BookingItemRepository bookingItemRepository;
 
     @Override
     @Transactional
@@ -79,7 +84,7 @@ public class ProductServiceImpl implements ProductService {
                 .build();
 
         // 4. Attach Variants
-        attachVariants(product, request.getVariants(), null);
+        syncVariants(product, request.getVariants());
 
         // 5. Attach Images
         attachImages(product, request.getImages());
@@ -125,8 +130,7 @@ public class ProductServiceImpl implements ProductService {
         product.setStatus(request.getStatus());
 
         // 4. Update Variants
-        product.getVariants().clear();
-        attachVariants(product, request.getVariants(), id);
+        syncVariants(product, request.getVariants());
 
         // 5. Update Images
         product.getImages().clear();
@@ -201,12 +205,18 @@ public class ProductServiceImpl implements ProductService {
         return SlugUtils.toSlug(name);
     }
 
-    private void attachVariants(Product product, List<ProductVariantRequest> variantRequests, Long currentProductId) {
+    /**
+     * Cập nhật biến thể tại chỗ theo ID hoặc SKU. Không xóa rồi tạo lại, vì xóa biến thể sẽ kéo theo
+     * toàn bộ món đồ vật lý kèm barcode và số lượt thuê của nó.
+     */
+    private void syncVariants(Product product, List<ProductVariantRequest> variantRequests) {
         if (variantRequests == null || variantRequests.isEmpty()) {
             throw new BadRequestException("Sản phẩm phải có ít nhất 1 biến thể");
         }
 
         Set<String> processedSkus = new HashSet<>();
+        Set<ProductVariant> removedVariants = new LinkedHashSet<>(product.getVariants());
+        List<ProductVariant> addedVariants = new ArrayList<>();
 
         for (ProductVariantRequest vr : variantRequests) {
             String size = vr.getSize().trim().toUpperCase(Locale.ENGLISH);
@@ -215,29 +225,35 @@ public class ProductServiceImpl implements ProductService {
                     ? vr.getSku().trim().toUpperCase(Locale.ENGLISH)
                     : generateSku(product.getProductCode(), size, color);
 
-            if (processedSkus.contains(sku)) {
+            if (!processedSkus.add(sku)) {
                 throw new ConflictException("Mã SKU bị trùng lặp trong danh sách biến thể: " + sku);
             }
-            processedSkus.add(sku);
 
-            if (currentProductId == null) {
-                if (productVariantRepository.existsBySku(sku)) {
-                    throw new ConflictException("Mã SKU đã tồn tại trên hệ thống: " + sku);
-                }
-            } else {
-                if (productVariantRepository.existsBySkuAndIdNot(sku, vr.getId() != null ? vr.getId() : -1L)) {
-                    throw new ConflictException("Mã SKU đã tồn tại trên hệ thống: " + sku);
-                }
+            Optional<ProductVariant> existing = removedVariants.stream()
+                    .filter(variant -> vr.getId() != null ? vr.getId().equals(variant.getId()) : sku.equals(variant.getSku()))
+                    .findFirst();
+            boolean isSkuTaken = existing.map(variant -> productVariantRepository.existsBySkuAndIdNot(sku, variant.getId()))
+                    .orElseGet(() -> productVariantRepository.existsBySku(sku));
+            if (isSkuTaken) {
+                throw new ConflictException("Mã SKU đã tồn tại trên hệ thống: " + sku);
             }
 
-            ProductVariant variant = ProductVariant.builder()
-                    .size(size)
-                    .color(color)
-                    .sku(sku)
-                    .build();
-
-            product.addVariant(variant);
+            ProductVariant variant = existing.orElseGet(ProductVariant::new);
+            variant.setSize(size);
+            variant.setColor(color);
+            variant.setSku(sku);
+            if (!removedVariants.remove(variant)) {
+                addedVariants.add(variant);
+            }
         }
+
+        removedVariants.forEach(variant -> {
+            if (bookingItemRepository.existsByVariantId(variant.getId())) {
+                throw new ConflictException("Không thể xóa biến thể " + variant.getSku() + " vì đã có đơn thuê sử dụng");
+            }
+            product.removeVariant(variant);
+        });
+        addedVariants.forEach(product::addVariant);
     }
 
     private void attachImages(Product product, List<ProductImageRequest> imageRequests) {

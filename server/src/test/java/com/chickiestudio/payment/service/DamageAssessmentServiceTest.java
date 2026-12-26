@@ -1,5 +1,10 @@
 package com.chickiestudio.payment.service;
 
+import com.chickiestudio.product.entity.ProductVariant;
+import com.chickiestudio.product.entity.Product;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
 import com.chickiestudio.booking.entity.BookingStatus;
@@ -40,6 +45,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +68,9 @@ class DamageAssessmentServiceTest {
 
     @Mock
     private DamageMapper damageMapper;
+
+    @Mock
+    private LaundryMaintenanceService laundryService;
 
     @InjectMocks
     private DamageAssessmentServiceImpl damageAssessmentService;
@@ -524,5 +533,38 @@ class DamageAssessmentServiceTest {
         VoidDamageRequest voidReq = VoidDamageRequest.builder().reason("Hủy bỏ").build();
         assertThatThrownBy(() -> damageAssessmentService.voidDamage(999L, voidReq, "admin"))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = DamageType.class, names = {"TORN_SEAM", "MAJOR_DAMAGE", "HARDWARE_DAMAGE"})
+    @DisplayName("assessDamage: Hư hỏng vật lý bắt buộc có ảnh và đưa món đồ vào hàng đợi sửa chữa")
+    void assessDamage_physicalDamage_requiresEvidenceAndSendsToMaintenance(DamageType type) {
+        sampleProductItem.setStatus(ProductItemStatus.LAUNDRY);
+        sampleItem.setVariant(ProductVariant.builder().size("M").product(Product.builder().name("Áo dài").build()).build());
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(sampleBooking));
+        when(bookingItemRepository.findById(200L)).thenReturn(Optional.of(sampleItem));
+        when(bookingDamageRepository.save(any(BookingDamage.class))).thenAnswer(i -> i.getArgument(0));
+        AssessDamageRequest request = AssessDamageRequest.builder().bookingId(100L).bookingItemId(200L).damageType(type)
+                .feeAmount(new BigDecimal("500000")).description("Hỏng").evidenceImageUrl(" ").build();
+
+        assertThatThrownBy(() -> damageAssessmentService.assessDamage(request, "staff")).isInstanceOf(BadRequestException.class);
+        request.setEvidenceImageUrl("/uploads/images/a.jpg");
+        damageAssessmentService.assessDamage(request, "staff");
+
+        assertThat(sampleProductItem.getStatus()).isEqualTo(ProductItemStatus.MAINTENANCE);
+        verify(laundryService).syncWithItemStatus(sampleProductItem, "staff");
+        verify(emailNotificationService).sendDamageAssessed(eq(sampleBooking), any(), eq(type.name()), any(), any(), any(), eq("Áo dài (Size: M)"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BookingStatus.class, names = {"PENDING", "COMPLETED", "CANCELLED"})
+    @DisplayName("assessDamage: Đơn không trong giai đoạn thực hiện bị từ chối")
+    void assessDamage_inactiveBooking_throwsBadRequest(BookingStatus status) {
+        sampleBooking.setStatus(status);
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(sampleBooking));
+        AssessDamageRequest request = AssessDamageRequest.builder().bookingId(100L).damageType(DamageType.LATE_RETURN)
+                .feeAmount(BigDecimal.TEN).build();
+
+        assertThatThrownBy(() -> damageAssessmentService.assessDamage(request, "staff")).isInstanceOf(BadRequestException.class);
     }
 }

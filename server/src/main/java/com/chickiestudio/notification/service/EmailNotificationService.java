@@ -1,6 +1,7 @@
 package com.chickiestudio.notification.service;
 
 import com.chickiestudio.booking.entity.Booking;
+import com.chickiestudio.booking.entity.HandoverType;
 import com.chickiestudio.notification.dto.NotificationLogResponse;
 import com.chickiestudio.notification.entity.NotificationTemplateType;
 
@@ -23,7 +24,9 @@ public interface EmailNotificationService {
 
     void sendBookingStatusNotification(Booking booking, com.chickiestudio.booking.entity.BookingStatus newStatus);
 
-    void sendFittingConfirmation(String recipientEmail, String customerName, String appointmentTime, String note);
+    void sendFittingConfirmation(String recipientEmail, String customerName, String appointmentTime, String note, String appointmentCode);
+
+    void sendHandoverDocument(Booking booking, HandoverType type);
 
     void sendDepositRefunded(Booking booking, BigDecimal refundAmount, BigDecimal deductionAmount, String deductionReason, String paymentMethod, String bankTransactionId);
 

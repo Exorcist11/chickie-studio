@@ -52,6 +52,9 @@ class ProductControllerTest {
     private ObjectMapper objectMapper;
 
     @MockBean
+    private com.chickiestudio.product.service.ProductAccessoryService accessoryService;
+
+    @MockBean
     private ProductService productService;
 
     @MockBean

@@ -1,5 +1,8 @@
 package com.chickiestudio.product.service;
 
+import org.mockito.Spy;
+import com.chickiestudio.setting.service.SystemSettingService;
+import com.chickiestudio.support.TestServices;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
 import com.chickiestudio.booking.entity.BookingStatus;
@@ -51,6 +54,9 @@ class ProductAvailabilityServiceTest {
 
     @Mock
     private BookingItemRepository bookingItemRepository;
+
+    @Spy
+    private SystemSettingService systemSettingService = TestServices.defaultSettings();
 
     @InjectMocks
     private ProductAvailabilityService availabilityService;

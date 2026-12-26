@@ -18,6 +18,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class UploadServiceTest {
 
+    private static final byte[] PNG_BYTES = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0};
+    private static final byte[] JPEG_BYTES = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0};
+    private static final byte[] WEBP_BYTES = "RIFF0000WEBP".getBytes();
+
     private UploadServiceImpl uploadService;
 
     @TempDir
@@ -36,7 +40,7 @@ class UploadServiceTest {
                 "file",
                 "test-dress.png",
                 "image/png",
-                "dummy image content".getBytes()
+                PNG_BYTES
         );
 
         UploadResponse response = uploadService.uploadImage(file);
@@ -97,8 +101,8 @@ class UploadServiceTest {
     @Test
     @DisplayName("Upload nhiều ảnh thành công")
     void uploadImages_batch_success() {
-        MockMultipartFile file1 = new MockMultipartFile("files", "img1.jpg", "image/jpeg", "content 1".getBytes());
-        MockMultipartFile file2 = new MockMultipartFile("files", "img2.webp", "image/webp", "content 2".getBytes());
+        MockMultipartFile file1 = new MockMultipartFile("files", "img1.jpg", "image/jpeg", JPEG_BYTES);
+        MockMultipartFile file2 = new MockMultipartFile("files", "img2.webp", "image/webp", WEBP_BYTES);
 
         List<UploadResponse> responses = uploadService.uploadImages(List.of(file1, file2));
 
@@ -113,5 +117,24 @@ class UploadServiceTest {
         assertThatThrownBy(() -> uploadService.uploadImages(Collections.emptyList()))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Danh sách file tải lên không được rỗng");
+    }
+
+    @Test
+    @DisplayName("Tệp giả mạo Content-Type ảnh bị từ chối dựa trên nội dung thật")
+    void uploadImage_htmlDisguisedAsPng_throwsBadRequest() {
+        MockMultipartFile file = new MockMultipartFile("file", "x.html", "image/png", "<script>alert(1)</script>".getBytes());
+
+        assertThatThrownBy(() -> uploadService.uploadImage(file))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("không phải ảnh hợp lệ");
+    }
+
+    @Test
+    @DisplayName("Đuôi tệp lấy theo nội dung, không theo tên tệp gửi lên")
+    void uploadImage_wrongExtension_usesDetectedExtension() {
+        MockMultipartFile file = new MockMultipartFile("file", "../../anh.html", "image/gif", "GIF89a".getBytes());
+
+        assertThat(uploadService.uploadImage(file).getFilename()).endsWith("-anh.gif").doesNotContain("..");
+        assertThat(uploadService.storeImage(PNG_BYTES, "").getFilename()).endsWith("-image.png");
     }
 }

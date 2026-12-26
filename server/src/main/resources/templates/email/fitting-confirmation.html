@@ -28,8 +28,9 @@
             <p>Chickie Studio rất hân hạnh được chào đón bạn đến trải nghiệm không gian thử đồ và lựa chọn trang phục trực tiếp tại Showroom của chúng tôi.</p>
             
             <div class="card">
+                <div class="row"><span>Mã lịch hẹn:</span><strong th:text="${appointmentCode}">FIT-0001</strong></div>
                 <div class="row"><span>Thời gian hẹn:</span><strong th:text="${appointmentTime}">15:00 - 15:45, Thứ 7 ngày 01/11/2026</strong></div>
-                <div class="row"><span>Địa điểm:</span><strong>123 Đường Láng, Đống Đa, Hà Nội</strong></div>
+                <div class="row"><span>Địa điểm:</span><strong th:text="${shopAddress}">Showroom</strong></div>
                 <div class="row" th:if="${note != null and note != ''}"><span>Ghi chú mong muốn:</span><span th:text="${note}">Váy cưới phong cách tối giản</span></div>
             </div>
 
@@ -38,9 +39,10 @@
                 <li>Chuyên viên Stylist tư vấn vóc dáng và phối phụ kiện miễn phí 1-1.</li>
                 <li>Phòng thử đồ riêng tư cao cấp với ánh sáng chuẩn studio chụp hình.</li>
             </ul>
+            <p style="font-size: 13px;">Không thể đến đúng hẹn? <a th:href="${cancelUrl}" style="color: #641D2B;">Hủy lịch thử đồ</a> để nhường chỗ cho khách khác.</p>
         </div>
         <div class="footer">
-            <p>Hotline hỗ trợ: 0901 234 567 &bull; Showroom mở cửa 08:30 - 21:30 hàng ngày</p>
+            <p>Hotline hỗ trợ: <span th:text="${hotline}">0901234567</span> &bull; Showroom mở cửa <span th:text="${openHours}">08:30 - 21:30</span></p>
         </div>
     </div>
 </body>

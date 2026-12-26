@@ -1,5 +1,15 @@
 package com.chickiestudio.notification.service;
 
+import com.chickiestudio.payment.entity.TransactionType;
+import com.chickiestudio.payment.entity.PaymentStatus;
+import com.chickiestudio.payment.entity.PaymentMethod;
+import com.chickiestudio.payment.entity.Payment;
+import org.mockito.Spy;
+import com.chickiestudio.setting.service.SystemSettingService;
+import com.chickiestudio.support.TestServices;
+import com.chickiestudio.booking.repository.BookingItemRepository;
+import com.chickiestudio.payment.repository.PaymentRepository;
+import com.chickiestudio.payment.service.VietQrService;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingItem;
 import com.chickiestudio.booking.entity.BookingStatus;
@@ -33,6 +43,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,6 +84,18 @@ class EmailNotificationServiceTest {
 
     @Mock
     private NotificationLogMapper notificationLogMapper;
+
+    @Mock
+    private BookingItemRepository bookingItemRepository;
+
+    @Mock
+    private PaymentRepository paymentRepository;
+
+    @Mock
+    private VietQrService vietQrService;
+
+    @Spy
+    private SystemSettingService systemSettingService = TestServices.defaultSettings();
 
     @InjectMocks
     private EmailNotificationServiceImpl emailNotificationService;
@@ -183,6 +206,45 @@ class EmailNotificationServiceTest {
     }
 
     @Test
+    @DisplayName("Thử lại khi mất kết nối SMTP và chỉ ghi một log SENT khi gửi được")
+    void sendBookingConfirmation_retriesConnectionFailure() {
+        stubMailWithConnectionRetries();
+        MailSendException disconnected = new MailSendException("connection failed", new IOException("offline"));
+        doThrow(disconnected).doThrow(disconnected).doNothing().when(mailSender).send(any(MimeMessage.class));
+
+        emailNotificationService.sendBookingConfirmation(testBooking);
+
+        verify(mailSender, times(3)).send(any(MimeMessage.class));
+        assertThat(savedLogStatus()).isEqualTo(NotificationStatus.SENT);
+    }
+
+    @Test
+    @DisplayName("Dừng sau 3 lần thử lại và ghi log FAILED")
+    void sendBookingConfirmation_stopsAfterThreeRetries() {
+        stubMailWithConnectionRetries();
+        doThrow(new MailSendException("connection failed", new IOException("offline")))
+                .when(mailSender).send(any(MimeMessage.class));
+
+        emailNotificationService.sendBookingConfirmation(testBooking);
+
+        verify(mailSender, times(4)).send(any(MimeMessage.class));
+        assertThat(savedLogStatus()).isEqualTo(NotificationStatus.FAILED);
+    }
+
+    private void stubMailWithConnectionRetries() {
+        ReflectionTestUtils.setField(emailNotificationService, "retryDelaysMs", new long[]{0, 0, 0});
+        when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        when(templateEngine.process(eq("email/booking-confirmation"), any(Context.class))).thenReturn("<html></html>");
+    }
+
+    private NotificationStatus savedLogStatus() {
+        ArgumentCaptor<NotificationLog> logCaptor = ArgumentCaptor.forClass(NotificationLog.class);
+        verify(notificationLogRepository).save(logCaptor.capture());
+        return logCaptor.getValue().getStatus();
+    }
+
+    @Test
     @DisplayName("Gửi email nhận cọc thành công (DEPOSIT_RECEIVED)")
     void sendDepositReceived_success() {
         when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
@@ -270,7 +332,7 @@ class EmailNotificationServiceTest {
         when(templateEngine.process(eq("email/fitting-confirmation"), any(Context.class)))
                 .thenReturn("<html><body>Thử đồ showroom</body></html>");
 
-        emailNotificationService.sendFittingConfirmation("customer@gmail.com", "Lê Thúy", "15:00 Thứ 7", "Thử đầm cưới");
+        emailNotificationService.sendFittingConfirmation("customer@gmail.com", "Lê Thúy", "15:00 Thứ 7", "Thử đầm cưới", "FIT-20261101-AB12C");
 
         verify(mailSender).send(mimeMessage);
         ArgumentCaptor<NotificationLog> logCaptor = ArgumentCaptor.forClass(NotificationLog.class);
@@ -281,7 +343,7 @@ class EmailNotificationServiceTest {
     @Test
     @DisplayName("sendFittingConfirmation bỏ qua khi email null")
     void sendFittingConfirmation_nullEmail() {
-        emailNotificationService.sendFittingConfirmation(null, "Khách", "10:00", null);
+        emailNotificationService.sendFittingConfirmation(null, "Khách", "10:00", null, "FIT-20261101-AB12C");
         verify(notificationLogRepository, never()).save(any());
     }
 
@@ -301,7 +363,8 @@ class EmailNotificationServiceTest {
                 .templateType(NotificationTemplateType.BOOKING_CONFIRMATION)
                 .status(NotificationStatus.SENT)
                 .build();
-        when(notificationLogRepository.save(any(NotificationLog.class))).thenReturn(savedLog);
+        when(notificationLogRepository.findFirstByBookingIdAndTemplateTypeOrderByIdDesc(1L, NotificationTemplateType.BOOKING_CONFIRMATION))
+                .thenReturn(Optional.of(savedLog));
         when(notificationLogMapper.toResponse(savedLog)).thenReturn(
                 NotificationLogResponse.builder().id(99L).status(NotificationStatus.SENT).build()
         );
@@ -365,8 +428,8 @@ class EmailNotificationServiceTest {
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>Ok</html>");
 
-        // CONFIRMED
-        emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.CONFIRMED);
+        // DEPOSITED
+        emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.DEPOSITED);
         // COMPLETED
         emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.COMPLETED);
         // CANCELLED
@@ -374,11 +437,11 @@ class EmailNotificationServiceTest {
         // Trạng thái khác
         emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.DELIVERED);
         // Booking null hoặc status null hoặc email null
-        emailNotificationService.sendBookingStatusNotification(null, BookingStatus.CONFIRMED);
+        emailNotificationService.sendBookingStatusNotification(null, BookingStatus.DEPOSITED);
         emailNotificationService.sendBookingStatusNotification(testBooking, null);
 
         testBooking.setCustomerEmail("");
-        emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.CONFIRMED);
+        emailNotificationService.sendBookingStatusNotification(testBooking, BookingStatus.DEPOSITED);
 
         verify(notificationLogRepository, times(3)).save(any());
     }
@@ -404,15 +467,18 @@ class EmailNotificationServiceTest {
         when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>Ok</html>");
-        when(notificationLogRepository.save(any(NotificationLog.class))).thenReturn(new NotificationLog());
+        when(notificationLogRepository.findFirstByBookingIdAndTemplateTypeOrderByIdDesc(eq(1L), any()))
+                .thenReturn(Optional.of(new NotificationLog()));
+        when(notificationLogMapper.toResponse(any())).thenReturn(new NotificationLogResponse());
 
+        emailNotificationService.resendEmail(1L, NotificationTemplateType.HANDOVER_DOCUMENT);
         emailNotificationService.resendEmail(1L, NotificationTemplateType.DEPOSIT_RECEIVED);
         emailNotificationService.resendEmail(1L, NotificationTemplateType.PICKUP_REMINDER);
         emailNotificationService.resendEmail(1L, NotificationTemplateType.RETURN_REMINDER);
         emailNotificationService.resendEmail(1L, NotificationTemplateType.RETURN_COMPLETED);
         emailNotificationService.resendEmail(1L, NotificationTemplateType.BOOKING_EXPIRED);
 
-        verify(notificationLogRepository, times(10)).save(any()); // 5 lần gửi + 5 lần lưu log resend
+        verify(notificationLogRepository, times(6)).save(any()); // Mỗi lần gửi lại chỉ có một dòng lịch sử
     }
 
     @Test
@@ -471,7 +537,7 @@ class EmailNotificationServiceTest {
 
         emailNotificationService.sendBookingConfirmation(nullBooking);
         emailNotificationService.sendReturnCompleted(nullBooking);
-        emailNotificationService.sendFittingConfirmation("nulltest@gmail.com", null, "10:00", null);
+        emailNotificationService.sendFittingConfirmation("nulltest@gmail.com", null, "10:00", null, "FIT-20261101-AB12C");
 
         verify(notificationLogRepository, times(3)).save(any());
     }
@@ -503,7 +569,13 @@ class EmailNotificationServiceTest {
         when(mailSenderProvider.getIfAvailable()).thenReturn(mailSender);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         when(templateEngine.process(eq("email/deposit-refunded"), any(Context.class))).thenReturn("<html>Deposit Refunded</html>");
-        when(notificationLogRepository.save(any(NotificationLog.class))).thenAnswer(i -> i.getArgument(0));
+        when(notificationLogRepository.findFirstByBookingIdAndTemplateTypeOrderByIdDesc(1L, NotificationTemplateType.DEPOSIT_REFUNDED))
+                .thenReturn(Optional.of(new NotificationLog()));
+        when(paymentRepository.findByBookingIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(Payment.builder()
+                .transactionType(TransactionType.REFUND).status(PaymentStatus.SUCCESS)
+                .paymentMethod(PaymentMethod.CASH).amount(new BigDecimal("400000")).build()));
+        when(paymentRepository.sumAmountByBookingIdAndTransactionTypeAndStatus(1L, TransactionType.DEPOSIT, PaymentStatus.SUCCESS))
+                .thenReturn(new BigDecimal("500000"));
         when(notificationLogMapper.toResponse(any())).thenReturn(NotificationLogResponse.builder().id(99L).build());
 
         NotificationLogResponse response = emailNotificationService.resendEmail(1L, NotificationTemplateType.DEPOSIT_REFUNDED);

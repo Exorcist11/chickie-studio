@@ -1,5 +1,7 @@
 package com.chickiestudio.payment.service;
 
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingStatus;
 import com.chickiestudio.booking.entity.BookingStatusHistory;
@@ -39,6 +41,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -785,5 +788,32 @@ class PaymentServiceTest {
                 history.getToStatus() == BookingStatus.RETURNED &&
                 "REFUND_VOIDED".equals(history.getAction())
         ));
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {"NULL,123,A", "TCB,NULL,A", "TCB,' ',A", "TCB,123,NULL", "TCB,123,' '"}, nullValues = "NULL")
+    @DisplayName("refundDeposit - Thiếu bất kỳ thông tin ngân hàng nào đều bị từ chối")
+    void refundDeposit_bankTransfer_anyMissingField_throwsBadRequest(String bank, String number, String holder) {
+        sampleBooking.setStatus(BookingStatus.RETURNED);
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(sampleBooking));
+        when(paymentRepository.sumAmountByBookingIdAndTransactionTypeAndStatus(100L, TransactionType.DEPOSIT, PaymentStatus.SUCCESS))
+                .thenReturn(new BigDecimal("1000000"));
+        when(paymentRepository.sumAmountByBookingIdAndTransactionTypeAndStatus(100L, TransactionType.REFUND, PaymentStatus.SUCCESS))
+                .thenReturn(BigDecimal.ZERO);
+        RefundPaymentRequest request = RefundPaymentRequest.builder().bookingId(100L).refundAmount(new BigDecimal("1000000"))
+                .paymentMethod(PaymentMethod.BANK_TRANSFER).bankName(bank).bankAccountNumber(number).bankAccountHolder(holder).build();
+
+        assertThatThrownBy(() -> paymentService.refundDeposit(request, "staff_linh")).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    @DisplayName("collectPayment - Tiền thuê đã thu đủ thì không thu thêm")
+    void collectPayment_rentalAlreadyPaid_throwsBadRequest() {
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(sampleBooking));
+        when(paymentRepository.sumAmountByBookingIdAndTransactionTypeAndStatus(anyLong(), any(), any())).thenReturn(new BigDecimal("1200000"));
+        CollectPaymentRequest request = CollectPaymentRequest.builder().bookingId(100L).transactionType(TransactionType.RENTAL_FEE)
+                .paymentMethod(PaymentMethod.CASH).amount(BigDecimal.TEN).build();
+
+        assertThatThrownBy(() -> paymentService.collectPayment(request, "staff_linh")).isInstanceOf(BadRequestException.class);
     }
 }

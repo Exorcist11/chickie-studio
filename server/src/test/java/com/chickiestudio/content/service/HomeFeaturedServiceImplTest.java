@@ -37,6 +37,12 @@ class HomeFeaturedServiceImplTest {
     @Mock
     private ProductService productService;
 
+    @Mock
+    private BannerService bannerService;
+
+    @Mock
+    private ReviewService reviewService;
+
     @InjectMocks
     private HomeFeaturedServiceImpl homeFeaturedService;
 

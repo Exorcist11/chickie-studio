@@ -6,6 +6,7 @@ import com.chickiestudio.booking.dto.UpdateBookingStatusRequest;
 import com.chickiestudio.booking.entity.BookingStatus;
 import com.chickiestudio.booking.service.BookingService;
 import com.chickiestudio.common.dto.ApiResponse;
+import com.chickiestudio.common.util.SecurityUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -90,6 +91,12 @@ public class AdminBookingController {
 
         BookingResponse response = bookingService.extendHold(id, request, username);
         return ResponseEntity.ok(ApiResponse.success("Gia hạn thời gian giữ chỗ thành công", response));
+    }
+
+    @PostMapping("/{id}/revoke-student-discount")
+    public ResponseEntity<ApiResponse<BookingResponse>> revokeStudentDiscount(@PathVariable Long id) {
+        BookingResponse response = bookingService.revokeStudentDiscount(id, SecurityUtils.currentUsername());
+        return ResponseEntity.ok(ApiResponse.success("Đã hủy ưu đãi học sinh - sinh viên", response));
     }
 
     @PostMapping("/release-expired-holds")

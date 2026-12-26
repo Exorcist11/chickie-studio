@@ -1,5 +1,9 @@
 package com.chickiestudio.auth.controller;
 
+import com.chickiestudio.setting.dto.SystemSettingsDto;
+import com.chickiestudio.support.TestServices;
+import com.chickiestudio.setting.controller.AdminSystemSettingController;
+import com.chickiestudio.setting.service.SystemSettingService;
 import com.chickiestudio.auth.dto.LoginRequest;
 import com.chickiestudio.auth.dto.LoginResponse;
 import com.chickiestudio.auth.dto.TokenResponse;
@@ -29,7 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(AuthController.class)
+@WebMvcTest({AuthController.class, AdminSystemSettingController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class})
 class AuthControllerTest {
 
@@ -38,6 +42,9 @@ class AuthControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockBean
+    private SystemSettingService systemSettingService;
 
     @MockBean
     private AuthService authService;
@@ -130,6 +137,9 @@ class AuthControllerTest {
     @WithMockUser(username = "adminuser", roles = {"ADMIN"})
     @DisplayName("getSystemSettings_whenAdmin_shouldReturn200")
     void getSystemSettings_whenAdmin_shouldReturn200() throws Exception {
+        SystemSettingsDto settings = TestServices.defaultSettings().getSettings();
+        when(systemSettingService.getSettings()).thenReturn(settings);
+
         mockMvc.perform(get("/api/admin/system-settings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.shopName").value("Chickie Studio"));

@@ -12,10 +12,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HeroBannerDto {
-    private Integer id;
+    private Long id;
     private String title;
     private String subtitle;
     private String imageUrl;
+    private String mobileImageUrl;
     private String altText;
     private String ctaText;
     private String ctaLink;

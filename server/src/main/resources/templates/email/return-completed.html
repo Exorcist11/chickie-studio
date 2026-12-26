@@ -39,9 +39,10 @@
             </div>
 
             <p>Chickie Studio chân thành cảm ơn bạn đã tin tưởng đồng hành cùng chúng tôi. Rất mong được tiếp tục phục vụ bạn trong những dịp tỏa sáng tiếp theo!</p>
+            <p style="text-align: center; margin-top: 24px;">Bạn hài lòng với trải nghiệm vừa rồi chứ? <a th:href="${reviewUrl}" style="color: #641D2B; font-weight: 600;">Gửi đánh giá cho Chickie Studio</a></p>
         </div>
         <div class="footer">
-            <p>Hotline: 0901 234 567 &bull; Email: cskh@chickiestudio.com &bull; Showroom Hà Nội</p>
+            <p>Hotline: <span th:text="${hotline}">0901234567</span></p>
         </div>
     </div>
 </body>

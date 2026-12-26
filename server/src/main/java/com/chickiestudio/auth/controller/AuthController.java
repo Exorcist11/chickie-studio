@@ -15,7 +15,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -80,16 +79,6 @@ public class AuthController {
                 "username", authentication.getName(),
                 "authorities", authentication.getAuthorities(),
                 "user", user
-        )));
-    }
-
-    @GetMapping("/admin/system-settings")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getSystemSettings() {
-        return ResponseEntity.ok(ApiResponse.success(Map.of(
-                "shopName", "Chickie Studio",
-                "depositRate", 0.5,
-                "laundryBufferDays", 2
         )));
     }
 

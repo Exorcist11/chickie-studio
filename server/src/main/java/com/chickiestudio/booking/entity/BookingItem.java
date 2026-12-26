@@ -59,4 +59,11 @@ public class BookingItem extends BaseEntity {
     @Column(name = "deposit_price", nullable = false, precision = 12, scale = 2)
     @Builder.Default
     private BigDecimal depositPrice = BigDecimal.ZERO;
+
+    /** Tên thành viên nhận món đồ trong đơn nhóm (BOK-008). */
+    @Column(name = "member_name", length = 100)
+    private String memberName;
+
+    @Column(name = "member_phone", length = 20)
+    private String memberPhone;
 }

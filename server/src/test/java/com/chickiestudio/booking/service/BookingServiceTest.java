@@ -1,5 +1,12 @@
 package com.chickiestudio.booking.service;
 
+import com.chickiestudio.customer.entity.Customer;
+import com.chickiestudio.customer.service.CustomerService;
+import com.chickiestudio.laundry.service.LaundryMaintenanceService;
+import com.chickiestudio.promotion.dto.CouponApplyResponse;
+import static org.mockito.Mockito.lenient;
+import com.chickiestudio.setting.service.SystemSettingService;
+import com.chickiestudio.support.TestServices;
 import com.chickiestudio.booking.dto.BookingResponse;
 import com.chickiestudio.booking.dto.BookingTrackingRequest;
 import com.chickiestudio.booking.dto.CreateBookingRequest;
@@ -26,7 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
@@ -74,7 +80,17 @@ class BookingServiceTest {
     @Mock
     private com.chickiestudio.notification.service.EmailNotificationService emailNotificationService;
 
-    @InjectMocks
+    @Mock
+    private BookingDiscountService discountService;
+
+    @Mock
+    private CustomerService customerService;
+
+    @Mock
+    private LaundryMaintenanceService laundryService;
+
+    private final SystemSettingService systemSettingService = TestServices.defaultSettings();
+
     private BookingService bookingService;
 
     private Product product;
@@ -85,6 +101,14 @@ class BookingServiceTest {
 
     @BeforeEach
     void setUp() {
+        bookingService = new BookingService(bookingRepository, bookingItemRepository, productVariantRepository,
+                productItemRepository, bookingStatusHistoryRepository, emailNotificationService,
+                new BookingAllocationService(productItemRepository, bookingItemRepository, systemSettingService),
+                discountService, customerService, laundryService, systemSettingService);
+        lenient().when(customerService.findOrCreateCustomer(any(), any(), any(), any()))
+                .thenReturn(Customer.builder().id(1L).build());
+        lenient().when(discountService.calculateOnlineDiscount(any(), any(), any()))
+                .thenReturn(new CouponApplyResponse(null, BigDecimal.ZERO, BigDecimal.ZERO));
         Category category = Category.builder()
                 .id(1L)
                 .name("Váy Thiết Kế")

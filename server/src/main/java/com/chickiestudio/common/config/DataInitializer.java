@@ -119,7 +119,7 @@ public class DataInitializer implements CommandLineRunner {
                     Category.builder()
                             .name("Phụ Kiện Chụp Ảnh")
                             .slug("phu-kien")
-                            .type(com.chickiestudio.category.entity.CategoryType.COSTUME)
+                            .type(com.chickiestudio.category.entity.CategoryType.ACCESSORY)
                             .description("Túi xách, nón cói, hoa lụa, phụ kiện phối đồ ấn tượng")
                             .iconUrl("ShoppingBag")
                             .displayOrder(5)

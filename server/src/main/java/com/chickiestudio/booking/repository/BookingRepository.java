@@ -2,14 +2,18 @@ package com.chickiestudio.booking.repository;
 
 import com.chickiestudio.booking.entity.Booking;
 import com.chickiestudio.booking.entity.BookingStatus;
+import com.chickiestudio.customer.dto.CustomerSpendingStats;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +25,30 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
     List<Booking> findByCustomerPhoneOrderByCreatedAtDesc(String customerPhone);
 
     boolean existsByBookingCode(String bookingCode);
+
+    /** Khóa đơn khi ghi nhận thanh toán tự động để không cộng tiền hai lần (PAY-005). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.bookingCode = :bookingCode")
+    Optional<Booking> findByBookingCodeForUpdate(@Param("bookingCode") String bookingCode);
+
+    List<Booking> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
+
+    /** Tổng số đơn và tổng chi tiêu chỉ tính đơn COMPLETED (CUS-001 BR-02). */
+    @Query("SELECT b.customerId AS customerId, COUNT(b) AS totalOrders, SUM(b.totalRentalPrice) AS totalSpent " +
+           "FROM Booking b WHERE b.customerId IN :customerIds " +
+           "AND b.status = com.chickiestudio.booking.entity.BookingStatus.COMPLETED GROUP BY b.customerId")
+    List<CustomerSpendingStats> sumCompletedByCustomerIds(@Param("customerIds") Collection<Long> customerIds);
+
+    List<Booking> findByStatusInAndRentalStartDateOrderByIdAsc(Collection<BookingStatus> statuses, LocalDate date);
+
+    List<Booking> findByStatusInAndRentalEndDateOrderByIdAsc(Collection<BookingStatus> statuses, LocalDate date);
+
+    List<Booking> findByStatusInAndRentalEndDateBeforeOrderByRentalEndDateAsc(Collection<BookingStatus> statuses, LocalDate date);
+
+    List<Booking> findByStatusAndHoldExpiresAtBetweenOrderByHoldExpiresAtAsc(
+            BookingStatus status, LocalDateTime from, LocalDateTime to);
+
+    long countByStatusIn(Collection<BookingStatus> statuses);
 
     /**
      * Tìm danh sách đơn thuê có trạng thái cụ thể và đã quá hạn ngày trả đồ (BOK-003).

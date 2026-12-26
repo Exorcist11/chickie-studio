@@ -26,7 +26,7 @@
         <div class="content">
             <div class="cancel-badge">&#9888; Đơn hàng đã tự động hủy do quá hạn thanh toán cọc</div>
             <p>Kính gửi <strong th:text="${customerName}">Quý khách</strong>,</p>
-            <p>Đơn đặt thuê <strong th:text="${bookingCode}">#BK...</strong> của bạn đã hết hạn thời gian giữ chỗ (60 phút kể từ lúc tạo đơn). Do hệ thống chưa ghi nhận giao dịch đặt cọc giữ slot, món đồ đã được tự động mở lại cho các khách hàng khác có nhu cầu.</p>
+            <p>Đơn đặt thuê <strong th:text="${bookingCode}">#BK...</strong> của bạn đã hết hạn thời gian giữ chỗ (<span th:text="${holdMinutes}">60</span> phút kể từ lúc tạo đơn). Do hệ thống chưa ghi nhận giao dịch đặt cọc giữ slot, món đồ đã được tự động mở lại cho các khách hàng khác có nhu cầu.</p>
             
             <div class="info-card">
                 <div class="row"><span>Mã đơn hàng:</span><strong th:text="${bookingCode}">#BK...</strong></div>
@@ -34,14 +34,14 @@
                 <div class="row"><span>Trạng thái đơn:</span><span style="color: #DC2626; font-weight: 600;">ĐÃ HỦY (CANCELLED)</span></div>
             </div>
 
-            <p>Nếu bạn vẫn có nhu cầu thuê mẫu trang phục này hoặc cần hỗ trợ giữ slot linh hoạt, vui lòng liên hệ ngay hotline <strong>0901 234 567</strong> hoặc truy cập website để đặt lại đơn mới.</p>
+            <p>Nếu bạn vẫn có nhu cầu thuê mẫu trang phục này hoặc cần hỗ trợ giữ slot linh hoạt, vui lòng liên hệ ngay hotline <strong><span th:text="${hotline}">0901234567</span></strong> hoặc truy cập website để đặt lại đơn mới.</p>
 
             <div style="text-align: center; margin-top: 24px;">
-                <a class="btn" href="https://chickiestudio.vn/thue-trang-phuc">Khám Phá BST Trang Phục Khác</a>
+                <a class="btn" th:href="${clientBaseUrl} + '/thue-trang-phuc'">Khám Phá BST Trang Phục Khác</a>
             </div>
         </div>
         <div class="footer">
-            <p>Hotline: 0901 234 567 &bull; Showroom Chickie Studio: 123 Đường Láng, Hà Nội</p>
+            <p>Hotline: <span th:text="${hotline}">0901234567</span> &bull; Showroom Chickie Studio: <span th:text="${shopAddress}">Showroom</span></p>
         </div>
     </div>
 </body>

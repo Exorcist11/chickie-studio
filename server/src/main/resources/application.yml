@@ -61,8 +61,19 @@ chickie:
     from-email: ${MAIL_FROM:dngngx2077@gmail.com}
     from-name: ${MAIL_FROM_NAME:Chickie Studio}
     enabled: ${MAIL_ENABLED:true}
+  client:
+    base-url: ${CLIENT_BASE_URL:http://localhost:3000}
+  server:
+    public-url: ${SERVER_PUBLIC_URL:http://localhost:8080}
+  payment:
+    vnpay: # Để trống tmn-code / hash-secret thì cổng VNPay tự tắt
+      tmn-code: ${VNPAY_TMN_CODE:}
+      hash-secret: ${VNPAY_HASH_SECRET:}
+      pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
   upload:
     dir: ${CHICKIE_UPLOAD_DIR:uploads}
   booking:
-    hold-duration-minutes: ${BOOKING_HOLD_DURATION_MINUTES:120}
     hold-cleanup-interval-ms: ${BOOKING_HOLD_CLEANUP_INTERVAL_MS:180000}
+    overdue-cron: ${BOOKING_OVERDUE_CRON:0 5 0 * * *}
+  notification:
+    reminder-cron: ${NOTIFICATION_REMINDER_CRON:0 0 8 * * *}

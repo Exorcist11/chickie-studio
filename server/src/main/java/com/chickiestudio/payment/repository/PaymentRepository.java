@@ -1,6 +1,7 @@
 package com.chickiestudio.payment.repository;
 
 import com.chickiestudio.payment.entity.Payment;
+import com.chickiestudio.payment.entity.PaymentMethod;
 import com.chickiestudio.payment.entity.PaymentStatus;
 import com.chickiestudio.payment.entity.TransactionType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByBookingIdOrderByCreatedAtDesc(Long bookingId);
 
     Optional<Payment> findByPaymentCode(String paymentCode);
+
+    boolean existsByPaymentMethodAndBankTransactionId(PaymentMethod paymentMethod, String bankTransactionId);
 
     @Query("SELECT COALESCE(SUM(p.amount), 0.00) FROM Payment p " +
             "WHERE p.booking.id = :bookingId " +
