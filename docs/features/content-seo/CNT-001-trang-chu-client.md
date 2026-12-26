@@ -10,7 +10,7 @@
 | **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & UI/UX Specialist |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CAT-001`, `CAT-005` |
 
 ---
@@ -105,3 +105,4 @@ flowchart TD
 | 2026-10-25 | Fullstack Dev & UI/UX Specialist | Hoàn tất Frontend Client: kết nối API SSR GET /api/public/home/featured, ProcessSteps 4 bước, FloatingContact hotline & Zalo, JSON-LD SEO, 273/273 unit tests & 16/16 Playwright pass | ✅ DONE |
 | 2026-10-25 | Fullstack Dev | Triển khai hoàn tất Backend: DTOs, HomeFeaturedService, PublicHomeController GET /api/public/home/featured, 195/195 tests pass | 🚧 IN_PROGRESS |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-26** (REOPENED → DONE): Trang chủ đọc banner, thông tin shop từ cấu hình.

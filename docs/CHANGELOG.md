@@ -7,6 +7,43 @@ Tất cả những thay đổi quan trọng của dự án **Chickie Studio** s�
 
 ## [Unreleased]
 
+- **Hoàn Thiện Các Tính Năng Còn Lại (✅ DONE, riêng PAY-005 🚧 IN_PROGRESS)**:
+  - **Tính năng mới**:
+    - `CAT-004`: Quản lý combo trên CRM (`/combos`), API công khai, trang `/combo` và `/combo/[slug]` cho khách chọn biến thể rồi đặt thuê. Migration V19.
+    - `CAT-007`: Gắn phụ kiện cho từng sản phẩm trên CRM, gợi ý và chọn thêm phụ kiện ngay trong form đặt thuê. Migration V21.
+    - `CAT-008`: Hàng đợi giặt ủi, sửa chữa (`/laundry`), nhật ký xử lý và cảnh báo món đồ sắp tới lịch thuê kế tiếp. Migration V20.
+    - `BOK-008`: Đơn nhóm kỷ yếu: nhập danh sách từ Excel, kiểm tra kho hàng loạt, bảng tổng hợp size. Migration V22. Phiếu soạn đồ xuất ra Excel thay vì PDF.
+    - `BOK-009`: Biên bản giao và nhận đồ có ảnh, chữ ký, ghi chú hiện trạng; khách xem lại ở trang tra cứu. Migration V23. API công khai dùng POST để số điện thoại không nằm trong URL. Đơn vẫn chuyển sang Đã giao được khi chưa lập biên bản.
+    - `BOK-010`: Đặt và hủy lịch thử đồ trên website (`/dat-lich-thu-do`), quản lý lịch hẹn trên CRM (`/fittings`). Migration V24. Có 12 khung giờ mỗi ngày từ 09:00, đặt trước tối đa 60 ngày, chọn tối đa 5 mẫu.
+    - `PAY-004`: Mã VietQR theo từng đơn ở biên nhận, trang tra cứu, email và CRM. Tài khoản nhận tiền lấy từ cấu hình shop. Ảnh QR lấy từ `img.vietqr.io`, chưa có phương án vẽ QR nội bộ khi dịch vụ này gián đoạn. Chưa nhập tài khoản thì không hiển thị QR.
+    - `CUS-001`: Hồ sơ khách gộp theo số điện thoại, lịch sử thuê và tổng chi tiêu trên CRM (`/customers`). Migration V18. Tổng chi tiêu đã trừ các khoản hoàn.
+    - `CUS-002`: Ghi chú nội bộ, chặn và bỏ chặn khách; cảnh báo khi khách trong danh sách đen đặt đơn. Migration V18.
+    - `CUS-003`: Quản lý mã giảm giá trên CRM (`/coupons`) và áp dụng trong form đặt thuê. Migration V25. Mã giảm giá không dùng chung với ưu đãi học sinh, sinh viên.
+    - `CUS-004`: Ưu đãi 10% cho học sinh, sinh viên khi tải ảnh thẻ; nhân viên duyệt trên CRM. Migration V26. Chỉ giảm trên món chính, không giảm trên phụ kiện.
+    - `RPT-001`: Trang tổng quan CRM với đơn mới, sắp giao, sắp trả, quá hạn và danh sách cần xử lý.
+    - `RPT-002`: Báo cáo doanh thu, dòng tiền theo ngày, tuần, tháng và xuất Excel. Khoản đền bù trừ thẳng vào cọc chưa được ghi thành phụ phí nên chưa vào doanh thu.
+    - `RPT-003`: Thống kê sản phẩm thuê nhiều, ít thuê và tỉ lệ sử dụng kho. Đơn đã trả và quá hạn được tính là lượt thuê.
+    - `CNT-003`: `generateMetadata` song ngữ cho mọi trang, `sitemap.xml`, `robots.txt`, JSON-LD cho cửa hàng, sản phẩm và bài viết. Trang chi tiết sản phẩm luôn đặt canonical về đường dẫn theo loại dịch vụ. Cần đặt `CLIENT_BASE_URL` đúng tên miền khi build.
+    - `CNT-004`: Soạn bài viết trên CRM, trang `/blog` và `/blog/[slug]` có mục lục. Migration V27.
+    - `CNT-005`: Soạn lookbook có ghim sản phẩm trên ảnh, khách bấm ghim để xem và thuê. Migration V28.
+    - `CNT-006`: Khách gửi đánh giá ở `/danh-gia`, nhân viên duyệt trên CRM, trang sản phẩm hiển thị điểm và ảnh thật. Migration V29. Chỉ nhận đánh giá khi đơn đã hoàn tất, mỗi đơn một lần.
+    - `SET-001`: Cấu hình thông tin shop, ngày đệm, tỉ lệ cọc, hạn giữ chỗ, tài khoản nhận tiền trên CRM; website khách đọc cùng nguồn. Migration V17. Tỉ lệ cọc chỉ áp dụng khi sản phẩm chưa có mức cọc riêng.
+    - `SET-002`: Quản lý banner trang chủ và dòng thông báo trên CRM. Migration V30.
+    - `PAY-005`: Tạo liên kết VNPay, xử lý IPN và trang quay về, kiểm tra chữ ký, chống ghi trùng. **MoMo chưa làm**: chưa có đặc tả API và thông tin merchant. VNPay chưa chạy thử với sandbox thật vì chưa có `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`; khi chưa cấu hình, website ẩn nút VNPay.
+  - **Tính năng cũ được làm lại (REOPENED → DONE)**:
+    - `BOK-001`: Số ngày thuê tính cả ngày trả cho khớp với máy chủ; form thêm phụ kiện, mã giảm giá, ưu đãi sinh viên; biên nhận dùng mã VietQR thật, bỏ tài khoản ngân hàng mẫu và đơn giả khi máy chủ lỗi.
+    - `BOK-005`: Trang tra cứu hiển thị VietQR theo cấu hình shop và biên bản giao nhận.
+    - `CAT-006`: Trang sản phẩm hiển thị đánh giá thật thay cho điểm và số lượt thuê mẫu.
+    - `CNT-001`: Trang chủ đọc banner, thông tin shop từ cấu hình.
+    - `CNT-002`: Thông tin liên hệ, giờ mở cửa lấy từ cấu hình; form liên hệ sao chép lời nhắn rồi mở Zalo của shop, không còn báo gửi thành công giả.
+    - `SET-003`: Thử lại tối đa 3 lần (1, 5, 15 giây) khi mất kết nối máy chủ email; thêm email biên bản giao nhận và lịch thử đồ; CRM xem lịch sử và gửi lại email.
+  - **Sửa lỗi giao diện**:
+    - Các lớp màu có độ trong suốt như `bg-warm-white/90`, `border-line/60` trước đây không được Tailwind sinh ra ở cả Client và CRM; màu thương hiệu nay khai báo qua biến `--color-*-rgb`.
+    - Đầu trang Client không còn tràn ngang trên điện thoại và máy tính bảng; ẩn nút yêu thích, tài khoản vì chưa có chức năng.
+    - Thêm thư viện `sharp` để tối ưu ảnh hoạt động khi chạy bản standalone.
+  - **Cấu hình mới trong `docker-compose.yml`**: `CLIENT_BASE_URL`, `SERVER_PUBLIC_URL`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, múi giờ `Asia/Ho_Chi_Minh`.
+  - **Kiểm thử**: Server 465 test (dòng 96%, nhánh 81%), CRM 502 test (dòng 96.8%, nhánh 88.9%), Client 533 test (dòng 96.5%, nhánh 87%), Playwright CRM 24 và Client 31. Migration V1 đến V30 đã chạy trên MariaDB, chưa chạy trên MySQL 8.
+
 - **Chuẩn Hóa Design System Giai Đoạn P2: Hợp Nhất Button Variants/Sizes & Token destructive/danger (UI-P2 - ✅ DONE)**:
   - **Hợp Nhất Toàn Diện Component `Button` Giữa Client & CRM**:
     - Mở rộng `buttonVariants` trong `client/src/components/ui/Button/Button.tsx` để đồng bộ 100% với CRM: bổ sung các variants `outline`, `ghost`, `destructive` và các kích cỡ `default`, `lg`, `icon`.

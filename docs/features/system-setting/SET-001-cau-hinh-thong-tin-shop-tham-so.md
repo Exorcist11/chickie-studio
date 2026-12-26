@@ -7,10 +7,10 @@
 | **Module** | SET (System Setting) |
 | **Phạm vi** | CRM, SERVER, CLIENT |
 | **Ưu tiên** | P1 - Vận hành cốt lõi |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & Tech Lead |
-| **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `AUTH-002`, `BOK-002`, `BOK-007`, `PAY-001` |
 
 ---
@@ -27,6 +27,7 @@
 9. [Tiêu Chí Nghiệm Thu (Acceptance Criteria)](#9-tiêu-chí-nghiệm-thu-acceptance-criteria)
 10. [Kế Hoạch Kiểm Thử](#10-kế-hoạch-kiểm-thử)
 11. [Checklist Hoàn Thành (Definition of Done)](#11-checklist-hoàn-thành-definition-of-done)
+12. [Nhật Ký Thực Hiện](#12-nhật-ký-thực-hiện)
 
 ---
 
@@ -272,9 +273,15 @@ INSERT INTO `system_settings` (`setting_key`, `setting_value`, `data_type`, `des
 ---
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Soạn thảo và phê duyệt tài liệu đặc tả `SET-001` (đã xong).
-- [ ] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
-- [ ] Tái sử dụng component nhập liệu và modal chuẩn.
-- [ ] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
-- [ ] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
-- [ ] Ghi nhận thay đổi vào `CHANGELOG.md`.
+- [x] Soạn thảo và phê duyệt tài liệu đặc tả `SET-001` (đã xong).
+- [x] Cập nhật bảng theo dõi trong [docs/FEATURES.md](../../FEATURES.md).
+- [x] Tái sử dụng component nhập liệu và modal chuẩn.
+- [x] Không sử dụng inline CSS, 100% tuân thủ CSS Modules / SCSS / Tailwind.
+- [x] Kiểm thử tự động đạt độ bao phủ $\ge 80\%$.
+- [x] Ghi nhận thay đổi vào `CHANGELOG.md`.
+
+---
+
+## 12. Nhật Ký Thực Hiện
+- **2026-12-26**: Cấu hình thông tin shop, ngày đệm, tỉ lệ cọc, hạn giữ chỗ, tài khoản nhận tiền trên CRM; website khách đọc cùng nguồn. Migration V17.
+  - Khác với đặc tả hoặc cần lưu ý: Tỉ lệ cọc chỉ áp dụng khi sản phẩm chưa có mức cọc riêng.

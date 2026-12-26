@@ -10,7 +10,7 @@
 | **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & UI/UX Specialist |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CNT-007` |
 
 ---
@@ -89,3 +89,4 @@ flowchart LR
 |---|---|---|---|
 | 2026-10-25 | Fullstack Dev & UI/UX Specialist | Hoàn thành toàn diện: Bộ component Accordion & Breadcrumbs; 4 routes tĩnh SSG (/chinh-sach-thue-do, /faq, /gioi-thieu, /lien-he); bộ từ điển song ngữ; 354 unit tests pass & 4/4 Playwright E2E tests pass 100% | ✅ DONE |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-26** (REOPENED → DONE): Thông tin liên hệ, giờ mở cửa lấy từ cấu hình; form liên hệ sao chép lời nhắn rồi mở Zalo của shop, không còn báo gửi thành công giả.

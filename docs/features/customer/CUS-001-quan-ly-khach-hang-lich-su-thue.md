@@ -7,10 +7,10 @@
 | **Module** | CUS (Customer) |
 | **Phạm vi** | CRM, SERVER |
 | **Ưu tiên** | P0 - MVP |
-| **Trạng thái** | 📝 SPEC |
+| **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev |
-| **Ngày bắt đầu** | - |
-| **Ngày hoàn thành** | - |
+| **Ngày bắt đầu** | 2026-12-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `AUTH-001`, `BOK-001` |
 
 ---
@@ -114,13 +114,15 @@ CREATE TABLE `customers` (
 - **Mục tiêu Coverage**: $\ge 80\%$.
 
 ## 11. Checklist Hoàn Thành (Definition of Done)
-- [ ] Xử lý chống trùng lặp dữ liệu khách hàng theo SĐT.
-- [ ] Tái sử dụng `DataTable` và Drawer.
-- [ ] Đầy đủ i18n cho tiếng Việt và tiếng Anh.
-- [ ] Test coverage $\ge 80\%$.
-- [ ] Cập nhật `docs/FEATURES.md` và `docs/CHANGELOG.md`.
+- [x] Xử lý chống trùng lặp dữ liệu khách hàng theo SĐT.
+- [x] Tái sử dụng `DataTable` và Drawer.
+- [x] Đầy đủ i18n cho tiếng Việt và tiếng Anh.
+- [x] Test coverage $\ge 80\%$.
+- [x] Cập nhật `docs/FEATURES.md` và `docs/CHANGELOG.md`.
 
 ## 12. Nhật Ký Thực Hiện
 | Ngày | Người thực hiện | Nội dung thay đổi | Trạng thái mới |
 |---|---|---|---|
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-26**: Hồ sơ khách gộp theo số điện thoại, lịch sử thuê và tổng chi tiêu trên CRM (`/customers`). Migration V18.
+  - Khác với đặc tả hoặc cần lưu ý: Tổng chi tiêu đã trừ các khoản hoàn.

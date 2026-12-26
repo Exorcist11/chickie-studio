@@ -10,7 +10,7 @@
 | **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Frontend Lead / Fullstack Dev |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-25 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CAT-002`, `CAT-003` |
 
 ---
@@ -115,4 +115,4 @@ CREATE INDEX `idx_booking_items_dates` ON `booking_items` (`product_item_id`, `r
 |---|---|---|---|
 | 2026-10-25 | Fullstack Dev | Hoàn thành toàn diện: V8 Migration Flyway, Backend API GET /api/public/products/{idOrSlug}/availability tính toán đệm giặt ủi bufferDays, Client AvailabilityCalendar lưới 7 ngày chọn dải ngày, SizeGuideModal bảng quy đổi kích cỡ chuẩn 3 trụ cột, StickyBottomCta mobile view, test coverage đạt 94.9%, 10/10 Playwright E2E pass | ✅ DONE |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
-
+- **2026-12-26** (REOPENED → DONE): Trang sản phẩm hiển thị đánh giá thật thay cho điểm và số lượt thuê mẫu.

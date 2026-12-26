@@ -10,7 +10,7 @@
 | **Trạng thái** | ✅ DONE |
 | **Người phụ trách** | Fullstack Dev & UI/UX Specialist |
 | **Ngày bắt đầu** | 2026-10-25 |
-| **Ngày hoàn thành** | 2026-10-26 |
+| **Ngày hoàn thành** | 2026-12-26 |
 | **Phụ thuộc** | `CAT-006`, `BOK-002`, `SET-003` |
 
 ---
@@ -180,3 +180,4 @@ CREATE TABLE `booking_items` (
 | 2026-10-25 | Tech Lead | Đánh dấu thực hiện lại: Bổ sung trường Email khách hàng trên Client & Server, kích hoạt gửi Email xác nhận tự động (thay thế Zalo/SMS) | 🔄 REOPENED |
 | 2026-10-25 | Fullstack Dev | Hoàn thành toàn diện BOK-001 (phiên bản ban đầu không có email): API POST/GET, Client BookingForm UX Pro Max, Success Receipt page | ✅ DONE (Cũ) |
 | 2026-10-24 | Tech Lead | Soạn thảo tài liệu đặc tả ban đầu | 📝 SPEC |
+- **2026-12-26** (REOPENED → DONE): Số ngày thuê tính cả ngày trả cho khớp với máy chủ; form thêm phụ kiện, mã giảm giá, ưu đãi sinh viên; biên nhận dùng mã VietQR thật, bỏ tài khoản ngân hàng mẫu và đơn giả khi máy chủ lỗi.

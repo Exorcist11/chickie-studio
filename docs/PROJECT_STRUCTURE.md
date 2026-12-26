@@ -13,7 +13,7 @@ chickie-studio/
 │   ├── .agent/                         # Quy tắc viết tài liệu, Mermaid, DoD
 │   ├── PROJECT_DESCRIPTION.md          # Mô tả nghiệp vụ tổng quan dự án
 │   ├── PROJECT_STRUCTURE.md            # Cấu trúc dự án hiện tại
-│   ├── FEATURES.md                     # Bảng tổng quan 44 tính năng & theo dõi tiến độ
+│   ├── FEATURES.md                     # Bảng tổng quan 50 tính năng & theo dõi tiến độ
 │   ├── features/                       # Hồ sơ đặc tả chi tiết từng tính năng
 │   │   ├── _TEMPLATE.md                # Biểu mẫu chuẩn cho một tính năng
 │   │   ├── auth/                       # Module Xác thực & Phân quyền (AUTH)
@@ -74,6 +74,13 @@ chickie-studio/
         │   │   ├── booking/            # Đơn thuê, thuật toán chống trùng lịch
         │   │   ├── payment/            # Thanh toán, cọc
         │   │   ├── customer/           # Khách hàng & lịch sử thuê
+        │   │   ├── fitting/            # Lịch hẹn thử đồ tại showroom
+        │   │   ├── laundry/            # Hàng đợi giặt ủi, sửa chữa
+        │   │   ├── promotion/          # Mã giảm giá, ưu đãi học sinh sinh viên
+        │   │   ├── content/            # Blog, lookbook, đánh giá, banner
+        │   │   ├── notification/       # Email tự động & lịch sử gửi
+        │   │   ├── setting/            # Cấu hình shop
+        │   │   ├── upload/             # Tải ảnh lên
         │   │   └── report/             # Báo cáo, thống kê
         │   └── resources/
         │       └── db/migration/       # Flyway SQL migrations (V{n}__*.sql)
