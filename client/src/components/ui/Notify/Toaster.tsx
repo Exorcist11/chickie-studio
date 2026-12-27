@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { notify, ToastItem, NotifyVariant } from "./notify";
@@ -30,6 +31,7 @@ interface ToastToastProps {
 }
 
 const ToastElement: React.FC<ToastToastProps> = ({ toast, onDismiss }) => {
+  const t = useTranslations("ui");
   const [isPaused, setIsPaused] = React.useState(false);
   const remainingTimeRef = React.useRef(toast.duration);
   const startTimeRef = React.useRef<number>(Date.now());
@@ -73,7 +75,7 @@ const ToastElement: React.FC<ToastToastProps> = ({ toast, onDismiss }) => {
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="Đóng thông báo"
+        aria-label={t("closeNotice")}
         className="text-ink-muted hover:text-ink p-1 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
       >
         <X className="w-4 h-4" />
@@ -86,6 +88,7 @@ export const Toaster: React.FC<ToasterProps> = ({
   position = "top-right",
   className,
 }) => {
+  const t = useTranslations("ui");
   const [toasts, setToasts] = React.useState<ToastItem[]>([]);
 
   React.useEffect(() => {
@@ -106,7 +109,7 @@ export const Toaster: React.FC<ToasterProps> = ({
 
   return (
     <div
-      aria-label="Khu vực thông báo"
+      aria-label={t("notices")}
       className={cn(
         "fixed z-50 flex flex-col gap-2 pointer-events-none p-4",
         positionClasses[position] || positionClasses["top-right"],

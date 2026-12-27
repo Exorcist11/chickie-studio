@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -13,14 +16,18 @@ export interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = "Đã xảy ra lỗi kết nối",
-  description = "Không thể tải dữ liệu vào lúc này. Vui lòng kiểm tra đường truyền mạng hoặc thử lại.",
+  title: titleProp,
+  description: descriptionProp,
   icon,
   onRetry,
-  retryText = "Thử lại",
+  retryText: retryTextProp,
   action,
   className,
 }) => {
+  const t = useTranslations("ui.error");
+  const title = titleProp ?? t("title");
+  const description = descriptionProp ?? t("desc");
+  const retryText = retryTextProp ?? t("retry");
   return (
     <div
       role="alert"

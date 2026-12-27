@@ -59,4 +59,9 @@ describe("ProductCard component", () => {
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it("đặt ảnh trong khung có position relative để ảnh fill đúng kích thước", () => {
+    render(<ProductCard id="1" slug="vay-thu" name="Váy thử" price={100000} imageUrl="/a.jpg" />);
+    expect(screen.getByAltText("Váy thử").parentElement).toHaveClass("relative");
+  });
 });

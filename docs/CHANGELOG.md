@@ -7,6 +7,13 @@ Tất cả những thay đổi quan trọng của dự án **Chickie Studio** s�
 
 ## [Unreleased]
 
+- **Nâng Cấp Thư Viện, Bỏ Nội Dung Mẫu Và Dịch Nốt Bản Tiếng Anh (✅ DONE)**:
+  - **Thư viện**: Client lên Next.js 16, React 19, next-intl 4, Zod 4; CRM lên React Router 7, Zod 4. `npm audit --omit=dev` không còn lỗ hổng ở cả hai. `src/middleware.ts` đổi thành `src/proxy.ts` theo Next.js 16. Công cụ chỉ dùng khi phát triển (Vitest, Vite) vẫn còn cảnh báo.
+  - **Nội dung mẫu** (`CNT-001`, `CNT-002`, `SET-002`): bỏ lời cảm nhận tự chế ở server và ở dữ liệu dự phòng của client; mục cảm nhận chỉ hiện khi có đánh giá thật được ghim. Bỏ các số liệu chưa có nguồn (200+ mẫu, 5,000+ khách, 4.9/5, 100%). Khi chưa có banner, API trả danh sách rỗng và client hiện ảnh mặc định theo ngôn ngữ.
+  - **Bộ lọc size và màu** (`CAT-005`): trước đây bấm vào không lọc gì. API danh sách trả thêm `type` và `variants`; bộ lọc dùng size, màu thật và lọc theo từng biến thể trong danh sách đã tải. Bỏ ô màu giả trên thẻ sản phẩm.
+  - **Thẻ sản phẩm**: khung link bọc ảnh có `position: relative`, hết cảnh báo ảnh `fill` của Next.js.
+  - **Đa ngôn ngữ** (`CNT-007`): chuyển chữ viết cứng của client sang `vi.json` và `en.json`. Sửa lỗi link nội bộ đưa khách đang xem tiếng Anh về tiếng Việt. Tên và mô tả sản phẩm, danh mục vẫn theo dữ liệu tiệm nhập, chưa có trường tiếng Anh.
+
 - **Checklist Triển Khai Hệ Thống (DOCS - ✅ DONE)**: Thêm `docs/DEPLOYMENT_CHECKLIST.md` để agent và người vận hành kiểm tra trước, trong và sau khi triển khai.
 
 - **Chuyển Mật Khẩu Ra Biến Môi Trường (SECURITY - ✅ DONE)**:

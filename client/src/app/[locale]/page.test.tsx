@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
+import { getHomeFeaturedData } from "@/lib/api/home";
 import HomePage from "./page";
 
 vi.mock("@/lib/api/home", () => ({
@@ -55,9 +56,11 @@ vi.mock("@/lib/api/product", () => ({
   formatImageUrl: (url: string) => url,
 }));
 
+const params = Promise.resolve({ locale: "vi" });
+
 describe("HomePage Component", () => {
   it("renders HomePage with all key sections properly", async () => {
-    const Component = await HomePage();
+    const Component = await HomePage({ params });
     render(Component);
 
     // 1. Hero
@@ -85,5 +88,34 @@ describe("HomePage Component", () => {
       name: /Nhắn tin tư vấn trực tiếp qua Zalo/i,
     });
     expect(zaloLink).toBeInTheDocument();
+  });
+
+  it("ẩn mục cảm nhận khi chưa có đánh giá thật và giữ nội dung API cho dịch vụ chưa có bản dịch", async () => {
+    vi.mocked(getHomeFeaturedData).mockResolvedValueOnce({
+      heroBanners: [],
+      categories: [],
+      topProducts: [],
+      services: [
+        { key: "makeup", title: "Trang điểm", description: "Tại tiệm", imageUrl: "/a.jpg", link: "" },
+      ],
+      rentalSteps: [],
+      testimonials: [],
+    });
+    render(await HomePage({ params }));
+
+    expect(screen.queryByText("Cảm Nhận Từ Khách Hàng")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trang điểm" })).toBeInTheDocument();
+  });
+
+  it("hiện đánh giá thật không có ảnh đại diện mà không chèn ảnh minh họa", async () => {
+    const data = await getHomeFeaturedData();
+    vi.mocked(getHomeFeaturedData).mockResolvedValueOnce({
+      ...data,
+      testimonials: [{ ...data.testimonials[0], avatarUrl: null }],
+    });
+    render(await HomePage({ params }));
+
+    expect(screen.getByText("Nguyễn Thị Mai")).toBeInTheDocument();
+    expect(screen.queryByAltText("Ảnh khách hàng Nguyễn Thị Mai")).not.toBeInTheDocument();
   });
 });

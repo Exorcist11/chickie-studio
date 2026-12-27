@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { FolderOpen } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -11,12 +14,14 @@ export interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  title = "Không có dữ liệu",
+  title: titleProp,
   description,
   icon,
   action,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const title = titleProp ?? t("empty");
   return (
     <div
       className={cn(

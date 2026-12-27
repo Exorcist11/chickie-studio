@@ -5,7 +5,7 @@ import { AboutClientPage } from "./AboutClientPage";
 import { I18nProvider } from "@/components/providers/I18nProvider";
 
 describe("AboutClientPage", () => {
-  it("renders brand story, stats, core values, showroom and CTA buttons", () => {
+  it("renders brand story, core values, showroom and CTA buttons", () => {
     render(
       <I18nProvider>
         <AboutClientPage />
@@ -14,9 +14,8 @@ describe("AboutClientPage", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Về Chickie Studio");
     expect(screen.getByText("More Than Just A Dress")).toBeInTheDocument();
-    expect(screen.getByText("200+")).toBeInTheDocument();
-    expect(screen.getByText("Mẫu thiết kế độc quyền")).toBeInTheDocument();
-    expect(screen.getByText("5,000+")).toBeInTheDocument();
+    // Không công bố số liệu khi chưa có nguồn
+    expect(screen.queryByText(/200\+|5,000\+|4\.9\/5/)).not.toBeInTheDocument();
 
     expect(screen.getByText("Giá Trị Cốt Lõi Của Chúng Mình")).toBeInTheDocument();
     expect(screen.getByText("Chất Lượng Vượt Trội")).toBeInTheDocument();

@@ -53,7 +53,7 @@ test.describe("Static Content Pages (CNT-002)", () => {
     await expect(faqBtn).toBeVisible();
   });
 
-  test("trang giới thiệu: hiển thị câu chuyện thương hiệu, chỉ số thống kê và giá trị cốt lõi", async ({ page }) => {
+  test("trang giới thiệu: hiển thị câu chuyện thương hiệu và giá trị cốt lõi", async ({ page }) => {
     await page.goto("/gioi-thieu");
 
     await expect(page.getByRole("banner")).toBeVisible();
@@ -62,10 +62,8 @@ test.describe("Static Content Pages (CNT-002)", () => {
     );
     await expect(page.getByRole("heading", { name: "More Than Just A Dress" })).toBeVisible();
 
-    // Kiểm tra các chỉ số thống kê
-    await expect(page.getByText("200+")).toBeVisible();
-    await expect(page.getByText("5,000+")).toBeVisible();
-    await expect(page.getByText("100%", { exact: true })).toBeVisible();
+    // Không công bố số liệu khi chưa có nguồn
+    await expect(page.getByText(/200\+|5,000\+/)).toHaveCount(0);
 
     // Kiểm tra nút CTA dẫn tới danh sách sản phẩm
     const exploreBtn = page.getByRole("link", { name: /Xem bộ sưu tập váy/i });

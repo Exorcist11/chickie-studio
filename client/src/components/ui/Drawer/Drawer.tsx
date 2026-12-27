@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -29,6 +30,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   closeOnBackdrop = true,
   className,
 }) => {
+  const t = useTranslations("ui");
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const previousActiveElement = React.useRef<HTMLElement | null>(null);
   const titleId = React.useId();
@@ -153,7 +155,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng ngăn kéo"
+              aria-label={t("closeDrawer")}
               className="text-ink-muted hover:text-ink p-1.5 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <X className="w-5 h-5" />
@@ -166,7 +168,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng ngăn kéo"
+              aria-label={t("closeDrawer")}
               className="text-ink-muted hover:text-ink p-1.5 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <X className="w-5 h-5" />

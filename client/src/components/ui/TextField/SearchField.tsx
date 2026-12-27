@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Search, X } from "lucide-react";
 import { TextField, type TextFieldProps } from "./TextField";
 
@@ -13,14 +16,17 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
   (
     {
       onClear,
-      clearLabel = "Xóa nội dung tìm kiếm",
+      clearLabel: clearLabelProp,
       value,
       endIcon,
-      placeholder = "Tìm kiếm...",
+      placeholder: placeholderProp,
       ...props
     },
     ref
   ) => {
+    const t = useTranslations("ui");
+    const clearLabel = clearLabelProp ?? t("clearSearch");
+    const placeholder = placeholderProp ?? t("search");
     const hasValue = value !== undefined && String(value).length > 0;
 
     const clearButton = onClear && hasValue ? (

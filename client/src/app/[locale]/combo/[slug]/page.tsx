@@ -11,12 +11,13 @@ import { formatVnd } from "@/lib/format";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface ComboDetailPageProps {
-  params: { locale: string; slug: string };
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateMetadata({
-  params: { locale, slug },
+  params,
 }: ComboDetailPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
   const combo = await getCombo(slug);
   if (!combo) return { robots: { index: false } };
   return buildPageMetadata({
@@ -28,7 +29,8 @@ export async function generateMetadata({
   });
 }
 
-export default async function ComboDetailPage({ params: { locale, slug } }: ComboDetailPageProps) {
+export default async function ComboDetailPage({ params }: ComboDetailPageProps) {
+  const { locale, slug } = await params;
   const [t, combo] = await Promise.all([
     getTranslations({ locale, namespace: "combo" }),
     getCombo(slug),
@@ -40,7 +42,7 @@ export default async function ComboDetailPage({ params: { locale, slug } }: Comb
       <Header />
       <main className="flex-1 py-8 md:py-12">
         <Container className="space-y-6">
-          <Breadcrumbs items={[{ label: t("breadcrumb"), href: `/${locale}/combo` }, { label: combo.name }]} homeHref={`/${locale}`} homeLabel={t("home")} />
+          <Breadcrumbs items={[{ label: t("breadcrumb"), href: "/combo" }, { label: combo.name }]} homeLabel={t("home")} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div className="space-y-6">
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-ivory">

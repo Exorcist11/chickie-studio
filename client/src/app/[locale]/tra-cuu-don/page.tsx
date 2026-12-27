@@ -6,10 +6,11 @@ import { TrackingClientPage } from "./TrackingClientPage";
 import { TrackingSkeleton } from "@/components/features/tracking";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.tracking" });
   return buildPageMetadata({
     locale,

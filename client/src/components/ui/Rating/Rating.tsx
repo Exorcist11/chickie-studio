@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -17,10 +20,12 @@ export const Rating: React.FC<RatingProps> = ({
   reviewCount,
   showCount = true,
   size = "sm",
-  reviewLabel = "đánh giá",
+  reviewLabel: reviewLabelProp,
   className,
   ...props
 }) => {
+  const t = useTranslations("ui.rating");
+  const reviewLabel = reviewLabelProp ?? t("reviews");
   const iconSize = size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4";
   const textSize = size === "sm" ? "text-xs" : "text-sm";
 
@@ -28,7 +33,11 @@ export const Rating: React.FC<RatingProps> = ({
     <div
       role="img"
       className={cn("inline-flex items-center gap-1.5 select-none", className)}
-      aria-label={`Đánh giá ${score} trên ${maxScore} sao${reviewCount ? ` với ${reviewCount} ${reviewLabel}` : ""}`}
+      aria-label={
+        reviewCount
+          ? t("labelWithCount", { score, max: maxScore, count: reviewCount, reviews: reviewLabel })
+          : t("label", { score, max: maxScore })
+      }
       {...props}
     >
       <div className="flex items-center text-gold" aria-hidden="true">

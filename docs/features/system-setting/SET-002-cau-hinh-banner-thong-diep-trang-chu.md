@@ -69,7 +69,7 @@ sequenceDiagram
 ---
 
 ## 4. Luồng Ngoại Lệ và Trường Hợp Biên
-- **Không có banner nào được kích hoạt**: Trang chủ tự động hiển thị banner tĩnh mặc định của tiệm.
+- **Không có banner nào được kích hoạt**: API trả danh sách rỗng, client tự hiển thị banner tĩnh mặc định theo ngôn ngữ đang xem.
 
 ---
 
@@ -138,3 +138,4 @@ CREATE TABLE `hero_banners` (
 
 ## 12. Nhật Ký Thực Hiện
 - **2026-12-26**: Quản lý banner trang chủ và dòng thông báo trên CRM. Migration V30.
+- **2026-12-27** (REOPENED → DONE): Chưa có banner thì API trả rỗng, client hiện ảnh mặc định theo ngôn ngữ.

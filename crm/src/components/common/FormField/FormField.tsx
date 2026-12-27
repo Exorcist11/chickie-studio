@@ -20,7 +20,7 @@ export const createZodValidator = (schema: ZodType<unknown>) => {
       return Promise.resolve();
     } catch (err) {
       const zodErr = err as ZodError;
-      const firstError = zodErr.errors?.[0]?.message || "Dữ liệu không hợp lệ";
+      const firstError = zodErr.issues?.[0]?.message || "Dữ liệu không hợp lệ";
       return Promise.reject(new Error(firstError));
     }
   };

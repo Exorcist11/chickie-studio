@@ -11,16 +11,19 @@ import { buildPageMetadata } from "@/lib/seo";
 const WISHLIST_PRODUCT_LIMIT = 100;
 
 interface FittingPageProps {
-  params: { locale: string };
-  searchParams?: { product?: string };
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ product?: string }>;
 }
 
-export async function generateMetadata({ params: { locale } }: FittingPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: FittingPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.fitting" });
   return buildPageMetadata({ locale, path: "/dat-lich-thu-do", title: t("title"), description: t("description") });
 }
 
-export default async function FittingPage({ params: { locale }, searchParams }: FittingPageProps) {
+export default async function FittingPage({ params, searchParams }: FittingPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
   const [t, products] = await Promise.all([
     getTranslations({ locale, namespace: "fitting" }),
     getPublicProducts({ type: "costume", size: WISHLIST_PRODUCT_LIMIT }),
@@ -33,7 +36,7 @@ export default async function FittingPage({ params: { locale }, searchParams }: 
         <PageIntro icon={CalendarCheck} badge={t("badge")} title={t("title")} description={t("subtitle")} />
         <Section spacing="compact">
           <Container className="max-w-3xl">
-            <FittingForm products={products.content} initialProductId={Number(searchParams?.product) || undefined} />
+            <FittingForm products={products.content} initialProductId={Number(query?.product) || undefined} />
           </Container>
         </Section>
       </main>

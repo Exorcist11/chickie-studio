@@ -7,16 +7,19 @@ import { FittingCancelForm } from "@/components/features/fitting";
 import { Container, Footer, Header, Section } from "@/components/ui";
 
 interface CancelFittingPageProps {
-  params: { locale: string };
-  searchParams?: { code?: string };
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ code?: string }>;
 }
 
-export async function generateMetadata({ params: { locale } }: CancelFittingPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CancelFittingPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.cancelFitting" });
   return { title: t("title"), robots: { index: false } };
 }
 
-export default async function CancelFittingPage({ params: { locale }, searchParams }: CancelFittingPageProps) {
+export default async function CancelFittingPage({ params, searchParams }: CancelFittingPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
   const t = await getTranslations({ locale, namespace: "fitting" });
   return (
     <div className="min-h-screen flex flex-col bg-warm-white text-ink">
@@ -25,7 +28,7 @@ export default async function CancelFittingPage({ params: { locale }, searchPara
         <PageIntro icon={CalendarX} badge={t("badge")} title={t("cancelTitle")} description={t("cancelSubtitle")} />
         <Section spacing="compact">
           <Container className="max-w-xl">
-            <FittingCancelForm initialCode={searchParams?.code} />
+            <FittingCancelForm initialCode={query?.code} />
           </Container>
         </Section>
       </main>

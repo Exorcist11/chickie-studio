@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
-import middleware from "./middleware";
+import proxy from "./proxy";
 
 // Mock next-intl/middleware
 vi.mock("next-intl/middleware", () => {
@@ -13,10 +13,10 @@ vi.mock("next-intl/middleware", () => {
   };
 });
 
-describe("Client middleware", () => {
+describe("Client proxy", () => {
   it("redirects unsupported 2-letter locale prefix to default locale vi", () => {
     const req = new NextRequest("http://localhost:3000/fr/products");
-    const res = middleware(req);
+    const res = proxy(req);
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe("http://localhost:3000/vi/products");
@@ -24,7 +24,7 @@ describe("Client middleware", () => {
 
   it("redirects unsupported 2-letter root locale /ja to /vi", () => {
     const req = new NextRequest("http://localhost:3000/ja");
-    const res = middleware(req);
+    const res = proxy(req);
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe("http://localhost:3000/vi");
@@ -32,14 +32,14 @@ describe("Client middleware", () => {
 
   it("passes valid locale /vi/products to intlMiddleware", () => {
     const req = new NextRequest("http://localhost:3000/vi/products");
-    const res = middleware(req);
+    const res = proxy(req);
 
     expect(res.status).toBe(200);
   });
 
   it("passes valid locale /en/products to intlMiddleware", () => {
     const req = new NextRequest("http://localhost:3000/en/products");
-    const res = middleware(req);
+    const res = proxy(req);
 
     expect(res.status).toBe(200);
   });

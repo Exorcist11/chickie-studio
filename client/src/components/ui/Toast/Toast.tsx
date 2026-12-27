@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -34,6 +37,7 @@ export const Toast: React.FC<ToastProps> = ({
   onClose,
   className,
 }) => {
+  const t = useTranslations("ui");
   return (
     <div
       role="alert"
@@ -52,7 +56,7 @@ export const Toast: React.FC<ToastProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Đóng thông báo"
+          aria-label={t("closeNotice")}
           className="text-ink-muted hover:text-ink p-1 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
         >
           <X className="w-4 h-4" />

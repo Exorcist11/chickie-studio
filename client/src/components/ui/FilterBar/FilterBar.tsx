@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Search, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "../Button";
@@ -32,7 +33,7 @@ export interface FilterBarProps {
 
 export const FilterBar: React.FC<FilterBarProps> = ({
   search = "",
-  searchPlaceholder = "Tìm kiếm trang phục, mã đầm...",
+  searchPlaceholder: searchPlaceholderProp,
   onSearchChange,
   categories = [],
   selectedCategory,
@@ -44,6 +45,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   extraActions,
   className,
 }) => {
+  const t = useTranslations("ui.filter");
+  const searchPlaceholder = searchPlaceholderProp ?? t("placeholder");
   const [internalSearch, setInternalSearch] = React.useState(search);
 
   React.useEffect(() => {
@@ -70,7 +73,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   return (
     <div
       role="search"
-      aria-label="Bộ lọc tìm kiếm và sắp xếp"
+      aria-label={t("label")}
       className={cn(
         "flex flex-col gap-3.5 p-4 bg-warm-white rounded-card border border-line shadow-card",
         className
@@ -99,7 +102,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <button
               type="button"
               onClick={handleClearSearch}
-              aria-label="Xóa nội dung tìm kiếm"
+              aria-label={t("clear")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink p-0.5 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy"
             >
               <X className="w-4 h-4" />
@@ -111,7 +114,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {sortOptions.length > 0 && (
           <div className="flex items-center gap-2 shrink-0">
             <label htmlFor="chickie-filter-sort" className="sr-only">
-              Sắp xếp theo
+              {t("sortBy")}
             </label>
             <div className="relative">
               <SlidersHorizontal
@@ -144,7 +147,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
             className="shrink-0"
           >
-            Đặt lại
+            {t("reset")}
           </Button>
         )}
 

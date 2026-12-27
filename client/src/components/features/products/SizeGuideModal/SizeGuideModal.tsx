@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { X, Ruler, Check, Sparkles, Camera, ShieldCheck, Heart } from "lucide-react";
 import { Button } from "@/components/ui";
 import { BusinessPillar } from "../product-pillar.config";
@@ -18,6 +19,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
   pillar = "COSTUME",
   onSelectSize,
 }) => {
+  const t = useTranslations("sizeGuide");
   if (!isOpen) return null;
 
   return (
@@ -33,27 +35,27 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-burgundy text-xs font-semibold uppercase tracking-wider">
               <Ruler className="w-4 h-4 text-burgundy" />
-              <span>Bảng Thông Số Quy Đổi Kích Cỡ Chuẩn</span>
+              <span>{t("badge")}</span>
             </div>
             <h2 id="size-guide-title" className="font-serif text-2xl font-semibold text-ink">
               {pillar === "CAMERA"
-                ? "Thông Số Thiết Bị & Cấu Hình Combo"
+                ? t("cameraTitle")
                 : pillar === "PHOTOGRAPHY"
-                ? "Quy Chuẩn Gói Dịch Vụ Chụp Ảnh"
-                : "Hướng Dẫn Chọn Size Váy & Áo Dài"}
+                ? t("photographyTitle")
+                : t("costumeTitle")}
             </h2>
             <p className="text-xs text-ink-muted">
               {pillar === "CAMERA"
-                ? "Kiểm tra kỹ bộ phụ kiện kèm theo để lựa chọn gói phù hợp nhu cầu"
+                ? t("cameraDesc")
                 : pillar === "PHOTOGRAPHY"
-                ? "Lựa chọn gói chụp phù hợp với số lượng thành viên và yêu cầu retouch"
-                : "Số đo may đo chuẩn form nữ Việt Nam. Nếu số đo nằm giữa 2 size, tiệm khuyến khích chọn size lớn hơn."}
+                ? t("photographyDesc")
+                : t("costumeDesc")}
             </p>
           </div>
 
           <button
             type="button"
-            aria-label="Đóng modal"
+            aria-label={t("close")}
             onClick={onClose}
             className="text-ink-muted hover:text-ink p-1.5 rounded-full hover:bg-ivory transition-colors cursor-pointer"
           >
@@ -69,12 +71,12 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                 <thead className="bg-ivory/80 text-ink uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th scope="col" className="p-3">Size</th>
-                    <th scope="col" className="p-3">Vòng 1 (Ngực)</th>
-                    <th scope="col" className="p-3">Vòng 2 (Eo)</th>
-                    <th scope="col" className="p-3">Vòng 3 (Mông)</th>
-                    <th scope="col" className="p-3">Chiều cao</th>
-                    <th scope="col" className="p-3">Cân nặng</th>
-                    <th scope="col" className="p-3 text-right">Chọn</th>
+                    <th scope="col" className="p-3">{t("bust")}</th>
+                    <th scope="col" className="p-3">{t("waist")}</th>
+                    <th scope="col" className="p-3">{t("hips")}</th>
+                    <th scope="col" className="p-3">{t("height")}</th>
+                    <th scope="col" className="p-3">{t("weight")}</th>
+                    <th scope="col" className="p-3 text-right">{t("select")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -95,12 +97,12 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                           onClose();
                         }}
                       >
-                        Chọn XS
+                        {t("selectXs")}
                       </Button>
                     </td>
                   </tr>
                   <tr className="bg-burgundy/5 font-medium hover:bg-burgundy/10 transition-colors">
-                    <td className="p-3 font-bold text-burgundy">S (Phổ biến)</td>
+                    <td className="p-3 font-bold text-burgundy">{t("sPopular")}</td>
                     <td className="p-3">82 - 85 cm</td>
                     <td className="p-3">62 - 66 cm</td>
                     <td className="p-3">86 - 90 cm</td>
@@ -116,7 +118,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                           onClose();
                         }}
                       >
-                        Chọn S
+                        {t("selectS")}
                       </Button>
                     </td>
                   </tr>
@@ -137,7 +139,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                           onClose();
                         }}
                       >
-                        Chọn M
+                        {t("selectM")}
                       </Button>
                     </td>
                   </tr>
@@ -158,7 +160,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                           onClose();
                         }}
                       >
-                        Chọn L
+                        {t("selectL")}
                       </Button>
                     </td>
                   </tr>
@@ -170,20 +172,20 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
             <div className="rounded-xl bg-ivory/50 border border-line p-4 space-y-3 text-xs">
               <div className="flex items-center gap-2 font-semibold text-ink">
                 <Sparkles className="w-4 h-4 text-burgundy" />
-                <span>Mẹo Đo Số Đo Chuẩn Xác Bằng Thước Dây</span>
+                <span>{t("tipsTitle")}</span>
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-ink-muted">
                 <li className="space-y-1">
-                  <strong className="text-ink block font-medium">1. Vòng ngực (Bust):</strong>
-                  Đo vòng quanh phần nở nhất của ngực, giữ thước dây ngang thẳng lưng và thở tự nhiên.
+                  <strong className="text-ink block font-medium">{t("tipBust")}</strong>
+                  {t("tipBustDesc")}
                 </li>
                 <li className="space-y-1">
-                  <strong className="text-ink block font-medium">2. Vòng eo (Waist):</strong>
-                  Đo vòng quanh phần nhỏ nhất của eo (thường nằm trên rốn khoảng 2-3 cm).
+                  <strong className="text-ink block font-medium">{t("tipWaist")}</strong>
+                  {t("tipWaistDesc")}
                 </li>
                 <li className="space-y-1">
-                  <strong className="text-ink block font-medium">3. Vòng mông (Hips):</strong>
-                  Đo vòng quanh điểm nở nhất của mông khi đứng khép 2 chân thẳng.
+                  <strong className="text-ink block font-medium">{t("tipHips")}</strong>
+                  {t("tipHipsDesc")}
                 </li>
               </ul>
             </div>
@@ -197,24 +199,24 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
               <div className="p-4 rounded-xl bg-ivory/50 border border-line space-y-2">
                 <div className="flex items-center gap-2 font-semibold text-ink">
                   <Camera className="w-4 h-4 text-burgundy" />
-                  <span>Bộ Kit Tiêu Chuẩn Đi Kèm</span>
+                  <span>{t("kitTitle")}</span>
                 </div>
                 <ul className="space-y-1.5 text-ink-muted">
                   <li className="flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                    <span>01 Thân máy (Body) đã sạc đầy 100% pin</span>
+                    <span>{t("kit1")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                    <span>01 Ống kính kit đa dụng (16-50mm hoặc tương đương)</span>
+                    <span>{t("kit2")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                    <span>01 Thẻ nhớ tốc độ cao SanDisk 64GB/128GB</span>
+                    <span>{t("kit3")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                    <span>Túi đựng chống sốc, dây đeo cổ và đầu đọc thẻ Type-C</span>
+                    <span>{t("kit4")}</span>
                   </li>
                 </ul>
               </div>
@@ -222,10 +224,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
               <div className="p-4 rounded-xl bg-ivory/50 border border-line space-y-2">
                 <div className="flex items-center gap-2 font-semibold text-ink">
                   <ShieldCheck className="w-4 h-4 text-burgundy" />
-                  <span>Chính Sách Bàn Giao Thiết Bị</span>
+                  <span>{t("handoverTitle")}</span>
                 </div>
                 <p className="text-ink-muted leading-relaxed">
-                  Thiết bị được kiểm tra cảm biến, lens sạch bụi và test quay/chụp trước mặt khách hàng. Tiệm hỗ trợ hướng dẫn cài đặt chế độ tự động cho các bạn chưa từng dùng máy ảnh.
+                  {t("handoverDesc")}
                 </p>
               </div>
             </div>
@@ -238,20 +240,20 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
             <div className="p-4 rounded-xl bg-ivory/50 border border-line space-y-2">
               <div className="flex items-center gap-2 font-semibold text-ink">
                 <Heart className="w-4 h-4 text-burgundy" />
-                <span>Đặc Quyền Gói Chụp Ảnh Tại Chickie Studio</span>
+                <span>{t("photoTitle")}</span>
               </div>
               <ul className="space-y-1.5 text-ink-muted">
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                  <span>Toàn bộ file gốc (JPEG chất lượng cao) được trả ngay trong ngày</span>
+                  <span>{t("photo1")}</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                  <span>Chỉnh sửa tone màu Hàn Quốc & bóp dáng tỉ mỉ theo yêu cầu</span>
+                  <span>{t("photo2")}</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-success shrink-0" />
-                  <span>Miễn phí mượn thêm 01 bộ phụ kiện (hoa cầm tay, nón cói, kính râm)</span>
+                  <span>{t("photo3")}</span>
                 </li>
               </ul>
             </div>
@@ -261,10 +263,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
         {/* Footer actions */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <Button variant="secondary" size="sm" onClick={onClose}>
-            Đóng
+            {t("closeButton")}
           </Button>
           <Button variant="primary" size="sm" onClick={onClose}>
-            Đã hiểu & Tiếp tục đặt
+            {t("confirm")}
           </Button>
         </div>
       </div>

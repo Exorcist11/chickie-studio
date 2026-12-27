@@ -91,7 +91,7 @@ export const TrackingClientPage: React.FC = () => {
             className="flex items-center gap-1 hover:text-[#6B1D2F] transition-colors"
           >
             <Home className="w-3.5 h-3.5" />
-            <span>Trang chủ</span>
+            <span>{t("home")}</span>
           </Link>
           <ChevronRight className="w-3 h-3 text-stone-400" />
           <span className="text-stone-800 font-medium">{t("breadcrumb")}</span>
@@ -136,18 +136,18 @@ export const TrackingClientPage: React.FC = () => {
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-semibold text-red-800">
-                Tra cứu không thành công
+                {t("errorTitle")}
               </p>
               <p className="text-red-700 mt-0.5">{errorMessage}</p>
               <p className="text-xs text-stone-500 mt-2">
-                Nếu bạn lỡ quên mã đơn hoặc số điện thoại, vui lòng liên hệ hotline{" "}
+                {t("errorHelpBefore")}{" "}
                 <a
                   href={`tel:${hotline}`}
                   className="font-semibold text-[#6B1D2F] underline"
                 >
                   {formatPhone(hotline)}
                 </a>{" "}
-                để được nhân viên hỗ trợ trực tiếp.
+                {t("errorHelpAfter")}
               </p>
             </div>
           </div>
@@ -159,7 +159,7 @@ export const TrackingClientPage: React.FC = () => {
         {/* Search Result Section */}
         {booking && !isLoading && (
           <section
-            aria-label="Kết quả tra cứu đơn hàng"
+            aria-label={t("resultLabel")}
             className="space-y-6 sm:space-y-8 animate-in fade-in duration-300"
             data-testid="tracking-result-section"
           >

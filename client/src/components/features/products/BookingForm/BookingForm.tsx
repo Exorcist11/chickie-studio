@@ -37,7 +37,7 @@ import { countRentalDays, estimateDeposit, formatVnd, toIsoDate } from "@/lib/fo
 import { createBooking } from "@/lib/api/booking";
 import {
   BusinessPillar,
-  PILLAR_CONFIGS,
+  getPillarConfig,
 } from "../product-pillar.config";
 import { AccessoryPicker } from "../AccessoryPicker";
 import { DiscountSection } from "../DiscountSection";
@@ -73,7 +73,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   className,
 }) => {
   const activePillar = pillar || "COSTUME";
-  const pillarConfig = PILLAR_CONFIGS[activePillar].booking;
+  const pillarConfig = getPillarConfig(activePillar, useTranslations("pillar")).booking;
   const tProductDetail = useTranslations("productDetail");
   const tProduct = useTranslations("product");
   const tBookingForm = useTranslations("bookingForm");
@@ -82,20 +82,20 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const availableSizes = React.useMemo(() => {
     if (variants.length === 0) {
       return activePillar === "CAMERA"
-        ? ["Bộ Kit Tiêu Chuẩn"]
+        ? [tBookingForm("defaultKit")]
         : activePillar === "PHOTOGRAPHY"
-        ? ["Gói Tiêu Chuẩn"]
+        ? [tBookingForm("defaultPackage")]
         : ["S", "M", "L"];
     }
     const unique = Array.from(new Set(variants.map((v) => v.size)));
     return unique.length > 0
       ? unique
       : activePillar === "CAMERA"
-      ? ["Bộ Kit Tiêu Chuẩn"]
+      ? [tBookingForm("defaultKit")]
       : activePillar === "PHOTOGRAPHY"
-      ? ["Gói Tiêu Chuẩn"]
+      ? [tBookingForm("defaultPackage")]
       : ["S", "M", "L"];
-  }, [variants, activePillar]);
+  }, [variants, activePillar, tBookingForm]);
 
   const availableColors = React.useMemo(() => {
     if (variants.length === 0) return [];
@@ -119,8 +119,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   // Initialize Zod validation schema
   const bookingSchema = React.useMemo(
-    () => createBookingSchema(todayStr),
-    [todayStr]
+    () => createBookingSchema(todayStr, tBookingForm),
+    [todayStr, tBookingForm]
   );
 
   // Initialize react-hook-form
@@ -219,15 +219,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   const onInvalid = (fieldErrors: FieldErrors<BookingFormValues>) => {
     if (fieldErrors.fullName) {
-      setErrorMsg("Vui lòng nhập đầy đủ họ và tên người thuê.");
+      setErrorMsg(tBookingForm("errors.fullName"));
     } else if (fieldErrors.phone) {
-      setErrorMsg("Số điện thoại không đúng định dạng Việt Nam.");
+      setErrorMsg(tBookingForm("errors.phoneFormat"));
     } else if (fieldErrors.email) {
-      setErrorMsg("Vui lòng nhập địa chỉ email hợp lệ để nhận thông báo và mã VietQR.");
+      setErrorMsg(tBookingForm("errors.emailNotice"));
     } else if (fieldErrors.rentalStartDate || fieldErrors.rentalEndDate) {
-      setErrorMsg("Vui lòng chọn khoảng thời gian thuê hợp lệ.");
+      setErrorMsg(tBookingForm("errors.dates"));
     } else if (fieldErrors.address) {
-      setErrorMsg("Vui lòng cung cấp địa chỉ giao hàng chi tiết.");
+      setErrorMsg(tBookingForm("errors.addressDetail"));
     }
   };
 
@@ -336,7 +336,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                         className="text-xs text-burgundy font-medium hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Ruler className="w-3.5 h-3.5 text-burgundy" />
-                        Thông số quy chuẩn
+                        {tBookingForm("sizeGuide")}
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -376,7 +376,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   <span className="text-sm font-medium text-ink">
                     {pillarConfig.colorLabel}{" "}
                     <strong className="text-burgundy font-semibold">
-                      {field.value || "Mặc định"}
+                      {field.value || tBookingForm("defaultOption")}
                     </strong>
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -436,7 +436,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 <span>
                   {errors.rentalStartDate?.message ||
                     errors.rentalEndDate?.message ||
-                    "Vui lòng chọn khoảng thời gian thuê hợp lệ"}
+                    tBookingForm("errors.datesInline")}
                 </span>
               </p>
             )}
@@ -445,11 +445,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-burgundy" />
                 <span>
-                  Thời gian tính:{" "}
+                  {tBookingForm("duration")}{" "}
                   <strong className="text-burgundy font-medium">
                     {rentalDays} {pillarConfig.durationUnitLabel}
                   </strong>
-                  {activePillar !== "PHOTOGRAPHY" && " (24h/ngày)"}
+                  {activePillar !== "PHOTOGRAPHY" && tBookingForm("perDayHours")}
                 </span>
               </div>
 
@@ -459,7 +459,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 className="text-xs font-medium text-burgundy hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Calendar className="w-3.5 h-3.5 text-burgundy" />
-                {showCalendar ? "Thu gọn lịch" : "Xem lịch trống"}
+                {tBookingForm(showCalendar ? "hideCalendar" : "showCalendar")}
               </button>
             </div>
 
@@ -489,7 +489,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel htmlFor="booking-fullname">
-                      Họ và tên người thuê <span className="text-danger">*</span>
+                      {tBookingForm("fullNameLabel")} <span className="text-danger">*</span>
                     </FormLabel>
                     <div className="relative flex items-center">
                       <User className="absolute left-3 w-4 h-4 text-ink-muted pointer-events-none" />
@@ -498,7 +498,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                           id="booking-fullname"
                           type="text"
                           required
-                          placeholder="Ví dụ: Nguyễn Quỳnh Anh"
+                          placeholder={tBookingForm("fullNamePlaceholder")}
                           {...field}
                           className={cn(
                             "w-full min-h-[42px] pl-9 pr-3 py-2 rounded-btn bg-white text-sm border text-ink transition-colors",
@@ -520,7 +520,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel htmlFor="booking-phone">
-                      Số điện thoại liên hệ <span className="text-danger">*</span>
+                      {tBookingForm("phoneLabel")} <span className="text-danger">*</span>
                     </FormLabel>
                     <div className="relative flex items-center">
                       <Phone className="absolute left-3 w-4 h-4 text-ink-muted pointer-events-none" />
@@ -529,7 +529,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                           id="booking-phone"
                           type="tel"
                           required
-                          placeholder="Ví dụ: 0912 345 678"
+                          placeholder={tBookingForm("phonePlaceholder")}
                           {...field}
                           className={cn(
                             "w-full min-h-[42px] pl-9 pr-3 py-2 rounded-btn bg-white text-sm border text-ink transition-colors",
@@ -553,10 +553,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     <FormItem>
                       <div className="flex items-center justify-between">
                         <FormLabel htmlFor="booking-email">
-                          Email nhận thông báo & mã VietQR <span className="text-danger">*</span>
+                          {tBookingForm("emailLabel")} <span className="text-danger">*</span>
                         </FormLabel>
                         <span className="text-[11px] text-ink-muted hidden sm:inline">
-                          Hóa đơn điện tử & link tra cứu
+                          {tBookingForm("emailHint")}
                         </span>
                       </div>
                       <div className="relative flex items-center">
@@ -566,7 +566,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                             id="booking-email"
                             type="email"
                             required
-                            placeholder="Ví dụ: quynhanh@gmail.com"
+                            placeholder={tBookingForm("emailPlaceholder")}
                             {...field}
                             className={cn(
                               "w-full min-h-[42px] pl-9 pr-3 py-2 rounded-btn bg-white text-sm border text-ink transition-colors",
@@ -579,7 +579,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                       </div>
                       <p className="text-[11.5px] text-ink-muted flex items-center gap-1.5 mt-1">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-burgundy/70 shrink-0" />
-                        <span>Hệ thống tự động gửi vé xác nhận và mã VietQR thanh toán cọc về hòm thư này ngay khi bạn đặt</span>
+                        <span>{tBookingForm("emailNote")}</span>
                       </p>
                       <FormMessage id="email-error" />
                     </FormItem>
@@ -595,7 +595,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <span className="block text-xs font-medium text-ink">
-                    Hình thức nhận đồ:
+                    {tBookingForm("deliveryLabel")}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
@@ -626,10 +626,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                       <div className="space-y-0.5">
                         <div className="text-xs font-semibold text-ink flex items-center gap-1">
                           <Building2 className="w-3.5 h-3.5 text-burgundy" />
-                          <span>Nhận tại tiệm (Miễn phí)</span>
+                          <span>{tBookingForm("pickupTitle")}</span>
                         </div>
                         <p className="text-[11px] text-ink-muted leading-relaxed">
-                          {address}. Thử váy và chỉnh size vừa vặn trước khi nhận.
+                          {tBookingForm("pickupDesc", { address })}
                         </p>
                       </div>
                     </button>
@@ -662,10 +662,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                       <div className="space-y-0.5">
                         <div className="text-xs font-semibold text-ink flex items-center gap-1">
                           <Truck className="w-3.5 h-3.5 text-burgundy" />
-                          <span>Giao hàng tận nơi</span>
+                          <span>{tBookingForm("shipTitle")}</span>
                         </div>
                         <p className="text-[11px] text-ink-muted leading-relaxed">
-                          Giao hỏa tốc nội thành Hà Nội. Shipper mang đồ tận tay trong khung giờ bạn chọn.
+                          {tBookingForm("shipDesc")}
                         </p>
                       </div>
                     </button>
@@ -682,7 +682,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 render={({ field }) => (
                   <FormItem className="animate-in fade-in duration-200">
                     <FormLabel htmlFor="booking-address">
-                      Địa chỉ giao đồ chi tiết <span className="text-danger">*</span>
+                      {tBookingForm("addressLabel")} <span className="text-danger">*</span>
                     </FormLabel>
                     <div className="relative flex items-center">
                       <MapPin className="absolute left-3 w-4 h-4 text-ink-muted pointer-events-none" />
@@ -691,7 +691,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                           id="booking-address"
                           type="text"
                           required
-                          placeholder="Số nhà, tên đường, ngõ ngách, phường/xã, quận..."
+                          placeholder={tBookingForm("addressPlaceholder")}
                           {...field}
                           className={cn(
                             "w-full min-h-[42px] pl-9 pr-3 py-2 rounded-btn bg-white text-sm border text-ink transition-colors",
@@ -741,7 +741,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           <div className="rounded-xl bg-ivory/50 border border-line p-4 space-y-2.5 text-sm">
             <div className="flex justify-between items-center text-ink-muted text-xs">
               <span>
-                {activePillar === "PHOTOGRAPHY" ? "Chi phí gói:" : `${tProduct("rentalPrice")}:`}{" "}
+                {activePillar === "PHOTOGRAPHY" ? `${tBookingForm("packageCost")}:` : `${tProduct("rentalPrice")}:`}{" "}
                 ({formattedRentalPrice}đ x {rentalDays} {pillarConfig.durationUnitLabel}):
               </span>
               <span className="font-medium text-ink">{formattedTotalRentalFee}đ</span>
@@ -769,7 +769,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
             <div className="pt-2 border-t border-line/60 flex justify-between items-baseline">
               <div>
-                <div className="text-xs font-medium text-ink">Tổng thanh toán dự kiến:</div>
+                <div className="text-xs font-medium text-ink">{tBookingForm("estimatedTotal")}</div>
                 <div className="text-[11px] text-ink-muted">
                   {pillarConfig.depositSummaryNote}
                 </div>
@@ -786,7 +786,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-danger" />
               <div className="space-y-0.5">
-                <div className="font-semibold">Chưa thể gửi đơn:</div>
+                <div className="font-semibold">{tBookingForm("cannotSubmit")}</div>
                 <div>{errorMsg}</div>
               </div>
             </div>
@@ -802,7 +802,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Đang gửi thông tin đơn...
+                {tBookingForm("submitting")}
               </span>
             ) : (
               pillarConfig.submitBtnText

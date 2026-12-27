@@ -2,7 +2,7 @@ import { z } from "zod";
 import { optionalEmail, optionalText, requiredText } from "../../utils/validators";
 
 const intBetween = (min: number, max: number) =>
-  z.number({ invalid_type_error: "validation.required" }).int("validation.integer").min(min, "validation.outOfRange").max(max, "validation.outOfRange");
+  z.number({ error: "validation.required" }).int("validation.integer").min(min, "validation.outOfRange").max(max, "validation.outOfRange");
 
 export const settingsSchema = z
   .object({

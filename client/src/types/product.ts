@@ -11,6 +11,7 @@ export interface ProductListItem {
   status: "ACTIVE" | "INACTIVE" | "DISCONTINUED";
   thumbnailUrl?: string;
   variantCount?: number;
+  variants?: ProductVariant[];
   createdAt?: string;
 }
 

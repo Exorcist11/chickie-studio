@@ -10,7 +10,7 @@ const intlMiddleware = createMiddleware({
 });
 
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Handle invalid 2-letter locale prefix (e.g. /fr/products -> redirect to /vi/products)

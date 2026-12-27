@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export interface ColorItem {
@@ -36,6 +39,7 @@ export const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>
     },
     ref
   ) => {
+    const t = useTranslations("ui");
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(e);
       onSelectColor?.();
@@ -47,7 +51,7 @@ export const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>
         type="button"
         role="radio"
         aria-checked={selected}
-        aria-label={`Màu ${name}`}
+        aria-label={t("colorName", { name })}
         disabled={disabled}
         onClick={handleClick}
         title={name}
@@ -85,19 +89,20 @@ export const ColorSwatchGroup: React.FC<ColorSwatchGroupProps> = ({
   className,
   showName = false,
 }) => {
+  const t = useTranslations("ui");
   const selectedItem = colors.find((c) => c.hex === selectedColor);
 
   return (
     <div className={cn("flex flex-col gap-1.5 text-left", className)}>
       {showName && selectedItem && (
         <span className="text-xs font-medium text-ink-muted">
-          Màu đã chọn: <strong className="text-ink">{selectedItem.name}</strong>
+          {t("selectedColor")} <strong className="text-ink">{selectedItem.name}</strong>
         </span>
       )}
       <div
         className="flex flex-wrap items-center gap-2.5"
         role="radiogroup"
-        aria-label="Danh sách màu sắc"
+        aria-label={t("colorList")}
       >
         {colors.map((c) => (
           <ColorSwatch

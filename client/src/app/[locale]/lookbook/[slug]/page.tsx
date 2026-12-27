@@ -11,14 +11,15 @@ import { buildProductMetadata, getProductPageData } from "@/lib/api/productPage"
 import { buildPageMetadata } from "@/lib/seo";
 
 interface LookbookDetailPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: LookbookDetailPageProps): Promise<Metadata> {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "productMeta" });
   const lookbook = await getLookbook(slug);
   if (lookbook) {
     return buildPageMetadata({
@@ -31,18 +32,18 @@ export async function generateMetadata({ params }: LookbookDetailPageProps): Pro
   }
 
   const product = await getPublicProductDetail(slug);
-  if (!product) return { title: "Mẫu Lookbook Không Tồn Tại | Chickie Studio" };
+  if (!product) return { title: t("lookbookNotFound") };
   return buildProductMetadata(
     product,
     locale,
     `${product.name} | Lookbook Chickie Studio`,
-    `Chi tiết thiết kế và hình ảnh lookbook thực tế của ${product.name} tại Chickie Studio.`
+    t("lookbookDesc", { name: product.name })
   );
 }
 
 /** Đường dẫn dùng chung: ưu tiên bộ ảnh lookbook, nếu không có thì mở sản phẩm cùng slug như trước. */
 export default async function LookbookDetailPage({ params }: LookbookDetailPageProps) {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
   const lookbook = await getLookbook(slug);
 
   if (!lookbook) {
@@ -58,9 +59,8 @@ export default async function LookbookDetailPage({ params }: LookbookDetailPageP
       <main className="flex-1 py-8 md:py-12">
         <Container className="space-y-8">
           <Breadcrumbs
-            homeHref={`/${locale}`}
             homeLabel={t("home")}
-            items={[{ label: t("breadcrumb"), href: `/${locale}/lookbook` }, { label: lookbook.title }]}
+            items={[{ label: t("breadcrumb"), href: "/lookbook" }, { label: lookbook.title }]}
           />
           <header className="max-w-2xl space-y-3">
             <h1 className="font-serif text-3xl md:text-5xl font-medium">{lookbook.title}</h1>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Plus, Trash2, Eye, X, UploadCloud } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -35,6 +36,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   disabled = false,
   className,
 }) => {
+  const t = useTranslations("ui.uploader");
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isDragging, setIsDragging] = React.useState(false);
@@ -48,18 +50,18 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     for (let i = 0; i < files.length; i++) {
       if (newFiles.length >= maxCount) {
-        setErrorMessage(`Chỉ được tải lên tối đa ${maxCount} hình ảnh.`);
+        setErrorMessage(t("maxCount", { count: maxCount }));
         break;
       }
       const file = files[i];
 
       if (!allowedTypes.includes(file.type)) {
-        setErrorMessage("Định dạng tệp không được hỗ trợ. Vui lòng chọn JPG, PNG hoặc WebP.");
+        setErrorMessage(t("badType"));
         continue;
       }
 
       if (file.size / 1024 / 1024 > maxSizeMB) {
-        setErrorMessage(`Kích thước ảnh vượt quá giới hạn ${maxSizeMB}MB.`);
+        setErrorMessage(t("tooLarge", { size: maxSizeMB }));
         continue;
       }
 
@@ -116,7 +118,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         <span className="text-sm font-medium text-ink flex items-center justify-between">
           <span>{label}</span>
           <span className="text-xs text-ink-muted">
-            {fileList.length}/{maxCount} ảnh
+            {t("count", { current: fileList.length, max: maxCount })}
           </span>
         </span>
       )}
@@ -139,7 +141,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewImage(file.url || file.preview || null)}
-                aria-label={`Xem ảnh ${file.name}`}
+                aria-label={t("view", { name: file.name })}
                 className="p-1.5 rounded-full bg-warm-white/90 hover:bg-warm-white text-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -147,7 +149,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               <button
                 type="button"
                 onClick={() => handleRemove(file.uid)}
-                aria-label={`Xóa ảnh ${file.name}`}
+                aria-label={t("remove", { name: file.name })}
                 className="p-1.5 rounded-full bg-danger/90 hover:bg-danger text-warm-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-warm-white"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -165,7 +167,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            aria-label="Tải ảnh lên"
+            aria-label={t("upload")}
             className={cn(
               "w-24 h-24 rounded-card border-2 border-dashed border-line flex flex-col items-center justify-center gap-1.5 text-ink-muted transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy",
               isDragging
@@ -179,7 +181,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             ) : (
               <Plus className="w-5 h-5" />
             )}
-            <span className="text-[11px] font-medium">Thêm ảnh</span>
+            <span className="text-[11px] font-medium">{t("add")}</span>
           </button>
         )}
       </div>
@@ -189,7 +191,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         ref={fileInputRef}
         type="file"
         multiple
-        aria-label={label || "Tải ảnh lên"}
+        aria-label={label || t("upload")}
         accept={allowedTypes.join(",")}
         onChange={handleFileSelect}
         className="hidden"
@@ -211,7 +213,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Xem trước hình ảnh"
+          aria-label={t("preview")}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
           onClick={() => setPreviewImage(null)}
         >
@@ -222,7 +224,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             <button
               type="button"
               onClick={() => setPreviewImage(null)}
-              aria-label="Đóng xem trước"
+              aria-label={t("closePreview")}
               className="absolute top-4 right-4 z-10 p-2 rounded-full bg-ink/70 text-warm-white hover:bg-ink transition-colors"
             >
               <X className="w-4 h-4" />
@@ -230,7 +232,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={previewImage}
-              alt="Xem trước ảnh tải lên"
+              alt={t("previewAlt")}
               className="max-h-[80vh] w-auto rounded object-contain"
             />
           </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button, Container } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -12,6 +13,7 @@ export interface LookbookSpotlightProps {
 }
 
 export const LookbookSpotlight: React.FC<LookbookSpotlightProps> = ({ className }) => {
+  const t = useTranslations("home.spotlight");
   return (
     <section className={cn("py-10 md:py-14 bg-warm-white", className)}>
       <Container>
@@ -21,15 +23,15 @@ export const LookbookSpotlight: React.FC<LookbookSpotlightProps> = ({ className 
             <div className="md:col-span-6 p-8 md:p-12 space-y-5 z-10 text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-rose text-xs font-semibold uppercase tracking-wider backdrop-blur-xs">
                 <Sparkles className="w-3.5 h-3.5 text-gold" />
-                <span>Xu Hướng Mới Nhất</span>
+                <span>{t("badge")}</span>
               </div>
 
               <div className="space-y-2">
                 <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-normal tracking-tight text-warm-white">
-                  Bộ sưu tập mới
+                  {t("title")}
                 </h2>
                 <p className="text-white/70 text-sm md:text-base leading-relaxed max-w-md">
-                  Những thiết kế thời trang hot nhất hiện nay, chất vải tơ lụa mềm mại sẵn sàng cho mọi bữa tiệc và buổi chụp hình.
+                  {t("desc")}
                 </p>
               </div>
 
@@ -38,7 +40,7 @@ export const LookbookSpotlight: React.FC<LookbookSpotlightProps> = ({ className 
                   href="/products"
                   className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-burgundy hover:bg-burgundy/90 text-warm-white text-xs sm:text-sm font-medium tracking-wide shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-white"
                 >
-                  Xem ngay <ArrowRight className="w-4 h-4" />
+                  {t("viewNow")} <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 {/* Slide indicator 01 / 04 */}
@@ -60,7 +62,7 @@ export const LookbookSpotlight: React.FC<LookbookSpotlightProps> = ({ className 
             <div className="md:col-span-6 relative h-64 md:h-full min-h-[280px] md:min-h-[380px]">
               <Image
                 src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=1000&auto=format&fit=crop"
-                alt="Người mẫu diện đầm dạ hội sang trọng Chickie Studio"
+                alt={t("imageAlt")}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-top opacity-90 hover:scale-105 transition-transform duration-700"

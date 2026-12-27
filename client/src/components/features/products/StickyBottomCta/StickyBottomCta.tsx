@@ -5,7 +5,7 @@ import { Sparkles, Calendar, Ruler } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { BusinessPillar, PILLAR_CONFIGS } from "../product-pillar.config";
+import { BusinessPillar, getPillarConfig } from "../product-pillar.config";
 
 export interface StickyBottomCtaProps {
   rentalPrice: number;
@@ -24,7 +24,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
 }) => {
   const tProductDetail = useTranslations("productDetail");
   const tProduct = useTranslations("product");
-  const pillarConfig = PILLAR_CONFIGS[pillar];
+  const pillarConfig = getPillarConfig(pillar, useTranslations("pillar"));
   const formattedPrice = new Intl.NumberFormat("vi-VN").format(rentalPrice);
   const formattedDeposit = new Intl.NumberFormat("vi-VN").format(depositPrice);
 
@@ -38,7 +38,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
 
   return (
     <aside
-      aria-label="Thanh đặt thuê nhanh di động"
+      aria-label={tProductDetail("stickyLabel")}
       className={cn(
         "lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-line px-4 py-3 shadow-2xl transition-all",
         className
@@ -52,7 +52,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
             <span className="text-xs text-ink-muted">{pillarConfig.priceUnit}</span>
           </div>
           <div className="text-[11px] text-ink-muted">
-            Cọc: <span className="font-medium text-ink">{formattedDeposit}đ</span>
+            {tProductDetail("depositShort")} <span className="font-medium text-ink">{formattedDeposit}đ</span>
           </div>
         </div>
 
@@ -65,7 +65,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
               size="sm"
               onClick={onOpenSizeGuide}
               className="text-xs h-10 px-2.5 text-ink-muted hover:text-burgundy"
-              aria-label="Xem bảng quy đổi kích cỡ"
+              aria-label={tProductDetail("openSizeGuide")}
             >
               <Ruler className="w-4 h-4 mr-1 text-burgundy" />
               Size
@@ -80,7 +80,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
             className="font-semibold text-xs sm:text-sm px-4 h-10 shadow-md"
           >
             <Calendar className="w-3.5 h-3.5 mr-1.5" />
-            Đặt lịch ngay
+            {tProductDetail("bookNow")}
           </Button>
 
 

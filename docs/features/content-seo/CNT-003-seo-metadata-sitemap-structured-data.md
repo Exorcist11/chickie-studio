@@ -45,7 +45,7 @@
 
 ---
 
-## 3. Luồng Kỹ Thuật Triển Khai Trong Next.js 14 App Router
+## 3. Luồng Kỹ Thuật Triển Khai Trong Next.js 16 App Router
 
 ```mermaid
 flowchart TD

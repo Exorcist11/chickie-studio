@@ -40,7 +40,7 @@ export default defineConfig({
         "src/lib/fonts.ts",
         "src/i18n/navigation.ts",
         "src/i18n/request.ts",
-        "src/middleware.ts",
+        "src/proxy.ts",
         "src/components/ui/primitives/**",
         "src/types/**",
         "\0*",

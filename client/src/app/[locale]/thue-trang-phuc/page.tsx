@@ -9,10 +9,11 @@ import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.costume" });
   return buildPageMetadata({
     locale,
@@ -23,16 +24,20 @@ export async function generateMetadata({
 }
 
 interface CostumeRentalPageProps {
-  searchParams?: {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{
     category?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
-export default async function CostumeRentalPage({ searchParams }: CostumeRentalPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const searchKeyword = searchParams?.search || "";
+export default async function CostumeRentalPage({ params, searchParams }: CostumeRentalPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "catalogBanner" });
+  const currentCategorySlug = query?.category || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult] = await Promise.all([
     getPublicCategories(),
@@ -55,11 +60,11 @@ export default async function CostumeRentalPage({ searchParams }: CostumeRentalP
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              Thuê Trang Phục Thiết Kế Cao Cấp
+              {t("costumeTitle")}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và phụ kiện thiết kế cao cấp cho các buổi chụp ảnh và sự kiện đáng nhớ.
+              {t("costumeDesc")}
             </p>
           </Container>
         </section>

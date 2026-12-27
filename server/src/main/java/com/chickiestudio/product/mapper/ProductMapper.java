@@ -18,10 +18,12 @@ public interface ProductMapper {
 
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
+    @Mapping(target = "type", source = "category.type")
     ProductDetailResponse toDetailResponse(Product product);
 
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
+    @Mapping(target = "type", source = "category.type")
     @Mapping(target = "thumbnailUrl", source = "images", qualifiedByName = "extractThumbnailUrl")
     @Mapping(target = "variantCount", source = "variants", qualifiedByName = "countVariants")
     ProductListResponse toListResponse(Product product);

@@ -42,61 +42,61 @@ export function FaqClientPage() {
       {
         id: "faq-1",
         category: "care",
-        question: "Tôi có cần tự giặt hấp trang phục trước khi trả lại tiệm không?",
+        question: t("items.q1"),
         answer:
-          "Hoàn toàn không cần! Chickie Studio đã bao gồm chi phí giặt hấp cao cấp chuyên nghiệp và sấy khử khuẩn UV trong mỗi lượt thuê. Bạn chỉ cần giữ gìn cẩn thận và trả lại đồ theo đúng hẹn.",
+          t("items.a1"),
       },
       {
         id: "faq-2",
         category: "fitting",
-        question: "Chickie Studio có hỗ trợ đến thử đồ trực tiếp tại showroom không?",
+        question: t("items.q2"),
         answer:
-          `Có, tiệm luôn mở cửa đón bạn thử đồ (${openHours}) tại ${address}. Tiệm có 3 phòng thử đồ riêng tư, gương toàn thân ánh sáng chuẩn studio và chuyên viên hỗ trợ kẹp form, chỉnh dáng.`,
+          t("items.a2", { address, openHours }),
       },
       {
         id: "faq-3",
         category: "payment",
-        question: "Thủ tục đặt cọc giữ đồ diễn ra như thế nào và bao lâu thì nhận lại tiền cọc?",
+        question: t("items.q3"),
         answer:
-          "Bạn chỉ cần cọc từ 50% đến 100% giá trị váy qua chuyển khoản/tiền mặt, hoặc xuất trình CCCD gốc/thẻ sinh viên tại tiệm. Tiệm sẽ chuyển khoản hoàn cọc 100% trong vòng 1-2 giờ làm việc sau khi nhận lại đồ và kiểm tra hiện trạng.",
+          t("items.a3"),
       },
       {
         id: "faq-4",
         category: "fitting",
-        question: "Nếu trang phục giao đến bị rộng hoặc chật so với số đo thì xử lý thế nào?",
+        question: t("items.q4"),
         answer:
-          "Chickie hỗ trợ đổi size hoặc đổi sang mẫu khác có sẵn trong vòng 4 tiếng kể từ khi nhận đồ tại khu vực nội thành Hà Nội. Khách hàng chỉ cần chịu chi phí ship phát sinh nếu có.",
+          t("items.a4"),
       },
       {
         id: "faq-5",
         category: "process",
-        question: "Tiệm có cho thuê kèm phụ kiện (nơ, túi, trang sức) và máy ảnh không?",
+        question: t("items.q5"),
         answer:
-          "Có, chúng mình có trọn bộ phụ kiện chụp ảnh (nơ tóc, găng tay ren, giỏ hoa, vòng ngọc) và combo máy ảnh du lịch Sony, Canon, Fujifilm với mức giá ưu đãi giảm đến 20% khi thuê cùng váy.",
+          t("items.a5"),
       },
       {
         id: "faq-6",
         category: "process",
-        question: "Tôi có thể thuê đồ mang đi chụp kỷ yếu ở tỉnh hoặc đi du lịch dài ngày không?",
+        question: t("items.q6"),
         answer:
-          "Hoàn toàn được! Chickie áp dụng chính sách ưu đãi ngày thuê dài hạn: Từ ngày thuê thứ 2 trở đi, giá thuê chỉ tính bằng 50% so với ngày đầu tiên để bạn thoải mái vi vu du lịch.",
+          t("items.a6"),
       },
       {
         id: "faq-7",
         category: "process",
-        question: "Nếu thời tiết mưa bão làm hoãn buổi chụp, tiệm có cho dời ngày không?",
+        question: t("items.q7"),
         answer:
-          "Có! Nếu bạn thông báo trước ít nhất 24 giờ do sự cố thời tiết xấu, Chickie sẽ hỗ trợ dời ngày thuê miễn phí hoặc bảo lưu toàn bộ số tiền cọc thành voucher trong 60 ngày tiếp theo.",
+          t("items.a7"),
       },
       {
         id: "faq-8",
         category: "fitting",
-        question: "Chickie có hỗ trợ giao nhận đồ hỏa tốc tận nhà không?",
+        question: t("items.q8"),
         answer:
-          "Có! Tiệm liên kết với dịch vụ giao hàng hỏa tốc Grab/Ahamove nội thành Hà Nội (giao nhận trong 1-2 tiếng) và gửi chuyển phát nhanh bảo đảm cho các bạn ở tỉnh xa.",
+          t("items.a8"),
       },
     ],
-    [address, openHours]
+    [t, address, openHours]
   );
 
   const categories: { key: FaqCategory; label: string }[] = [
@@ -209,7 +209,7 @@ export function FaqClientPage() {
                   setSelectedCategory("all");
                 }}
               >
-                Xóa bộ lọc tìm kiếm
+                {t("clearSearch")}
               </Button>
             </Card>
           )}
@@ -227,13 +227,13 @@ export function FaqClientPage() {
               <a href={`tel:${hotline}`}>
                 <Button variant="primary" size="sm" className="gap-2">
                   <Phone className="w-4 h-4" aria-hidden="true" />
-                  <span>Gọi Hotline {formatPhone(hotline)}</span>
+                  <span>{t("callHotline", { phone: formatPhone(hotline) })}</span>
                 </Button>
               </a>
               <a href={`https://zalo.me/${zaloPhone || hotline}`} target="_blank" rel="noopener noreferrer">
                 <Button variant="secondary" size="sm" className="gap-2 bg-warm-white">
                   <MessageCircle className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                  <span>Chat Zalo tư vấn ngay</span>
+                  <span>{t("chatZaloNow")}</span>
                 </Button>
               </a>
             </div>

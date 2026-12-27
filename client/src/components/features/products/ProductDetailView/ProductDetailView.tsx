@@ -1,5 +1,6 @@
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   Container,
   Section,
@@ -22,7 +23,7 @@ import {
   BookingForm,
   StickyBottomCta,
   resolveProductPillar,
-  PILLAR_CONFIGS,
+  getPillarConfig,
   getPillarBasePath,
 } from "@/components/features/products";
 
@@ -73,8 +74,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   reviews = NO_REVIEWS,
   locale = "vi",
 }) => {
+  const t = useTranslations("productDetail");
   const pillar = resolveProductPillar(product.type, product.categoryName);
-  const pillarConfig = PILLAR_CONFIGS[pillar];
+  const pillarConfig = getPillarConfig(pillar, useTranslations("pillar"));
   const basePath = pillarBasePath || getPillarBasePath(pillar);
 
   const formattedPrice = new Intl.NumberFormat("vi-VN").format(product.rentalPrice);
@@ -103,7 +105,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               className="flex items-center gap-2 text-xs text-ink-muted overflow-x-auto no-scrollbar"
             >
               <Link href="/" className="hover:text-burgundy transition-colors whitespace-nowrap">
-                Trang chủ
+                {t("home")}
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-ink-muted shrink-0" />
               <Link
@@ -149,7 +151,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       </Badge>
                     )}
                     <span className="text-xs font-mono text-ink-muted">
-                      MÃ: {product.productCode}
+                      {t("codeShort", { code: product.productCode })}
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs text-success font-medium ml-auto">
                       <CheckCircle className="w-3.5 h-3.5" /> {pillarConfig.availabilityLabel}
@@ -278,10 +280,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       href={`${relBasePath}/${p.slug}`}
                       imageUrl={formatImageUrl(p.thumbnailUrl)}
                       price={p.rentalPrice}
-                      colors={[
-                        { name: "Tiêu chuẩn", hex: "#641D2B" },
-                        { name: "Trắng", hex: "#FFFFFF" },
-                      ]}
                     />
                   );
                 })}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -58,6 +59,7 @@ export const PhoneField = React.forwardRef<HTMLInputElement, PhoneFieldProps>(
     },
     ref
   ) => {
+    const t = useTranslations("ui");
     const generatedId = React.useId();
     const inputId = id || generatedId;
     const hintId = `${inputId}-hint`;
@@ -96,7 +98,7 @@ export const PhoneField = React.forwardRef<HTMLInputElement, PhoneFieldProps>(
             aria-hidden="true"
             className="absolute left-3 flex items-center gap-1.5 text-xs font-semibold text-ink-muted select-none pointer-events-none border-r border-line/60 pr-2.5 h-6"
           >
-            <span role="img" aria-label="Việt Nam">🇻🇳</span>
+            <span role="img" aria-label={t("vietnam")}>🇻🇳</span>
             <span>+84</span>
           </div>
 

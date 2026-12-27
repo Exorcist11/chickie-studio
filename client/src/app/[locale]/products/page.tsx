@@ -9,10 +9,11 @@ import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.products" });
   return buildPageMetadata({
     locale,
@@ -23,47 +24,28 @@ export async function generateMetadata({
 }
 
 interface ProductsPageProps {
-  searchParams?: {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{
     category?: string;
     type?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
-function getBannerInfo(type?: string) {
-  switch (type?.toLowerCase()) {
-    case "costume":
-      return {
-        badge: "Chickie Studio Wardrobe",
-        title: "Thuê Trang Phục Thiết Kế",
-        desc: "Bộ sưu tập váy dạ hội, áo dài kỷ yếu, váy cưới và phụ kiện thiết kế cao cấp cho các buổi chụp ảnh và sự kiện.",
-      };
-    case "camera":
-      return {
-        badge: "Chickie Studio Camera Rental",
-        title: "Thuê Máy Ảnh & Thiết Bị Quay Chụp",
-        desc: "Dịch vụ cho thuê combo máy ảnh Sony, Canon, Fujifilm du lịch chuyên nghiệp kèm pin sạc và thẻ nhớ tốc độ cao.",
-      };
-    case "photography":
-      return {
-        badge: "Chickie Studio Photography",
-        title: "Dịch Vụ Chụp Ảnh Ngoại Cảnh & Studio",
-        desc: "Các gói chụp ảnh kỷ yếu, nàng thơ ngoại cảnh và concept studio trọn gói với ekip tận tâm, chuyên nghiệp.",
-      };
-    default:
-      return {
-        badge: "Chickie Studio Lookbook",
-        title: "Thuê Trang Phục, Máy Ảnh & Dịch Vụ Chụp",
-        desc: "Khám phá bộ sưu tập thời trang thiết kế cao cấp, combo máy ảnh du lịch chuyên nghiệp và các gói chụp ảnh ngoại cảnh kỷ yếu trọn gói.",
-      };
-  }
-}
+const BANNER_BADGES: Record<string, string> = {
+  costume: "Chickie Studio Wardrobe",
+  camera: "Chickie Studio Camera Rental",
+  photography: "Chickie Studio Photography",
+  all: "Chickie Studio Lookbook",
+};
 
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const currentType = searchParams?.type || "";
-  const searchKeyword = searchParams?.search || "";
+export default async function ProductsPage({ params, searchParams }: ProductsPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const currentCategorySlug = query?.category || "";
+  const currentType = query?.type || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult] = await Promise.all([
     getPublicCategories(),
@@ -71,7 +53,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   ]);
 
   const products = productsResult.content;
-  const bannerInfo = getBannerInfo(currentType);
+  const requestedType = currentType.toLowerCase();
+  const bannerKey = requestedType in BANNER_BADGES ? requestedType : "all";
+  const t = await getTranslations({ locale, namespace: "catalogBanner.products" });
 
   return (
     <div className="min-h-screen bg-warm-white text-ink flex flex-col justify-between">
@@ -83,15 +67,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <Container className="text-center max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-semibold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-burgundy" />
-              <span>{bannerInfo.badge}</span>
+              <span>{BANNER_BADGES[bannerKey]}</span>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              {bannerInfo.title}
+              {t(`${bannerKey}.title`)}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              {bannerInfo.desc}
+              {t(`${bannerKey}.desc`)}
             </p>
           </Container>
         </section>

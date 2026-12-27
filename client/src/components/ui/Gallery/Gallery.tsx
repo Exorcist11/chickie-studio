@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
     },
     ref
   ) => {
+    const t = useTranslations("ui.gallery");
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [isLightboxOpen, setIsLightboxOpen] = React.useState(false);
 
@@ -69,7 +71,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
       <div
         ref={ref}
         role="region"
-        aria-label="Thư viện ảnh"
+        aria-label={t("label")}
         onKeyDown={handleKeyDown}
         className={cn("flex flex-col gap-3 focus:outline-none", className)}
         {...props}
@@ -83,7 +85,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
         >
           <Image
             src={currentItem.src}
-            alt={currentItem.alt || `Ảnh ${activeIndex + 1}`}
+            alt={currentItem.alt || t("photo", { index: activeIndex + 1 })}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 50vw"
             className="object-cover transition-transform duration-300 group-hover:scale-102"
@@ -99,7 +101,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
           {enableLightbox && (
             <button
               type="button"
-              aria-label="Phóng to ảnh"
+              aria-label={t("zoom")}
               onClick={() => setIsLightboxOpen(true)}
               className="absolute top-3 right-3 w-8 h-8 rounded-full bg-warm-white/80 hover:bg-warm-white text-ink shadow-xs flex items-center justify-center transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             >
@@ -112,7 +114,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
             <>
               <button
                 type="button"
-                aria-label="Ảnh trước"
+                aria-label={t("prev")}
                 onClick={handlePrev}
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-warm-white/85 hover:bg-warm-white text-ink shadow-sm flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               >
@@ -120,7 +122,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
               </button>
               <button
                 type="button"
-                aria-label="Ảnh tiếp theo"
+                aria-label={t("nextPhoto")}
                 onClick={handleNext}
                 className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-warm-white/85 hover:bg-warm-white text-ink shadow-sm flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               >
@@ -139,7 +141,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
                 <button
                   key={`${item.src}-${idx}`}
                   type="button"
-                  aria-label={`Xem ảnh ${idx + 1}`}
+                  aria-label={t("view", { index: idx + 1 })}
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => setActiveIndex(idx)}
                   className={cn(
@@ -151,7 +153,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
                 >
                   <Image
                     src={item.src}
-                    alt={`${item.alt || `Ảnh ${idx + 1}`} (thu nhỏ)`}
+                    alt={t("thumbnail", { alt: item.alt || t("photo", { index: idx + 1 }) })}
                     fill
                     sizes="64px"
                     className="object-cover"
@@ -167,12 +169,12 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Xem ảnh phóng to"
+            aria-label={t("zoomDialog")}
             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
           >
             <button
               type="button"
-              aria-label="Đóng phóng to"
+              aria-label={t("closeZoom")}
               onClick={() => setIsLightboxOpen(false)}
               className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
             >
@@ -182,7 +184,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
             <div className="relative max-w-4xl max-h-[85vh] w-full h-[80vh] flex items-center justify-center">
               <Image
                 src={currentItem.src}
-                alt={currentItem.alt || "Ảnh phóng to"}
+                alt={currentItem.alt || t("zoomed")}
                 fill
                 sizes="90vw"
                 className="object-contain"
@@ -193,7 +195,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
               <>
                 <button
                   type="button"
-                  aria-label="Ảnh trước"
+                  aria-label={t("prev")}
                   onClick={handlePrev}
                   className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
                 >
@@ -201,7 +203,7 @@ export const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
                 </button>
                 <button
                   type="button"
-                  aria-label="Ảnh tiếp theo"
+                  aria-label={t("nextPhoto")}
                   onClick={handleNext}
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
                 >

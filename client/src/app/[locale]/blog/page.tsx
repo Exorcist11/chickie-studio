@@ -10,19 +10,22 @@ import { getPosts } from "@/lib/api/content";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface BlogPageProps {
-  params: { locale: string };
-  searchParams?: { page?: string };
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ page?: string }>;
 }
 
 const LINK_CLASS = "px-4 py-2 rounded-btn border border-line text-sm font-medium hover:border-burgundy/40";
 
-export async function generateMetadata({ params: { locale } }: BlogPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.blog" });
   return buildPageMetadata({ locale, path: "/blog", title: t("title"), description: t("description") });
 }
 
-export default async function BlogPage({ params: { locale }, searchParams }: BlogPageProps) {
-  const currentPage = Math.max(1, Math.floor(Number(searchParams?.page)) || 1);
+export default async function BlogPage({ params, searchParams }: BlogPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const currentPage = Math.max(1, Math.floor(Number(query?.page)) || 1);
   const [t, posts] = await Promise.all([
     getTranslations({ locale, namespace: "blog" }),
     getPosts(currentPage - 1),

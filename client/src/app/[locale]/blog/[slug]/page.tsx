@@ -12,10 +12,11 @@ import { formatDate } from "@/lib/format";
 import { buildPageMetadata, SITE_URL, toJsonLd } from "@/lib/seo";
 
 interface BlogPostPageProps {
-  params: { locale: string; slug: string };
+  params: Promise<{ locale: string; slug: string }>;
 }
 
-export async function generateMetadata({ params: { locale, slug } }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
   const detail = await getPost(slug);
   if (!detail) return { robots: { index: false } };
   const { post } = detail;
@@ -29,7 +30,8 @@ export async function generateMetadata({ params: { locale, slug } }: BlogPostPag
   });
 }
 
-export default async function BlogPostPage({ params: { locale, slug } }: BlogPostPageProps) {
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const { locale, slug } = await params;
   const [t, detail] = await Promise.all([
     getTranslations({ locale, namespace: "blog" }),
     getPost(slug),
@@ -57,9 +59,8 @@ export default async function BlogPostPage({ params: { locale, slug } }: BlogPos
       <main className="flex-1 py-8 md:py-12">
         <Container className="space-y-8">
           <Breadcrumbs
-            homeHref={`/${locale}`}
             homeLabel={t("home")}
-            items={[{ label: t("breadcrumb"), href: `/${locale}/blog` }, { label: post.title }]}
+            items={[{ label: t("breadcrumb"), href: "/blog" }, { label: post.title }]}
           />
           <header className="max-w-3xl space-y-3">
             <h1 className="font-serif text-3xl md:text-5xl font-medium leading-tight">{post.title}</h1>

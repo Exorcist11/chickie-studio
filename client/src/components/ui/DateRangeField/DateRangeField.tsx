@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -19,7 +22,7 @@ export interface DateRangeFieldProps {
   className?: string;
 }
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export const DateRangeField: React.FC<DateRangeFieldProps> = ({
   label,
@@ -31,12 +34,15 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
   maxDate,
   onStartDateChange,
   onEndDateChange,
-  startLabel = "Từ ngày",
-  endLabel = "Đến ngày",
+  startLabel: startLabelProp,
+  endLabel: endLabelProp,
   disabled = false,
   required = false,
   className,
 }) => {
+  const t = useTranslations("calendar");
+  const startLabel = startLabelProp ?? t("from");
+  const endLabel = endLabelProp ?? t("to");
   const generatedId = React.useId();
   const startId = `${generatedId}-start`;
   const endId = `${generatedId}-end`;
@@ -129,7 +135,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
 
   // Format date for visual display button
   const formatDisplay = (val: string) => {
-    if (!val) return "Chọn ngày";
+    if (!val) return t("chooseDate");
     const parts = val.split("-");
     if (parts.length === 3) {
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
@@ -190,7 +196,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
             />
             <button
               type="button"
-              aria-label={`Mở lịch chọn ${startLabel}`}
+              aria-label={t("openFor", { field: startLabel })}
               disabled={disabled}
               onClick={() => handleOpenPicker("start")}
               className="absolute right-2.5 p-1 text-ink-muted hover:text-burgundy rounded-md transition-colors"
@@ -236,7 +242,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
             />
             <button
               type="button"
-              aria-label={`Mở lịch chọn ${endLabel}`}
+              aria-label={t("openFor", { field: endLabel })}
               disabled={disabled}
               onClick={() => handleOpenPicker("end")}
               className="absolute right-2.5 p-1 text-ink-muted hover:text-burgundy rounded-md transition-colors"
@@ -251,7 +257,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
       {activePicker && (
         <div
           role="dialog"
-          aria-label="Lịch chọn ngày"
+          aria-label={t("dialog")}
           className={cn(
             "absolute z-30 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-line p-4 shadow-raised animate-in fade-in zoom-in-95 duration-150",
             activePicker === "start" ? "left-0" : "right-0"
@@ -260,12 +266,12 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <span className="font-semibold text-xs sm:text-sm text-ink">
-              Tháng {month + 1} / {year}
+              {t("monthYear", { month: month + 1, year })}
             </span>
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                aria-label="Tháng trước"
+                aria-label={t("prevMonth")}
                 onClick={handlePrevMonth}
                 className="p-1.5 rounded-lg border border-line text-ink hover:bg-ivory hover:text-burgundy transition-colors"
               >
@@ -273,7 +279,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
               </button>
               <button
                 type="button"
-                aria-label="Tháng sau"
+                aria-label={t("nextMonth")}
                 onClick={handleNextMonth}
                 className="p-1.5 rounded-lg border border-line text-ink hover:bg-ivory hover:text-burgundy transition-colors"
               >
@@ -281,7 +287,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
               </button>
               <button
                 type="button"
-                aria-label="Đóng bảng lịch"
+                aria-label={t("closeCalendar")}
                 onClick={() => setActivePicker(null)}
                 className="p-1.5 ml-1 rounded-lg text-ink-muted hover:text-ink hover:bg-ivory transition-colors"
               >
@@ -294,7 +300,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
           <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-muted py-2 border-b border-line/60">
             {WEEKDAYS.map((w, idx) => (
               <div key={w} className={idx >= 5 ? "text-burgundy/80 font-bold" : ""}>
-                {w}
+                {t(`weekdays.${w}`)}
               </div>
             ))}
           </div>
@@ -350,7 +356,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
           {/* Footer note */}
           <div className="mt-3 pt-2 border-t border-line flex items-center justify-between text-[11px] text-ink-muted">
             <span>
-              Đang chọn:{" "}
+              {t("choosing")}{" "}
               <strong className="text-burgundy">
                 {activePicker === "start" ? startLabel : endLabel}
               </strong>
@@ -360,7 +366,7 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
               onClick={() => setActivePicker(null)}
               className="text-xs text-burgundy font-medium hover:underline"
             >
-              Hoàn tất
+              {t("done")}
             </button>
           </div>
         </div>

@@ -7,7 +7,6 @@ import * as AuthContextModule from "../context/AuthContext";
 import "../i18n";
 
 describe("RoleGuard", () => {
-  const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true };
 
   it("renders loading indicator when auth is loading", () => {
     vi.spyOn(AuthContextModule, "useAuth").mockReturnValue({
@@ -20,7 +19,7 @@ describe("RoleGuard", () => {
     });
 
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <RoleGuard>
           <div>Protected Content</div>
         </RoleGuard>
@@ -41,7 +40,7 @@ describe("RoleGuard", () => {
     });
 
     render(
-      <MemoryRouter future={routerFuture} initialEntries={["/dashboard"]}>
+      <MemoryRouter initialEntries={["/dashboard"]}>
         <Routes>
           <Route
             path="/dashboard"
@@ -77,7 +76,7 @@ describe("RoleGuard", () => {
     });
 
     render(
-      <MemoryRouter future={routerFuture} initialEntries={["/settings"]}>
+      <MemoryRouter initialEntries={["/settings"]}>
         <Routes>
           <Route
             path="/settings"
@@ -113,7 +112,7 @@ describe("RoleGuard", () => {
     });
 
     render(
-      <MemoryRouter future={routerFuture} initialEntries={["/settings"]}>
+      <MemoryRouter initialEntries={["/settings"]}>
         <Routes>
           <Route
             path="/settings"

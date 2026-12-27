@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export interface SizeOption {
@@ -20,10 +23,12 @@ export const SizeSelector: React.FC<SizeSelectorProps> = ({
   sizes = ["XS", "S", "M", "L", "XL"],
   value,
   onChange,
-  label = "Kích cỡ",
+  label: labelProp,
   sizeGuideAction,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const label = labelProp ?? t("size");
   const normalizedSizes: SizeOption[] = sizes.map((s) =>
     typeof s === "string" ? { value: s, label: s, disabled: false } : s
   );

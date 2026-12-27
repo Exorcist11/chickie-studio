@@ -31,7 +31,7 @@ export interface Testimonial {
   id: number;
   customerName: string;
   role: string;
-  avatarUrl: string;
+  avatarUrl?: string | null;
   content: string;
   rating: number;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Sparkles, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
   productName,
   className,
 }) => {
+  const t = useTranslations("ui.gallery");
   const displayImages =
     images.length > 0
       ? images
@@ -48,7 +50,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
       <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-ivory border border-line shadow-card group">
         <Image
           src={formatImageUrl(activeImage.imageUrl)}
-          alt={`${productName} - Ảnh ${activeIndex + 1}`}
+          alt={t("productPhoto", { name: productName, index: activeIndex + 1 })}
           fill
           priority
           sizes="(max-width: 768px) 100vw, 50vw"
@@ -72,7 +74,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
             <button
               type="button"
               onClick={handlePrev}
-              aria-label="Ảnh trước"
+              aria-label={t("prev")}
               className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-warm-white/90 text-ink shadow-md flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-warm-white hover:scale-105 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <ChevronLeft className="w-5 h-5 text-ink" />
@@ -80,7 +82,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              aria-label="Ảnh kế tiếp"
+              aria-label={t("next")}
               className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-warm-white/90 text-ink shadow-md flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-warm-white hover:scale-105 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <ChevronRight className="w-5 h-5 text-ink" />
@@ -94,7 +96,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
         <div
           className="grid grid-cols-4 sm:grid-cols-5 gap-3"
           role="tablist"
-          aria-label="Danh sách ảnh chi tiết"
+          aria-label={t("thumbnails")}
         >
           {displayImages.map((img, index) => {
             const isSelected = index === activeIndex;
@@ -104,7 +106,7 @@ export const LookbookGallery: React.FC<LookbookGalleryProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                aria-label={`Xem ảnh ${index + 1}`}
+                aria-label={t("view", { index: index + 1 })}
                 onClick={() => setActiveIndex(index)}
                 className={cn(
                   "relative aspect-[3/4] rounded-lg overflow-hidden border-2 transition-all duration-200 bg-ivory",

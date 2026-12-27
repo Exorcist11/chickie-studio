@@ -56,13 +56,13 @@ export function ContactClientPage() {
 
     const newErrors: Record<string, string> = {};
     if (!fullName.trim()) {
-      newErrors.fullName = "Vui lòng nhập họ và tên của bạn";
+      newErrors.fullName = t("nameRequired");
     }
     const cleanPhone = phone.trim().replace(/\s/g, "");
     if (!cleanPhone) {
-      newErrors.phone = "Vui lòng nhập số điện thoại liên hệ";
+      newErrors.phone = t("phoneRequired");
     } else if (!/(84|0[3|5|7|8|9])+([0-9]{8})\b/.test(cleanPhone)) {
-      newErrors.phone = "Số điện thoại không đúng định dạng";
+      newErrors.phone = t("phoneInvalid");
     }
 
     if (Object.keys(newErrors).length > 0) {

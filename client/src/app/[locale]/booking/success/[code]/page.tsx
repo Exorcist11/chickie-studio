@@ -4,12 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { BookingSuccessClientPage } from "./BookingSuccessClientPage";
 
 interface BookingSuccessPageProps {
-  params: { locale: string; code: string };
+  params: Promise<{ locale: string; code: string }>;
 }
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: BookingSuccessPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo" });
   // Trang chứa thông tin cá nhân của khách nên không cho công cụ tìm kiếm lập chỉ mục
   return { title: t("receipt.title"), robots: { index: false, follow: false } };

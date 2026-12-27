@@ -9,10 +9,11 @@ import { getPublicProducts } from "@/lib/api/product";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.camera" });
   return buildPageMetadata({
     locale,
@@ -23,16 +24,20 @@ export async function generateMetadata({
 }
 
 interface CameraRentalPageProps {
-  searchParams?: {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{
     category?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
-export default async function CameraRentalPage({ searchParams }: CameraRentalPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const searchKeyword = searchParams?.search || "";
+export default async function CameraRentalPage({ params, searchParams }: CameraRentalPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "catalogBanner" });
+  const currentCategorySlug = query?.category || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult] = await Promise.all([
     getPublicCategories(),
@@ -55,11 +60,11 @@ export default async function CameraRentalPage({ searchParams }: CameraRentalPag
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              Thuê Máy Ảnh & Phụ Kiện Du Lịch Chuyên Nghiệp
+              {t("cameraTitle")}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              Dịch vụ cho thuê combo máy ảnh Sony, Canon, Fujifilm du lịch chuyên nghiệp kèm pin sạc, túi chống sốc và thẻ nhớ tốc độ cao tại Hà Nội.
+              {t("cameraDesc")}
             </p>
           </Container>
         </section>

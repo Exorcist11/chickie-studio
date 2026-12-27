@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Camera,
   Filter,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/cn";
 import { ProductListItem } from "@/types/product";
 import { Category } from "@/types/category";
 import { formatImageUrl } from "@/lib/api/product";
+import { BusinessPillar, resolveProductPillar } from "../product-pillar.config";
 
 export type SortOption =
   | "default"
@@ -28,21 +30,17 @@ export type SortOption =
   | "name-asc"
   | "name-desc";
 
-export interface ColorOption {
-  name: string;
-  className: string;
-}
+const PILLAR_BY_TYPE: Record<string, BusinessPillar> = {
+  costume: "COSTUME",
+  camera: "CAMERA",
+  photography: "PHOTOGRAPHY",
+};
 
-const AVAILABLE_COLORS: ColorOption[] = [
-  { name: "Trắng", className: "bg-white" },
-  { name: "Đỏ Burgundy", className: "bg-[#641D2B]" },
-  { name: "Hồng Nude", className: "bg-[#DCC8BD]" },
-  { name: "Đen Dạ Tiệc", className: "bg-[#212121]" },
-  { name: "Be Sáng", className: "bg-[#EED9C4]" },
-  { name: "Vàng Gold", className: "bg-[#D4AF37]" },
-];
+const getPillar = (product: ProductListItem): BusinessPillar =>
+  resolveProductPillar(product.type, product.categoryName);
 
-const AVAILABLE_SIZES = ["XS", "S", "M", "L", "XL"];
+const uniqueValues = (values: string[]): string[] =>
+  Array.from(new Set(values.filter(Boolean)));
 
 export interface ProductCatalogViewProps {
   products: ProductListItem[];
@@ -61,6 +59,8 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
   initialSearch = "",
   className,
 }) => {
+  const t = useTranslations("catalog");
+  const tPillar = useTranslations("pillar");
   // Resolve initial business type (Pillar)
   const resolvedInitialType = React.useMemo(() => {
     if (initialType) {
@@ -153,46 +153,27 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
     return categories;
   }, [categories, selectedType]);
 
+  // Size và màu chỉ có ý nghĩa với trang phục, lấy từ biến thể thật của sản phẩm
+  const showVariantFilters =
+    selectedType !== "camera" && selectedType !== "photography";
+  const { sizeOptions, colorOptions } = React.useMemo(() => {
+    const variants = products
+      .filter((p) => getPillar(p) === "COSTUME")
+      .flatMap((p) => p.variants ?? []);
+    return {
+      sizeOptions: uniqueValues(variants.map((variant) => variant.size)),
+      colorOptions: uniqueValues(variants.map((variant) => variant.color)),
+    };
+  }, [products]);
+
   // Filter & Sort logic
   const filteredAndSortedProducts = React.useMemo(() => {
     let result = [...products];
 
     // 0. Filter by Business Pillar (type)
-    if (selectedType) {
-      if (selectedType === "camera") {
-        result = result.filter(
-          (p) =>
-            p.type?.toUpperCase() === "CAMERA" ||
-            p.categoryId === 4 ||
-            p.categoryName?.toLowerCase().includes("máy ảnh") ||
-            p.slug.includes("sony") ||
-            p.slug.includes("canon") ||
-            p.slug.includes("fujifilm")
-        );
-      } else if (selectedType === "photography") {
-        result = result.filter(
-          (p) =>
-            p.type?.toUpperCase() === "PHOTOGRAPHY" ||
-            p.categoryId === 6 ||
-            p.categoryId === 7 ||
-            p.categoryName?.toLowerCase().includes("chụp") ||
-            p.productCode.startsWith("DV")
-        );
-      } else if (selectedType === "costume") {
-        result = result.filter(
-          (p) =>
-            p.type?.toUpperCase() === "COSTUME" ||
-            (!p.type &&
-              p.categoryId !== 4 &&
-              p.categoryId !== 6 &&
-              p.categoryId !== 7 &&
-              !p.productCode.startsWith("MA") &&
-              !p.productCode.startsWith("DV")) ||
-            p.categoryName?.toLowerCase().includes("váy") ||
-            p.categoryName?.toLowerCase().includes("áo dài") ||
-            p.categoryName?.toLowerCase().includes("đầm")
-        );
-      }
+    const pillar = PILLAR_BY_TYPE[selectedType];
+    if (pillar) {
+      result = result.filter((p) => getPillar(p) === pillar);
     }
 
     // 1. Filter by Category
@@ -229,7 +210,18 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
       result = result.filter((p) => p.rentalPrice > 300000);
     }
 
-    // 4. Sort Products
+    // 4. Lọc size và màu trên cùng một biến thể để không ra món thiếu tổ hợp đã chọn
+    if (showVariantFilters && (selectedSize || selectedColor)) {
+      result = result.filter((p) =>
+        p.variants?.some(
+          (variant) =>
+            (!selectedSize || variant.size === selectedSize) &&
+            (!selectedColor || variant.color === selectedColor)
+        )
+      );
+    }
+
+    // 5. Sort Products
     if (sortBy === "price-asc") {
       result.sort((a, b) => a.rentalPrice - b.rentalPrice);
     } else if (sortBy === "price-desc") {
@@ -248,39 +240,11 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
     selectedCategorySlug,
     searchKeyword,
     priceRange,
+    showVariantFilters,
+    selectedSize,
+    selectedColor,
     sortBy,
   ]);
-
-  // Helper badge & label resolver
-  const getProductPillarInfo = (product: ProductListItem) => {
-    if (
-      product.type?.toUpperCase() === "CAMERA" ||
-      product.categoryId === 4 ||
-      product.productCode.startsWith("MA") ||
-      product.categoryName?.toLowerCase().includes("máy ảnh")
-    ) {
-      return {
-        badge: "Máy ảnh & Thiết bị",
-        perDayLabel: "/ngày",
-      };
-    }
-    if (
-      product.type?.toUpperCase() === "PHOTOGRAPHY" ||
-      product.categoryId === 6 ||
-      product.categoryId === 7 ||
-      product.productCode.startsWith("DV") ||
-      product.categoryName?.toLowerCase().includes("chụp")
-    ) {
-      return {
-        badge: "Gói dịch vụ chụp",
-        perDayLabel: "/gói",
-      };
-    }
-    return {
-      badge: "Trang phục thiết kế",
-      perDayLabel: "/ngày",
-    };
-  };
 
   // Sidebar Filter Content (Shared between Desktop & Mobile)
   const FilterContent = (
@@ -288,7 +252,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
       {/* Categories Filter */}
       <div className="space-y-3 pb-5 border-b border-line">
         <h3 className="text-xs font-semibold text-ink uppercase tracking-wider">
-          Danh mục
+          {t("category")}
         </h3>
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer hover:text-burgundy transition-colors">
@@ -300,7 +264,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
               className="accent-burgundy w-3.5 h-3.5 cursor-pointer"
             />
             <span className={!selectedCategorySlug ? "font-semibold text-burgundy" : ""}>
-              Tất cả danh mục ({visibleCategories.length})
+              {t("allCategories", { count: visibleCategories.length })}
             </span>
           </label>
 
@@ -328,11 +292,11 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
       </div>
 
       {/* Conditional: Size Filter for Costumes */}
-      {selectedType !== "camera" && selectedType !== "photography" && (
+      {showVariantFilters && sizeOptions.length > 0 && (
         <div className="space-y-3 pb-5 border-b border-line">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-ink uppercase tracking-wider">
-              Kích cỡ (Size)
+              {t("size")}
             </h3>
             {selectedSize && (
               <button
@@ -340,20 +304,21 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                 onClick={() => setSelectedSize("")}
                 className="text-[11px] text-ink-muted hover:text-burgundy underline"
               >
-                Bỏ chọn
+                {t("clear")}
               </button>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {AVAILABLE_SIZES.map((size) => {
+            {sizeOptions.map((size) => {
               const isSelected = selectedSize === size;
               return (
                 <button
                   key={size}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedSize(isSelected ? "" : size)}
                   className={cn(
-                    "w-9 h-9 rounded-btn text-xs font-medium transition-all select-none border",
+                    "min-w-9 h-9 px-2 rounded-btn text-xs font-medium transition-all select-none border",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy",
                     isSelected
                       ? "bg-burgundy text-warm-white border-burgundy shadow-xs font-semibold"
@@ -369,11 +334,11 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
       )}
 
       {/* Conditional: Color Filter for Costumes */}
-      {selectedType !== "camera" && selectedType !== "photography" && (
+      {showVariantFilters && colorOptions.length > 0 && (
         <div className="space-y-3 pb-5 border-b border-line">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-ink uppercase tracking-wider">
-              Màu sắc
+              {t("color")}
             </h3>
             {selectedColor && (
               <button
@@ -381,32 +346,27 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                 onClick={() => setSelectedColor("")}
                 className="text-[11px] text-ink-muted hover:text-burgundy underline"
               >
-                Bỏ chọn
+                {t("clear")}
               </button>
             )}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {AVAILABLE_COLORS.map((c) => {
-              const isSelected = selectedColor === c.name;
+            {colorOptions.map((color) => {
+              const isSelected = selectedColor === color;
               return (
                 <button
-                  key={c.name}
+                  key={color}
                   type="button"
-                  onClick={() => setSelectedColor(isSelected ? "" : c.name)}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedColor(isSelected ? "" : color)}
                   className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs text-left transition-all",
+                    "px-2.5 py-1.5 rounded-lg border text-xs text-left transition-all",
                     isSelected
                       ? "border-burgundy bg-burgundy/10 text-burgundy font-medium"
                       : "border-line bg-white text-ink hover:border-burgundy/40"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "w-3.5 h-3.5 rounded-full border border-line shrink-0",
-                      c.className
-                    )}
-                  />
-                  <span className="truncate">{c.name}</span>
+                  <span className="block truncate">{color}</span>
                 </button>
               );
             })}
@@ -419,20 +379,20 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
         <div className="p-3.5 rounded-xl bg-ivory/60 border border-line/80 space-y-2.5 text-xs text-ink-muted">
           <div className="flex items-center gap-2 font-semibold text-ink">
             <Camera className="w-4 h-4 text-burgundy" />
-            <span>Tiện ích thuê máy ảnh</span>
+            <span>{t("cameraPerks")}</span>
           </div>
           <ul className="space-y-1.5 text-[11px] leading-relaxed">
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Tặng kèm thẻ nhớ 64GB + 2 Pin + Túi chống sốc.</span>
+              <span>{t("cameraPerk1")}</span>
             </li>
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Hỗ trợ cài đặt thông số chụp và giả lập màu film.</span>
+              <span>{t("cameraPerk2")}</span>
             </li>
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Thủ tục cọc linh hoạt, kiểm tra máy tại quầy.</span>
+              <span>{t("cameraPerk3")}</span>
             </li>
           </ul>
         </div>
@@ -443,20 +403,20 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
         <div className="p-3.5 rounded-xl bg-ivory/60 border border-line/80 space-y-2.5 text-xs text-ink-muted">
           <div className="flex items-center gap-2 font-semibold text-ink">
             <Sparkles className="w-4 h-4 text-burgundy" />
-            <span>Ưu đãi gói chụp</span>
+            <span>{t("photoPerks")}</span>
           </div>
           <ul className="space-y-1.5 text-[11px] leading-relaxed">
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Photographer chuyên nghiệp hướng dẫn tạo dáng.</span>
+              <span>{t("photoPerk1")}</span>
             </li>
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Bàn giao toàn bộ 100% file ảnh gốc ngay sau buổi chụp.</span>
+              <span>{t("photoPerk2")}</span>
             </li>
             <li className="flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
-              <span>Retouch da và tone màu nghệ thuật chuyên sâu.</span>
+              <span>{t("photoPerk3")}</span>
             </li>
           </ul>
         </div>
@@ -465,14 +425,14 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
       {/* Price Range Filter */}
       <div className="space-y-3 pb-5 border-b border-line">
         <h3 className="text-xs font-semibold text-ink uppercase tracking-wider">
-          Mức giá thuê / ngày
+          {t("priceRange")}
         </h3>
         <div className="flex flex-col gap-2">
           {[
-            { value: "all", label: "Tất cả mức giá" },
-            { value: "under-200", label: "Dưới 200.000đ" },
+            { value: "all", label: t("priceAll") },
+            { value: "under-200", label: t("priceUnder") },
             { value: "200-300", label: "200.000đ - 300.000đ" },
-            { value: "above-300", label: "Trên 300.000đ" },
+            { value: "above-300", label: t("priceAbove") },
           ].map((item) => (
             <label
               key={item.value}
@@ -504,7 +464,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
           className="w-full justify-center text-xs"
         >
           <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          Xóa tất cả bộ lọc
+          {t("clearAll")}
         </Button>
       )}
     </div>
@@ -520,11 +480,11 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
           <button
             type="button"
             onClick={() => setIsMobileFilterOpen(true)}
-            aria-label="Mở bộ lọc"
+            aria-label={t("openFilters")}
             className="lg:hidden flex items-center justify-center gap-1.5 px-3 py-2 rounded-btn bg-ivory text-ink text-xs font-medium border border-line shrink-0"
           >
             <Filter className="w-3.5 h-3.5 text-burgundy" />
-            <span>Bộ lọc</span>
+            <span>{t("filters")}</span>
           </button>
 
           {/* Search Box */}
@@ -534,7 +494,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
               type="text"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="Tìm theo tên váy, mã sản phẩm..."
+              placeholder={t("searchPlaceholder")}
               className="w-full pl-9 pr-3.5 py-2 text-xs rounded-btn bg-warm-white border border-line text-ink focus:outline-none focus:border-burgundy focus:ring-2 focus:ring-burgundy/20"
             />
             {searchKeyword && (
@@ -542,7 +502,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                 type="button"
                 onClick={() => setSearchKeyword("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink p-1"
-                aria-label="Xóa từ khóa tìm kiếm"
+                aria-label={t("clearSearch")}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -553,24 +513,24 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
         {/* Right: Count & Sort Price Dropdown */}
         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
           <span className="text-xs text-ink-muted whitespace-nowrap">
-            Hiển thị <strong className="text-ink font-semibold">{filteredAndSortedProducts.length}</strong> sản phẩm & dịch vụ
+            {t("showing", { count: filteredAndSortedProducts.length })}
           </span>
 
           {/* Sort Dropdown Component */}
           <div className="w-48 sm:w-56">
             <label htmlFor="product-sort-select" className="sr-only">
-              Sắp xếp sản phẩm
+              {t("sort")}
             </label>
             <Select
               id="product-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               options={[
-                { label: "Mới nhất", value: "default" },
-                { label: "Giá: Thấp đến cao", value: "price-asc" },
-                { label: "Giá: Cao đến thấp", value: "price-desc" },
-                { label: "Tên: A - Z", value: "name-asc" },
-                { label: "Tên: Z - A", value: "name-desc" },
+                { label: t("sortNewest"), value: "default" },
+                { label: t("sortPriceAsc"), value: "price-asc" },
+                { label: t("sortPriceDesc"), value: "price-desc" },
+                { label: t("sortNameAsc"), value: "name-asc" },
+                { label: t("sortNameDesc"), value: "name-desc" },
               ]}
               className="py-1.5 text-xs min-h-[38px] bg-warm-white"
             />
@@ -585,7 +545,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">
               <SlidersHorizontal className="w-4 h-4 text-burgundy" />
-              <span>Bộ lọc tìm kiếm</span>
+              <span>{t("searchFilters")}</span>
             </div>
             {hasActiveFilters && (
               <button
@@ -593,7 +553,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                 onClick={handleClearFilters}
                 className="text-xs text-burgundy hover:underline font-medium"
               >
-                Đặt lại
+                {t("reset")}
               </button>
             )}
           </div>
@@ -616,17 +576,17 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
               }
               title={
                 selectedType === "camera"
-                  ? "Chưa tìm thấy máy ảnh phù hợp"
+                  ? t("emptyCameraTitle")
                   : selectedType === "photography"
-                  ? "Chưa tìm thấy gói chụp ảnh phù hợp"
-                  : "Chưa tìm thấy sản phẩm phù hợp"
+                  ? t("emptyPhotoTitle")
+                  : t("emptyTitle")
               }
               description={
                 selectedType === "camera"
-                  ? "Không có máy ảnh nào khớp với bộ lọc hoặc từ khóa hiện tại. Vui lòng thử lại với các tiêu chí khác."
+                  ? t("emptyCameraDesc")
                   : selectedType === "photography"
-                  ? "Không có gói dịch vụ chụp ảnh nào khớp với bộ lọc hiện tại. Vui lòng thử lại."
-                  : "Không có mẫu trang phục nào khớp với bộ lọc hoặc từ khóa hiện tại."
+                  ? t("emptyPhotoDesc")
+                  : t("emptyDesc")
               }
               action={
                 <Button
@@ -636,33 +596,25 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                   onClick={handleClearFilters}
                 >
                   <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-                  Xóa tất cả bộ lọc
+                  {t("clearAll")}
                 </Button>
               }
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredAndSortedProducts.map((p) => {
-                const pillarInfo = getProductPillarInfo(p);
-                const pillarType = p.type || (
-                  pillarInfo.badge.includes("Máy ảnh") ? "CAMERA" :
-                  pillarInfo.badge.includes("chụp") ? "PHOTOGRAPHY" : "COSTUME"
-                );
+                const pillar = getPillar(p);
                 return (
                   <ProductCard
                     key={p.id}
                     id={p.id}
                     name={p.name}
                     slug={p.slug}
-                    pillar={pillarType}
-                    badge={pillarInfo.badge}
-                    perDayLabel={pillarInfo.perDayLabel}
+                    pillar={pillar}
+                    badge={t(`badge.${pillar}`)}
+                    perDayLabel={tPillar(`${pillar}.priceUnit`)}
                     imageUrl={formatImageUrl(p.thumbnailUrl)}
                     price={p.rentalPrice}
-                    colors={[
-                      { name: "Màu chuẩn", hex: "#641D2B" },
-                      { name: "Trắng", hex: "#FFFFFF" },
-                    ]}
                   />
                 );
               })}
@@ -687,12 +639,12 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
             <div className="space-y-6">
               <div className="flex items-center justify-between pb-3 border-b border-line">
                 <h2 id="mobile-filter-title" className="text-base font-semibold text-ink">
-                  Bộ lọc sản phẩm
+                  {t("productFilters")}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
-                  aria-label="Đóng bộ lọc"
+                  aria-label={t("closeFilters")}
                   className="p-1 rounded-full text-ink-muted hover:text-ink hover:bg-ivory"
                 >
                   <X className="w-5 h-5" />
@@ -709,7 +661,7 @@ export const ProductCatalogView: React.FC<ProductCatalogViewProps> = ({
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="w-full justify-center"
               >
-                Áp dụng bộ lọc ({filteredAndSortedProducts.length})
+                {t("apply", { count: filteredAndSortedProducts.length })}
               </Button>
             </div>
           </div>

@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -33,12 +36,14 @@ export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
     {
       size = "md",
       variant = "primary",
-      label = "Đang tải...",
+      label: labelProp,
       className,
       ...props
     },
     ref
   ) => {
+    const t = useTranslations("ui");
+    const label = labelProp ?? t("loading");
     return (
       <span
         ref={ref}

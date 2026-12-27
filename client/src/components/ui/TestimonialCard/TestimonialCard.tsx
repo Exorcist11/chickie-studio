@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 import { Rating } from "../Rating";
@@ -15,11 +18,13 @@ export interface TestimonialCardProps {
 export const TestimonialCard: React.FC<TestimonialCardProps> = ({
   quote,
   authorName,
-  authorRole = "Khách hàng thân thiết",
+  authorRole: authorRoleProp,
   avatarUrl,
   rating = 5,
   className,
 }) => {
+  const t = useTranslations("ui");
+  const authorRole = authorRoleProp ?? t("customer");
   return (
     <div
       className={cn(

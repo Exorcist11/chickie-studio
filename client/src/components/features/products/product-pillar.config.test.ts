@@ -1,9 +1,15 @@
 import { describe, it, expect } from "vitest";
+import { createTranslator } from "next-intl";
+import messages from "@/i18n/messages/vi.json";
 import {
   resolveProductPillar,
   getPillarBasePath,
-  PILLAR_CONFIGS,
+  getPillarConfig,
 } from "./product-pillar.config";
+
+const t = createTranslator({ locale: "vi", messages, namespace: "pillar" }) as Parameters<
+  typeof getPillarConfig
+>[1];
 
 describe("product-pillar.config", () => {
   it("resolves pillar from explicit type correctly", () => {
@@ -28,7 +34,7 @@ describe("product-pillar.config", () => {
     const pillars = ["COSTUME", "CAMERA", "PHOTOGRAPHY"] as const;
 
     pillars.forEach((pillar) => {
-      const config = PILLAR_CONFIGS[pillar];
+      const config = getPillarConfig(pillar, t);
       expect(config).toBeDefined();
       expect(config.pillar).toBe(pillar);
       expect(config.guarantees).toHaveLength(3);

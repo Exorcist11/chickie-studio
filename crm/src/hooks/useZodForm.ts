@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 
 /**
  * State form nhỏ gọn với Zod. Message trong schema là key i18n.
  */
 export const useZodForm = <TValues extends object, TOutput>(
-  schema: ZodType<TOutput, ZodTypeDef, unknown>,
+  schema: ZodType<TOutput>,
   initialValues: TValues
 ) => {
   const { t } = useTranslation();

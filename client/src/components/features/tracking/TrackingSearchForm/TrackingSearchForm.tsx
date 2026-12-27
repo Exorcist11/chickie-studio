@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from "@/components/ui/primitives/form";
 import {
-  trackingSearchSchema,
+  createTrackingSearchSchema,
   TrackingSearchFormValues,
 } from "./tracking.schema";
 
@@ -33,8 +33,10 @@ export const TrackingSearchForm: React.FC<TrackingSearchFormProps> = ({
 }) => {
   const t = useTranslations("tracking.form");
 
+  const schema = React.useMemo(() => createTrackingSearchSchema(t), [t]);
+
   const form = useForm<TrackingSearchFormValues>({
-    resolver: zodResolver(trackingSearchSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       bookingCode: initialValues?.bookingCode || "",
       phone: initialValues?.phone || "",

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import * as React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,44 +7,50 @@ import { buildProductMetadata, getProductPageData } from "@/lib/api/productPage"
 import {
   ProductDetailView,
   resolveProductPillar,
-  PILLAR_CONFIGS,
+  getPillarConfig,
 } from "@/components/features/products";
 
 interface ProductDetailPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
-  const product = await getPublicProductDetail(params.slug);
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "productMeta" });
+  const product = await getPublicProductDetail(slug);
 
   if (!product) {
     return {
-      title: "Sản Phẩm Không Tồn Tại | Chickie Studio",
+      title: t("productNotFound"),
     };
   }
 
   const pillar = resolveProductPillar(product.type, product.categoryName);
-  const pillarConfig = PILLAR_CONFIGS[pillar];
+  const pillarConfig = getPillarConfig(
+    pillar,
+    await getTranslations({ locale, namespace: "pillar" })
+  );
 
   return buildProductMetadata(
     product,
-    params.locale,
+    locale,
     `${product.name} | Chickie Studio`,
-    `${pillarConfig.pillarBadgeLabel}: ${product.name} chất lượng cao, phục vụ chụp ảnh kỷ yếu, du lịch, sự kiện tại Chickie Studio.`
+    t("productDesc", { type: pillarConfig.pillarBadgeLabel, name: product.name })
   );
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
-  const data = await getProductPageData(params.slug);
+  const { locale, slug } = await params;
+  const data = await getProductPageData(slug);
 
   if (!data) {
     notFound();
   }
 
-  return <ProductDetailView {...data} locale={params.locale} />;
+  return <ProductDetailView {...data} locale={locale} />;
 }

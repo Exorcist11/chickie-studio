@@ -1,5 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import * as React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -17,37 +18,41 @@ import { getPublicCategories } from "@/lib/api/category";
 import { getPublicProducts, formatImageUrl } from "@/lib/api/product";
 
 interface CategoryPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "categoryPage" });
   const categories = await getPublicCategories();
-  const category = categories.find((c) => c.slug === params.slug);
+  const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
     return {
-      title: "Danh Mục Không Tồn Tại | Chickie Studio",
+      title: t("notFoundTitle"),
     };
   }
 
   return buildPageMetadata({
-    locale: params.locale,
+    locale,
     path: `/categories/${category.slug}`,
     title: `${category.name} | Chickie Studio`,
     description:
       category.description ||
-      `Thuê ${category.name} cao cấp, form chuẩn chụp ảnh tại Chickie Studio Hà Nội.`,
+      t("metaDescription", { name: category.name }),
   });
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "categoryPage" });
   const categories = await getPublicCategories();
-  const category = categories.find((c) => c.slug === params.slug);
+  const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
     notFound();
@@ -74,11 +79,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               className="flex items-center gap-2 text-xs text-ink-muted"
             >
               <Link href="/" className="hover:text-burgundy transition-colors">
-                Trang chủ
+                {t("home")}
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
               <Link href="/products" className="hover:text-burgundy transition-colors">
-                Bộ sưu tập
+                {t("collections")}
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
               <span className="text-ink font-medium">{category.name}</span>
@@ -87,7 +92,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             <div className="max-w-3xl space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-semibold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-burgundy" />
-                <span>Danh Mục Chickie Studio</span>
+                <span>{t("badge")}</span>
               </div>
 
               <h1 className="font-serif text-3xl md:text-5xl font-semibold text-ink">
@@ -108,26 +113,26 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <Container className="space-y-8">
             <div className="flex items-center justify-between text-xs text-ink-muted pb-4 border-b border-line">
               <span>
-                Hiển thị <strong className="text-ink">{products.length}</strong> mẫu thiết kế
+                {t("showing", { count: products.length })}
               </span>
               <Link
                 href="/products"
                 className="inline-flex items-center gap-1 text-burgundy hover:underline font-medium"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Xem tất cả danh mục
+                {t("viewAll")}
               </Link>
             </div>
 
             {products.length === 0 ? (
               <EmptyState
                 icon={<Shirt className="w-7 h-7 stroke-[1.5]" />}
-                title="Danh mục đang được cập nhật thêm mẫu mới"
-                description="Các mẫu thiết kế mới cho danh mục này đang trong quá trình giặt ủi và hoàn thiện lookbook."
+                title={t("emptyTitle")}
+                description={t("emptyDesc")}
                 action={
                   <Link href="/products">
                     <Button variant="secondary" size="sm">
-                      Khám phá danh mục khác
+                      {t("exploreOther")}
                     </Button>
                   </Link>
                 }
@@ -142,10 +147,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     slug={p.slug}
                     imageUrl={formatImageUrl(p.thumbnailUrl)}
                     price={p.rentalPrice}
-                    colors={[
-                      { name: "Tiêu chuẩn", hex: "#641D2B" },
-                      { name: "Trắng", hex: "#FFFFFF" },
-                    ]}
                   />
                 ))}
               </div>

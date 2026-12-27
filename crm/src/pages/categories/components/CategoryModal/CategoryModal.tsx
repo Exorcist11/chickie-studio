@@ -56,7 +56,7 @@ const descriptionFieldSchema = z.string().max(500, "Mô tả tối đa 500 ký t
 const iconUrlFieldSchema = z.string().max(100, "Tên icon tối đa 100 ký tự");
 
 const displayOrderSchema = z
-  .number({ invalid_type_error: "Thứ tự từ 0 trở lên" })
+  .number({ error: "Thứ tự từ 0 trở lên" })
   .int("Thứ tự phải là số nguyên")
   .min(0, "Thứ tự từ 0 trở lên");
 

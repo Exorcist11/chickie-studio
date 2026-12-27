@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
@@ -44,17 +47,6 @@ export const dotColors: Record<OrderStatus, string> = {
   OVERDUE: "bg-danger animate-pulse",
 };
 
-export const defaultStatusLabels: Record<OrderStatus, string> = {
-  PENDING: "Chờ xác nhận",
-  CONFIRMED: "Đã xác nhận",
-  DEPOSITED: "Đã đặt cọc",
-  DELIVERED: "Đang cho thuê",
-  RETURNED: "Đã trả đồ",
-  COMPLETED: "Hoàn tất",
-  CANCELLED: "Đã hủy",
-  OVERDUE: "Quá hạn trả",
-};
-
 export type BadgeVariant =
   | "primary"
   | "secondary"
@@ -90,12 +82,13 @@ export const Badge: React.FC<BadgeProps> = ({
   children,
   ...props
 }) => {
+  const t = useTranslations("order");
   const isStatus = Boolean(status);
   const shouldShowDot = showDot ?? isStatus;
   const text =
     children ||
     label ||
-    (status ? defaultStatusLabels[status] || status : undefined);
+    (status ? t(`status.${status}`) : undefined);
 
   return (
     <span

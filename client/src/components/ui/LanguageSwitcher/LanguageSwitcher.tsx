@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Globe } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, Link, Locale } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
@@ -17,6 +17,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   className,
   onLocaleChange,
 }) => {
+  const t = useTranslations("ui");
   const currentLocale = (useLocale() || "vi") as Locale;
   const pathname = usePathname() || "/";
 
@@ -28,7 +29,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     return (
       <div
         role="radiogroup"
-        aria-label="Chọn ngôn ngữ"
+        aria-label={t("chooseLanguage")}
         className={cn("inline-flex items-center", className)}
       >
         <Link
@@ -57,7 +58,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     return (
       <div
         role="radiogroup"
-        aria-label="Chọn ngôn ngữ"
+        aria-label={t("chooseLanguage")}
         className={cn("inline-flex items-center gap-1.5 text-xs", className)}
       >
         <Link
@@ -100,7 +101,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   return (
     <div
       role="radiogroup"
-      aria-label="Chọn ngôn ngữ"
+      aria-label={t("chooseLanguage")}
       className={cn(
         "inline-flex items-center bg-ivory/80 p-0.5 rounded-full border border-line text-xs shadow-xs",
         className

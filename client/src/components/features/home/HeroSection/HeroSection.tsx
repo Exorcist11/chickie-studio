@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RemoteImage } from "@/components/common/RemoteImage";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
@@ -17,27 +18,21 @@ export interface HeroSlide {
   ctaLink?: string;
 }
 
-const DEFAULT_SLIDES: HeroSlide[] = [
+const DEFAULT_SLIDES: Pick<HeroSlide, "id" | "imageUrl">[] = [
   {
     id: 1,
     imageUrl:
       "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1200&auto=format&fit=crop",
-    alt: "Người mẫu mặc váy cưới thiết kế cầm hoa thanh lịch Chickie Studio",
-    caption: "Váy cưới thiết kế & Maxi chụp ngoại cảnh",
   },
   {
     id: 2,
     imageUrl:
       "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1200&auto=format&fit=crop",
-    alt: "Áo dài cách tân hoa sen kỷ yếu thướt tha",
-    caption: "Áo dài kỷ yếu & sự kiện truyền thống",
   },
   {
     id: 3,
     imageUrl:
       "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=1200&auto=format&fit=crop",
-    alt: "Đầm dạ hội satin sang trọng tiệc tối",
-    caption: "Đầm dạ hội cao cấp sang trọng",
   },
 ];
 
@@ -47,9 +42,17 @@ export interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  slides = DEFAULT_SLIDES,
+  slides: slidesProp,
   className,
 }) => {
+  const t = useTranslations("home.hero");
+  const slides: HeroSlide[] =
+    slidesProp ??
+    DEFAULT_SLIDES.map((slide) => ({
+      ...slide,
+      alt: t(`slide${slide.id}.alt`),
+      caption: t(`slide${slide.id}.caption`),
+    }));
   const [currentSlideIndex, setCurrentSlideIndex] = React.useState(0);
   const totalSlides = slides.length;
   const currentSlide = slides[currentSlideIndex];
@@ -90,7 +93,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Description */}
             <p className="text-sm sm:text-base text-ink-muted max-w-xl leading-relaxed">
-              Cho thuê trang phục, máy ảnh và dịch vụ chụp ảnh chuyên nghiệp, giúp bạn lưu giữ những khoảnh khắc đẹp nhất theo cách riêng.
+              {t("desc")}
             </p>
 
             {/* Action Button: Single Elegant CTA */}
@@ -99,7 +102,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 href={currentSlide.ctaLink || "/products"}
                 className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-burgundy hover:bg-burgundy/90 text-warm-white text-sm sm:text-base font-medium shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
-                {currentSlide.ctaText || "Khám phá bộ sưu tập"} <ArrowRight className="w-4 h-4" />
+                {currentSlide.ctaText || t("cta")} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -107,15 +110,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="pt-6 flex flex-wrap items-center gap-6 text-xs text-ink-muted border-t border-line/50">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-burgundy inline-block" />
-                <span>200+ mẫu váy thiết kế</span>
+                <span>{t("badgeDesigns")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-burgundy inline-block" />
-                <span>Giặt ủi thơm tho</span>
+                <span>{t("badgeClean")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-burgundy inline-block" />
-                <span>Đổi size linh hoạt</span>
+                <span>{t("badgeSize")}</span>
               </div>
             </div>
           </div>
@@ -165,7 +168,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <button
                     type="button"
                     onClick={handlePrev}
-                    aria-label="Slide trước"
+                    aria-label={t("prev")}
                     className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-ivory text-ink hover:text-burgundy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -173,7 +176,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    aria-label="Slide kế tiếp"
+                    aria-label={t("next")}
                     className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-ivory text-ink hover:text-burgundy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                   >
                     <ChevronRight className="w-4 h-4" />

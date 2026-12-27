@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +20,7 @@ export interface DatePickerProps {
   id?: string;
 }
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 /**
  * Format ISO string YYYY-MM-DD to DD/MM/YYYY for display
@@ -49,12 +50,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   onChange,
   minDate,
   maxDate,
-  placeholder = "Chọn ngày (DD/MM/YYYY)",
+  placeholder: placeholderProp,
   required = false,
   disabled = false,
   className,
   id,
 }) => {
+  const t = useTranslations("calendar");
+  const placeholder = placeholderProp ?? t("placeholder");
   const generatedId = React.useId();
   const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
@@ -229,7 +232,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           <button
             type="button"
             onClick={handleClear}
-            aria-label="Xóa ngày đã chọn"
+            aria-label={t("clearDate")}
             className="absolute right-9 p-1 text-ink-muted hover:text-ink rounded-full transition-colors"
           >
             <X className="w-3.5 h-3.5" />
@@ -258,7 +261,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Lịch chọn ngày"
+          aria-label={t("dialog")}
           className="absolute top-full left-0 mt-2 z-50 p-4 bg-warm-white rounded-card border border-line shadow-raised w-[280px] animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Header navigation */}
@@ -266,20 +269,20 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <button
               type="button"
               onClick={handlePrevMonth}
-              aria-label="Tháng trước"
+              aria-label={t("prevMonth")}
               className="p-1 rounded-btn hover:bg-ivory text-ink transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
             <span className="text-sm font-medium text-ink select-none">
-              Tháng {currentMonth + 1}, {currentYear}
+              {t("monthYear", { month: currentMonth + 1, year: currentYear })}
             </span>
 
             <button
               type="button"
               onClick={handleNextMonth}
-              aria-label="Tháng sau"
+              aria-label={t("nextMonth")}
               className="p-1 rounded-btn hover:bg-ivory text-ink transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
@@ -290,7 +293,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           <div className="grid grid-cols-7 gap-1 text-center mb-2">
             {WEEKDAYS.map((w) => (
               <span key={w} className="text-xs font-semibold text-ink-muted select-none">
-                {w}
+                {t(`weekdays.${w}`)}
               </span>
             ))}
           </div>
@@ -329,7 +332,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               onClick={handleSelectToday}
               className="text-xs font-medium text-burgundy hover:underline select-none"
             >
-              Hôm nay
+              {t("today")}
             </button>
 
             <button
@@ -337,7 +340,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               onClick={() => setIsOpen(false)}
               className="text-xs text-ink-muted hover:text-ink select-none"
             >
-              Đóng
+              {t("close")}
             </button>
           </div>
         </div>

@@ -11,10 +11,11 @@ import { LookbookCard } from "@/components/features/content";
 import { ProductCatalogView } from "@/components/features/products";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "seo.lookbook" });
   return buildPageMetadata({
     locale,
@@ -25,16 +26,20 @@ export async function generateMetadata({
 }
 
 interface LookbookPageProps {
-  searchParams?: {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{
     category?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
-export default async function LookbookPage({ searchParams }: LookbookPageProps) {
-  const currentCategorySlug = searchParams?.category || "";
-  const searchKeyword = searchParams?.search || "";
+export default async function LookbookPage({ params, searchParams }: LookbookPageProps) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "catalogBanner" });
+  const currentCategorySlug = query?.category || "";
+  const searchKeyword = query?.search || "";
 
   const [categories, productsResult, lookbooks] = await Promise.all([
     getPublicCategories(),
@@ -58,11 +63,11 @@ export default async function LookbookPage({ searchParams }: LookbookPageProps) 
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-ink">
-              Lookbook & Bộ Sưu Tập Nghệ Thuật
+              {t("lookbookTitle")}
             </h1>
 
             <p className="text-xs md:text-sm text-ink-muted max-w-xl mx-auto leading-relaxed">
-              Khám phá các thiết kế thời trang ấn tượng, hình ảnh lookbook thực tế và ý tưởng concept chụp ảnh độc đáo từ Chickie Studio.
+              {t("lookbookDesc")}
             </p>
           </Container>
         </section>

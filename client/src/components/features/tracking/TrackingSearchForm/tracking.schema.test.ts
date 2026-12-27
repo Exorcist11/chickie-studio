@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { trackingSearchSchema } from "./tracking.schema";
+import { createTranslator } from "next-intl";
+import messages from "@/i18n/messages/vi.json";
+import { createTrackingSearchSchema } from "./tracking.schema";
+
+const trackingSearchSchema = createTrackingSearchSchema(
+  createTranslator({ locale: "vi", messages, namespace: "tracking.form" }) as (key: string) => string
+);
 
 describe("trackingSearchSchema", () => {
   it("passes validation with valid bookingCode and 0-prefixed phone", () => {

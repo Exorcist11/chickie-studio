@@ -1,7 +1,7 @@
 # Danh Mục Component UI Dùng Chung (Component Catalog)
 
 Tài liệu này tổng hợp toàn bộ các component giao diện dùng chung của dự án **Chickie Studio**, phục vụ cho cả hai ứng dụng:
-- **Client (Next.js 14 App Router + Tailwind CSS + Lucide Icons + next-intl)**: Thư mục `client/src/components/ui/`
+- **Client (Next.js 16 App Router + Tailwind CSS + Lucide Icons + next-intl)**: Thư mục `client/src/components/ui/`
 - **CRM (React 18 + Vite + Tailwind CSS + CVA + Lucide React + Zod + react-i18next — shadcn/ui Standard, KHÔNG Ant Design)**: Thư mục `crm/src/components/ui/`
 
 Toàn bộ component đều được thiết kế tuân thủ nghiêm ngặt theo [docs/DESIGN_SYSTEM.md](file:///e:/chickie-studio/docs/DESIGN_SYSTEM.md) và [docs/UI_UX_ENGINEERING_RULES.md](file:///e:/chickie-studio/docs/UI_UX_ENGINEERING_RULES.md), đạt chuẩn WAI-ARIA Accessible, hỗ trợ i18n đầy đủ, **TUYỆT ĐỐI KHÔNG sử dụng inline CSS** (`style={{ ... }}` = 0), quản lý style qua cấu trúc SCSS/CSS phân tầng hoặc utility Tailwind, và có bộ kiểm thử tự động với độ bao phủ (coverage) $\ge 80\%$.

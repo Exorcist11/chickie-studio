@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 export interface TooltipProps {
   content: React.ReactNode;
-  children: React.ReactElement;
+  children: React.ReactElement<React.HTMLAttributes<HTMLElement>>;
   placement?: "top" | "bottom" | "left" | "right";
   delayMs?: number;
   className?: string;
@@ -56,19 +56,19 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const clonedChild = React.cloneElement(children, {
     "aria-describedby": isVisible ? tooltipId : undefined,
-    onMouseEnter: (e: React.MouseEvent) => {
+    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
       children.props.onMouseEnter?.(e);
       showTooltip();
     },
-    onMouseLeave: (e: React.MouseEvent) => {
+    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
       children.props.onMouseLeave?.(e);
       hideTooltip();
     },
-    onFocus: (e: React.FocusEvent) => {
+    onFocus: (e: React.FocusEvent<HTMLElement>) => {
       children.props.onFocus?.(e);
       showTooltip();
     },
-    onBlur: (e: React.FocusEvent) => {
+    onBlur: (e: React.FocusEvent<HTMLElement>) => {
       children.props.onBlur?.(e);
       hideTooltip();
     },

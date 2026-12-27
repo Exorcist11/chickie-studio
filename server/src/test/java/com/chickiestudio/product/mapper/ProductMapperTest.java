@@ -1,6 +1,7 @@
 package com.chickiestudio.product.mapper;
 
 import com.chickiestudio.category.entity.Category;
+import com.chickiestudio.category.entity.CategoryType;
 import com.chickiestudio.product.dto.ProductDetailResponse;
 import com.chickiestudio.product.dto.ProductListResponse;
 import com.chickiestudio.product.entity.Product;
@@ -28,7 +29,7 @@ class ProductMapperTest {
     @Test
     @DisplayName("Ánh xạ Product sang ProductDetailResponse và ProductListResponse thành công")
     void testMapping() {
-        Category category = Category.builder().id(2L).name("Áo Dài").build();
+        Category category = Category.builder().id(2L).name("Áo Dài").type(CategoryType.COSTUME).build();
 
         Product product = Product.builder()
                 .id(1L)
@@ -68,6 +69,9 @@ class ProductMapperTest {
         assertNotNull(listRes);
         assertEquals("https://example.com/2.jpg", listRes.getThumbnailUrl());
         assertEquals(1, listRes.getVariantCount());
+        assertEquals(CategoryType.COSTUME, listRes.getType());
+        assertEquals("M", listRes.getVariants().get(0).getSize());
+        assertEquals(CategoryType.COSTUME, detail.getType());
 
         List<ProductListResponse> listResponses = mapper.toListResponseList(List.of(product));
         assertEquals(1, listResponses.size());
