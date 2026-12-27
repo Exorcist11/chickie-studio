@@ -84,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         )}
 
-        <Link href={targetHref} className="block w-full h-full">
+        <Link href={targetHref} className="relative block w-full h-full">
           <Image
             src={imageUrl}
             alt={imageAlt || name}
